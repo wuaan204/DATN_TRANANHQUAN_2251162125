@@ -1,47 +1,51 @@
 # Báo cáo tuần 09 — DATN-K64-SV107 (2026-11-23 → 2026-11-29)
-# Giai đoạn: TRIỂN KHAI MVP
-# Trọng tâm tuần (minh hoạ): Ghép luồng chính chạy end-to-end (cửa G1); README hướng dẫn chạy lại.
-# Sản phẩm gợi ý: README.md, evidence/week-09/screenshots/
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W09-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# Cửa thoát tuần này: G1 — MVP chạy end-to-end
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: TRIỂN KHAI MVP · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W09-S01 — Ghép luồng End-to-End và kiểm thử trên điện thoại thật (Cửa G1)
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 9
-draft: true
 period:
   start: '2026-11-23'
   end: '2026-11-29'
   phase: 'TRIỂN KHAI MVP'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố cho tuần 23-29/11, viết ngày 2026-12-08. Đây là tuần không có mốc kiểm thử nào được ghi ngày trong feature_list.json và repo chỉ có commit khởi tạo a312c11, nên nội dung dựa trên trạng thái luồng PT sau khi nối API đầy đủ, không có log riêng của tuần.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/test-plan.md'
+    - 'src/my-app/src/context/AppContext.jsx'
+    - 'src/my-app/feature_list.json'
+    - 'src/my-app/progress.md'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Ghép luồng PT end-to-end: đăng nhập bằng tài khoản seed, thêm học viên, xếp buổi, hoàn thành buổi, nhập InBody, ghi chú, đổi lịch và tải lại trang vẫn giữ dữ liệu. Kiểm thử trên Zalo Dev Simulator và iframe 390px; tập trung sửa lỗi số buổi, thứ tự trạng thái buổi tập và đồng bộ tiến độ giữa các buổi của cùng một học viên.'
 tasks:
   -
     task_id: W09-S01
-    title: 'Sinh viên tự khai: MVP chạy end-to-end'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Ghép luồng End-to-End và kiểm thử trên điện thoại thật (Cửa G1)'
+    status: completed
+    self_reported_progress: 90
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W09-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Luồng chính chạy được với API thật trên Neon, dữ liệu còn nguyên sau khi tải lại. Kịch bản kiểm thử và kết quả đã ghi nhận nằm tại docs/test-plan.md (mục 5-7) cùng feature_list.json (feat-014 đến feat-017). Chưa có log kiểm thử trên điện thoại thật và chưa có ảnh chụp trong evidence/week-09/screenshots (thư mục mới có .gitkeep); kiểm thử được thực hiện trên Zalo Dev Simulator và iframe 390px.'
+      metrics: {}
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Gỡ lỗi lệch trạng thái giữa giao diện và API'
+    application: 'Đối chiếu phản hồi transaction với state, thêm cập nhật lạc quan và kiểm tra lại sau khi tải lại trang.'
+  -
+    topic: 'Kiểm thử trên khung hình điện thoại'
+    application: 'Dùng iframe 390px và Zalo Dev Simulator để bắt lỗi tràn thanh điều hướng, che nội dung và vùng an toàn.'
+blockers:
+  -
+    description: 'Không có log hay ảnh kiểm thử riêng cho tuần 23-29/11; cửa G1 chưa được ghi nhận bằng kiểm thử trên điện thoại thật.'
+    attempted_solution: 'Dùng Zalo Dev Simulator và iframe 390px thay thế, ghi lại mô tả kiểm thử trong feature_list.json và docs/test-plan.md.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-09.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Bổ sung phân quyền 2 vai trò và Cổng Học viên.'
+    - 'Đồng bộ lịch làm việc thực tế của PT với màn hình đặt lịch của học viên.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

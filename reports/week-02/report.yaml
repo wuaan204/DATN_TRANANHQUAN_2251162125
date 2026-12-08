@@ -1,47 +1,54 @@
 # Báo cáo tuần 02 — DATN-K64-SV107 (2026-10-05 → 2026-10-11)
-# Giai đoạn: THU THẬP & CHỐT PHẠM VI
-# Trọng tâm tuần (minh hoạ): Sửa đề cương theo nhận xét; chốt phạm vi MVP với tiêu chí đo được (cửa G0).
-# Sản phẩm gợi ý: docs/proposal.md, docs/mvp-scope.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W02-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# Cửa thoát tuần này: G0 — Đề cương được duyệt
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: THU THẬP & CHỐT PHẠM VI · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W02-S01 — Sửa đề cương và chốt phạm vi MVP 6 chức năng (Cửa G0)
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 2
-draft: true
 period:
   start: '2026-10-05'
   end: '2026-10-11'
   phase: 'THU THẬP & CHỐT PHẠM VI'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố sau khi hoàn thành tuần 10. Không có commit theo tuần để đối chiếu (repo chỉ có commit khởi tạo a312c11); căn cứ là docs/mvp-scope.md, phạm vi chức năng trong src/my-app/feature_list.json và mô tả đề tài trong README.md.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/mvp-scope.md'
+    - 'docs/literature-notes.md'
+    - 'src/my-app/feature_list.json'
+    - 'README.md'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Sửa đề cương theo góp ý: thu hẹp còn 6 chức năng lõi và loại bỏ các hạng mục ngoài phạm vi. Chốt tiêu chí cửa G0: mỗi chức năng phải có màn hình, API và dữ liệu mẫu chạy được. Danh sách 25 tính năng được khai báo trong feature_list.json, hiện có 19 tính năng đạt; phạm vi và danh sách ngoài phạm vi được ghi tại docs/mvp-scope.md.'
 tasks:
   -
     task_id: W02-S01
-    title: 'Sinh viên tự khai: Sửa đề cương, chốt phạm vi MVP'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Sửa đề cương và chốt phạm vi MVP 6 chức năng (Cửa G0)'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W02-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Phạm vi chốt gồm 6 chức năng lõi: Client CRUD, Workouts/Sessions, InBody, Interactions, Dashboard và cảnh báo học viên vắng >= 7 ngày; kèm phân quyền 2 vai trò PT - Học viên. Ngoài phạm vi: thanh toán/billing và chat 2 chiều thời gian thực. Tất cả được ghi tại docs/mvp-scope.md, đối chiếu với 25 tính năng trong src/my-app/feature_list.json (19 tính năng đạt).'
+      metrics:
+        so_chuc_nang_mvp: 6
+        so_vai_tro: 2
+        so_tinh_nang_dat: 19
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Tiêu chí nghiệm thu đo được (Definition of Done)'
+    application: 'Dùng lại khi đặt mục tiêu tuần và ghi minh chứng cho từng tính năng trong feature_list.json.'
+  -
+    topic: 'Quản lý phạm vi đồ án'
+    application: 'Giữ 6 chức năng cố định; các tính năng phát sinh được ghi nhận nhưng không mở rộng MVP.'
+blockers:
+  -
+    description: 'Bản chốt phạm vi được chuẩn hóa lại ngày 2026-12-08; không còn biên bản họp G0 gốc.'
+    attempted_solution: 'Đối chiếu docs/mvp-scope.md với các tính năng đã triển khai thật trong feature_list.json và mã nguồn.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-02.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Phân tích yêu cầu người dùng và mô hình 2 vai trò PT - Học viên.'
+    - 'Liệt kê yêu cầu chức năng và phi chức năng cho 6 chức năng MVP.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

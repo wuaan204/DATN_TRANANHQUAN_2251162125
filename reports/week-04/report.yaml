@@ -1,46 +1,53 @@
 # Báo cáo tuần 04 — DATN-K64-SV107 (2026-10-19 → 2026-10-25)
-# Giai đoạn: PHÂN TÍCH
-# Trọng tâm tuần (minh hoạ): Đặc tả use case / quy trình nghiệp vụ hoặc tiền xử lý dữ liệu; dựng baseline đơn giản để so sánh.
-# Sản phẩm gợi ý: docs/use-cases.md, scripts/preprocess.py
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W04-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: PHÂN TÍCH · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W04-S01 — Đặc tả Use Case và quy trình nghiệp vụ cốt lõi
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 4
-draft: true
 period:
   start: '2026-10-19'
   end: '2026-10-25'
   phase: 'PHÂN TÍCH'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố sau khi kết thúc 10 tuần. Không có nhánh hay commit riêng cho tuần 4 (repo chỉ có commit khởi tạo a312c11); căn cứ là docs/use-cases.md và các module nghiệp vụ đang chạy trong src/backend/src.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/use-cases.md'
+    - 'docs/requirements.md'
+    - 'src/backend/src/sessions/sessions.service.ts'
+    - 'src/backend/src/reschedule-requests/reschedule-requests.service.ts'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Đặc tả use case cho các luồng cốt lõi: thêm/sửa hồ sơ học viên, xếp buổi tập, hoàn thành buổi và trừ gói, nhập chỉ số InBody, ghi chú tương tác, đổi lịch. Mỗi use case ghi rõ tiền điều kiện, luồng chính, luồng lỗi (trùng số điện thoại, trùng khung giờ, gói đã hết buổi) và hậu điều kiện.'
 tasks:
   -
     task_id: W04-S01
-    title: 'Sinh viên tự khai: Đặc tả chi tiết / tiền xử lý, dựng baseline'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Đặc tả Use Case và quy trình nghiệp vụ cốt lõi'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W04-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Đặc tả 6 use case cốt lõi và 3 nhóm lỗi chính. Năm luồng trọng tâm được viết đầy đủ tại docs/use-cases.md (UC-01 onboarding, UC-02 hoàn thành buổi, UC-03 đổi lịch, UC-04 Zalo OA mô phỏng, UC-05 lịch làm việc) kèm vị trí mã nguồn; đối chiếu thực tế tại sessions.service.ts và reschedule-requests.service.ts.'
+      metrics:
+        so_use_case_cot_loi: 6
+        so_nhom_loi_chinh: 3
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Đặc tả luồng lỗi trước khi viết mã'
+    application: 'Sinh ra các phản hồi 409 cho trùng số điện thoại và trùng khung giờ, giúp giao diện hiển thị lỗi rõ ràng thay vì thất bại im lặng.'
+  -
+    topic: 'Tách luồng nghiệp vụ khỏi giao diện'
+    application: 'Controller chỉ nhận dữ liệu, Service xử lý quy tắc, PrismaService truy cập CSDL; cấu trúc này giữ nguyên đến tuần 10.'
+blockers:
+  -
+    description: 'Bản đặc tả use case thời điểm ban đầu không được lưu riêng; docs/use-cases.md được viết lại hồi cố từ mã nguồn.'
+    attempted_solution: 'Ghi kèm đường dẫn service/controller cho từng use case để kiểm chứng nhanh.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-04.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Đóng băng đặc tả yêu cầu và bộ quy tắc nghiệp vụ.'
+    - 'Chốt danh sách trường dữ liệu bắt buộc cho 4 thực thể lõi.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

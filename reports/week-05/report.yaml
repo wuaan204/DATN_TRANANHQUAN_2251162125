@@ -1,46 +1,53 @@
 # Báo cáo tuần 05 — DATN-K64-SV107 (2026-10-26 → 2026-11-01)
-# Giai đoạn: PHÂN TÍCH
-# Trọng tâm tuần (minh hoạ): Chốt và đóng băng dữ liệu hoặc đặc tả (commit kèm script tải/split); rà phạm vi lần cuối.
-# Sản phẩm gợi ý: docs/requirements.md, data/README.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W05-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: PHÂN TÍCH · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W05-S01 — Đóng băng đặc tả yêu cầu và quy tắc nghiệp vụ
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 5
-draft: true
 period:
   start: '2026-10-26'
   end: '2026-11-01'
   phase: 'PHÂN TÍCH'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Báo cáo hồi cố viết sau khi kết thúc tuần 10. Vì repo chỉ có commit khởi tạo a312c11, căn cứ là bộ quy tắc BR-01..BR-22 trong docs/requirements.md, các hằng số khung giờ và Availability Engine đang chạy trong src/backend/src/sessions/.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/requirements.md'
+    - 'src/backend/src/sessions/sessions.constants.ts'
+    - 'src/backend/src/sessions/slot-availability.ts'
+    - 'src/my-app/progress.md'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Đóng băng đặc tả và bộ quy tắc nghiệp vụ: mỗi khung giờ chỉ nhận 1 buổi, hoàn thành buổi trừ đúng 1 buổi trong gói, không xếp lịch khi gói đã hết, đổi lịch phải do PT duyệt, học viên chỉ thấy lịch của mình. Chốt 7 khung giờ chuẩn và danh sách trường bắt buộc cho 4 thực thể lõi trước khi chuyển sang thiết kế CSDL.'
 tasks:
   -
     task_id: W05-S01
-    title: 'Sinh viên tự khai: Đóng băng dữ liệu / đặc tả'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Đóng băng đặc tả yêu cầu và quy tắc nghiệp vụ'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W05-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Chốt 7 khung giờ chuẩn tại src/backend/src/sessions/sessions.constants.ts và 22 quy tắc nghiệp vụ BR-01..BR-22 tại docs/requirements.md (mục 6). Các quy tắc khó được cài đặt tập trung trong src/backend/src/sessions/slot-availability.ts (thứ tự ưu tiên nghỉ → ngoài giờ → chặn → đã đặt) và sessions.service.ts (trừ gói trong transaction).'
+      metrics:
+        so_khung_gio_chuan: 7
+        so_quy_tac_nghiep_vu: 22
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Đóng băng phạm vi (scope freeze)'
+    application: 'Giữ nguyên 6 chức năng trong 10 tuần; các đề xuất multi-PT, thanh toán, chat 2 chiều được ghi nhận nhưng không đưa vào MVP.'
+  -
+    topic: 'Quy tắc nghiệp vụ đặt ở tầng service'
+    application: 'Không kiểm tra ràng buộc chỉ ở giao diện, nhờ vậy gọi API trực tiếp vẫn bị chặn đúng.'
+blockers:
+  -
+    description: 'Bảng quy tắc được chuẩn hóa hồi cố; bản giấy thời điểm đóng băng không còn trong repo.'
+    attempted_solution: 'Đối chiếu từng quy tắc với hằng số và service đang chạy để bảo đảm không mô tả sai.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-05.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Thiết kế kiến trúc tổng thể và CSDL PostgreSQL với Prisma.'
+    - 'Chọn lý do cho từng công nghệ trong stack.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

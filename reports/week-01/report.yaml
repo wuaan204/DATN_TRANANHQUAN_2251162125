@@ -1,46 +1,52 @@
 # Báo cáo tuần 01 — DATN-K64-SV107 (2026-09-28 → 2026-10-04)
-# Giai đoạn: THU THẬP & CHỐT PHẠM VI
-# Trọng tâm tuần (minh hoạ): Đọc lại đề cương và nhận xét; khảo sát tài liệu, công trình liên quan; liệt kê nguồn dữ liệu/yêu cầu.
-# Sản phẩm gợi ý: docs/literature-notes.md, docs/data-sources.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W01-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: THU THẬP & CHỐT PHẠM VI · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W01-S01 — Khảo sát bài toán quản lý học viên của PT và nền tảng Zalo Mini App
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 1
-draft: true
 period:
   start: '2026-09-28'
   end: '2026-10-04'
   phase: 'THU THẬP & CHỐT PHẠM VI'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Báo cáo hồi cố viết ngày 2026-12-08, sau khi kết thúc tuần 10. Repo chỉ có 1 commit khởi tạo (a312c11) và không lưu lịch sử theo tuần, nên căn cứ là trạng thái mã nguồn hiện tại cùng các tài liệu được hệ thống hóa lại trong docs/ và src/my-app/progress.md.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/literature-notes.md'
+    - 'src/my-app/feature_list.json'
+    - 'README.md'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Khảo sát cách PT đang quản lý học viên qua Zalo, sổ tay và Excel: hồ sơ, gói tập, lịch dạy, chỉ số InBody và lịch sử trao đổi nằm rải rác ở nhiều nơi. Kết luận chọn Zalo Mini App vì học viên đã dùng Zalo hằng ngày và PT không phải cài thêm ứng dụng; chốt 6 nhóm chức năng MVP và 2 vai trò PT - Học viên. Nội dung khảo sát được hệ thống hóa trong docs/literature-notes.md.'
 tasks:
   -
     task_id: W01-S01
-    title: 'Sinh viên tự khai: Khảo sát tài liệu và nguồn dữ liệu/yêu cầu'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Khảo sát bài toán quản lý học viên của PT và nền tảng Zalo Mini App'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W01-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Các vấn đề được phản ánh trong phạm vi MVP hiện tại: hồ sơ phân tán, dễ quên học viên vắng 7-10 ngày, lịch dạy trùng khung giờ, chỉ số InBody không có nơi lưu và lịch sử trao đổi khó tra cứu. Đầu ra của tuần là docs/literature-notes.md (so sánh công cụ, ràng buộc Zalo Mini App, giới hạn Zalo OA) và README.md mô tả đề tài. Không có biên bản phỏng vấn định lượng; tài liệu được biên tập hồi cố từ mã nguồn và ghi chép.'
+      metrics:
+        so_nhom_chuc_nang_mvp: 6
+        so_vai_tro: 2
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Nghiệp vụ quản lý học viên của PT'
+    application: 'Xác định 4 thực thể lõi Client - Session - InBodyRecord - InteractionLog, dùng lại khi thiết kế CSDL ở tuần 6.'
+  -
+    topic: 'Nền tảng Zalo Mini App và ràng buộc WebView'
+    application: 'Chọn React + Vite + Tailwind + zmp-ui thay vì ứng dụng native; giới hạn WebView quyết định cách chọn thư viện UI ở các tuần sau.'
+blockers:
+  -
+    description: 'Không lưu biên bản phỏng vấn/khảo sát gốc; docs/literature-notes.md là bản tổng hợp hồi cố.'
+    attempted_solution: 'Đối chiếu lại với phạm vi chức năng trong src/my-app/feature_list.json và mã nguồn hiện có.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-01.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Chỉnh đề cương theo góp ý và chốt phạm vi MVP 6 chức năng (cửa G0).'
+    - 'Ghi tiêu chí nghiệm thu cho từng chức năng.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

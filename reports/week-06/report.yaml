@@ -1,46 +1,54 @@
 # Báo cáo tuần 06 — DATN-K64-SV107 (2026-11-02 → 2026-11-08)
-# Giai đoạn: THIẾT KẾ
-# Trọng tâm tuần (minh hoạ): Thiết kế kiến trúc tổng thể, CSDL hoặc pipeline thí nghiệm; chọn công nghệ có lý do.
-# Sản phẩm gợi ý: docs/architecture.md, docs/database-design.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W06-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: THIẾT KẾ · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W06-S01 — Thiết kế kiến trúc tổng thể và CSDL PostgreSQL (Prisma)
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 6
-draft: true
 period:
   start: '2026-11-02'
   end: '2026-11-08'
   phase: 'THIẾT KẾ'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố sau khi kết thúc tuần 10. Repo chỉ có 1 commit khởi tạo (a312c11) nên không có diff theo tuần; căn cứ là docs/architecture.md, docs/database-design.md và schema Prisma đang dùng trong src/backend/prisma/schema.prisma.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/architecture.md'
+    - 'docs/database-design.md'
+    - 'src/backend/prisma/schema.prisma'
+    - 'src/backend/src/main.ts'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Thiết kế kiến trúc 3 lớp: Zalo Mini App (React + Vite + Tailwind + zmp-ui) gọi REST API NestJS, dữ liệu lưu trên PostgreSQL (Neon) qua Prisma. Thiết kế 4 model lõi Client, Session, InBodyRecord, InteractionLog với quan hệ 1-n và xóa mềm; về sau bổ sung User, RescheduleRequest, WorkSchedule, BlockedSlot thành 8 model trong schema.prisma.'
 tasks:
   -
     task_id: W06-S01
-    title: 'Sinh viên tự khai: Thiết kế kiến trúc / CSDL / pipeline'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Thiết kế kiến trúc tổng thể và CSDL PostgreSQL (Prisma)'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W06-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Thiết kế ban đầu gồm 4 model lõi, hiện được kiểm chứng bằng schema đang chạy: src/backend/prisma/schema.prisma có 8 model, Client.phone unique, Session.exercises dùng String[], các quan hệ xóa Cascade. Kiến trúc, luồng xác thực và quyết định thiết kế được ghi tại docs/architecture.md; từng bảng và ràng buộc tại docs/database-design.md.'
+      metrics:
+        so_model_luc_thiet_ke: 4
+        so_model_hien_tai: 8
+        so_lop_kien_truc: 3
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Prisma với PostgreSQL trên Neon'
+    application: 'Chuỗi kết nối đọc từ DATABASE_URL trong backend/.env; dùng prisma validate, generate và db push để đồng bộ schema với CSDL thật.'
+  -
+    topic: 'Chọn khóa tự nhiên và xóa mềm'
+    application: 'Dùng số điện thoại làm khóa nghiệp vụ cho seed idempotent; thêm isArchived để giữ lịch sử thay vì xóa cứng học viên.'
+blockers:
+  -
+    description: 'Chưa có sơ đồ ERD dạng ảnh trong docs/diagrams (thư mục mới có .gitkeep); sơ đồ hiện là ASCII trong tài liệu.'
+    attempted_solution: 'Mô tả quan hệ và mục đích từng trường bằng bảng chi tiết trong docs/database-design.md.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-06.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Dựng khung dự án Frontend/Backend chạy được và thiết lập CI kiểm tra.'
+    - 'Viết kế hoạch kiểm thử cho các luồng chính.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

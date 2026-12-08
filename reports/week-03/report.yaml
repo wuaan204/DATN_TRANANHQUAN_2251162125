@@ -1,46 +1,53 @@
 # Báo cáo tuần 03 — DATN-K64-SV107 (2026-10-12 → 2026-10-18)
-# Giai đoạn: PHÂN TÍCH
-# Trọng tâm tuần (minh hoạ): Thu thập yêu cầu/dữ liệu; phân tích khám phá (EDA) hoặc phỏng vấn người dùng; ghi giấy phép dữ liệu.
-# Sản phẩm gợi ý: docs/requirements.md, notebooks/eda.ipynb
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W03-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: PHÂN TÍCH · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W03-S01 — Phân tích yêu cầu người dùng và mô hình 2 vai trò (PT - Học viên)
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 3
-draft: true
 period:
   start: '2026-10-12'
   end: '2026-10-18'
   phase: 'PHÂN TÍCH'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Báo cáo hồi cố cho tuần đã qua, viết ngày 2026-12-08. Repo không có commit theo tuần; căn cứ là docs/requirements.md (yêu cầu theo vai trò), mô hình User - Client trong src/backend/prisma/schema.prisma và ghi chép trong src/my-app/progress.md.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/requirements.md'
+    - 'docs/mvp-scope.md'
+    - 'src/backend/prisma/schema.prisma'
+    - 'src/my-app/progress.md'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Phân tích yêu cầu theo 2 nhóm người dùng: PT có toàn quyền quản trị, Học viên chỉ xem lịch và chỉ số của mình rồi gửi yêu cầu đổi lịch. Chốt 6 luồng nghiệp vụ chính và yêu cầu phi chức năng: tiếng Việt, dùng tốt trên màn hình 390px trong WebView Zalo, không để lộ dữ liệu của học viên khác. Tuần này dừng ở mức đặc tả; mã phân quyền được triển khai ở tuần 10.'
 tasks:
   -
     task_id: W03-S01
-    title: 'Sinh viên tự khai: Thu thập và phân tích khám phá yêu cầu/dữ liệu'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Phân tích yêu cầu người dùng và mô hình 2 vai trò (PT - Học viên)'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W03-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Xác định quyền cho từng vai trò: PT quản lý học viên, buổi tập, InBody, ghi chú, duyệt đổi lịch; Học viên chỉ đọc dữ liệu của bản thân và tạo yêu cầu đổi lịch. Yêu cầu chức năng cho hai vai trò được ghi tại docs/requirements.md (mục 3-4); quan hệ 1-1 User - Client nằm trong src/backend/prisma/schema.prisma.'
+      metrics:
+        so_vai_tro: 2
+        so_luong_nghiep_vu_chinh: 6
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Phân tích vai trò và phạm vi dữ liệu'
+    application: 'Hai vai trò dùng chung API nhưng khác phạm vi dữ liệu; nguyên tắc này dẫn tới JwtAuthGuard và RolesGuard ở tuần 10.'
+  -
+    topic: 'Yêu cầu phi chức năng cho thiết bị di động'
+    application: 'Đặt mục tiêu màn hình 390px và thanh điều hướng dưới có safe-area, kiểm chứng lại ở các tuần triển khai giao diện.'
+blockers:
+  -
+    description: 'Yêu cầu thời điểm phân tích chưa được viết thành tài liệu chính thức; docs/requirements.md được chuẩn hóa hồi cố.'
+    attempted_solution: 'Đối chiếu ngược từ mã nguồn và ghi chú tiến độ để khôi phục yêu cầu thực tế.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-03.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Đặc tả use case và quy trình nghiệp vụ cốt lõi.'
+    - 'Xác định luồng lỗi cho trùng số điện thoại và trùng khung giờ.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

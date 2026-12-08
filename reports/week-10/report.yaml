@@ -1,46 +1,60 @@
 # Báo cáo tuần 10 — DATN-K64-SV107 (2026-11-30 → 2026-12-06)
-# Giai đoạn: TRIỂN KHAI MVP
-# Trọng tâm tuần (minh hoạ): Chạy đánh giá lần đầu, có bảng số đo chính sinh lại được bằng script.
-# Sản phẩm gợi ý: experiments/results/, scripts/reproduce_results.py
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W10-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: TRIỂN KHAI MVP · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W10-S01 — Bổ sung phân quyền 2 vai trò, Cổng Học viên và đồng bộ lịch làm việc thực tế
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 10
-draft: true
 period:
   start: '2026-11-30'
   end: '2026-12-06'
   phase: 'TRIỂN KHAI MVP'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố cho tuần vừa kết thúc, viết ngày 2026-12-08. Các mốc 2026-12-01, 12-02 và 12-03 nằm trong tuần này và được ghi trong src/my-app/feature_list.json; repo chỉ có commit khởi tạo a312c11 nên căn cứ thêm là mã nguồn, docs/architecture.md và docs/database-design.md.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/architecture.md'
+    - 'docs/database-design.md'
+    - 'src/backend/src/auth/auth.service.ts'
+    - 'src/backend/src/work-schedule/work-schedule.service.ts'
+    - 'src/my-app/src/pages/client/home.jsx'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Bổ sung phân quyền 2 vai trò và Cổng Học viên: JWT + bcrypt, User gắn 1-1 với Client, PT quản trị toàn bộ còn học viên chỉ gọi API /client-portal của chính mình. Đồng thời làm lịch làm việc thực tế: 7 dòng WorkSchedule theo thứ, chặn ngày hoặc khung giờ bằng BlockedSlot theo giờ Việt Nam UTC+7, và một engine tính trống/bận dùng chung cho PT và học viên.'
 tasks:
   -
     task_id: W10-S01
-    title: 'Sinh viên tự khai: Bảng số đo đầu tiên + log'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Bổ sung phân quyền 2 vai trò, Cổng Học viên và đồng bộ lịch làm việc thực tế'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W10-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Backend có module auth, client-portal, work-schedule với JwtAuthGuard và RolesGuard; frontend có màn hình đăng nhập, 4 tab Cổng Học viên (Tổng quan, Lịch tập, InBody, Hồ sơ), nút nhắn tin Zalo OA mô phỏng và tab Lịch làm việc cho PT. Luồng xác thực được mô tả tại docs/architecture.md (mục 3.2); bảng User, RescheduleRequest, WorkSchedule, BlockedSlot tại docs/database-design.md. Kiểm tra đạt: 37/37 phép kiểm tra phân quyền (feat-018), 35/35 phép kiểm tra lịch làm việc (feat-022), frontend build 537 module (feat-025).'
+      metrics:
+        api_checks_phan_quyen: 37
+        api_checks_lich_lam_viec: 35
+        frontend_modules: 537
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Phân quyền ở tầng API'
+    application: 'RolesGuard chặn PT và CLIENT ngay tại controller; clientId lấy từ JWT chứ không lấy từ body, nên học viên không đọc được dữ liệu của người khác.'
+  -
+    topic: 'Xử lý múi giờ khi tính ngày'
+    application: 'Dùng offset cố định +7 và chuỗi ngày dd/mm/yyyy đã chuẩn hóa, tránh lỗi lệch ngày khi tạo Date từ chuỗi YYYY-MM-DD.'
+blockers:
+  -
+    description: 'Luồng Zalo OA mới mô phỏng một chiều, chưa có tài khoản OA thật hay webhook.'
+    attempted_solution: 'Ghi rõ giới hạn phạm vi trong progress.md, docs/literature-notes.md và mã nguồn module client-portal.'
+    support_required: false
+  -
+    description: 'Token đang lưu trong localStorage và mật khẩu demo là 123456, chưa phù hợp để triển khai thật.'
+    attempted_solution: 'Đưa vào mục Risks của progress.md và mục giới hạn trong README.md để xử lý trước khi bảo vệ.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-10.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Bổ sung kiểm thử tự động cho API và các luồng phân quyền.'
+    - 'Hoàn thiện tài liệu kiến trúc, thiết kế CSDL và đặc tả API.'
+    - 'Rà soát lại toàn bộ luồng trên điện thoại thật trước cửa G2.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

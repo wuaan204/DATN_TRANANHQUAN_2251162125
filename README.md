@@ -1,18 +1,264 @@
-# DATN-K64-SV107 — Xây dựng Zalo Mini App hỗ trợ Personal Trainer quản lý khách hàng và theo dõi tiến độ tập luyện
+# DATN-K64-SV107 — PT Manager CRM (Zalo Mini App + NestJS + Prisma + Neon)
 
-Repository đồ án tốt nghiệp theo chuẩn **GPRS v1.0**. Loại đồ án: `web_application`.
+Đồ án tốt nghiệp: **Zalo Mini App hỗ trợ Personal Trainer quản lý khách hàng và theo dõi tiến độ tập luyện**.
 
-Ứng dụng Web: src/ theo framework; bắt buộc có kiểm thử API/e2e trong tests/ và docs/api-specification.md.
+- Ứng dụng: React 18 + Vite 5 + Tailwind CSS + `zmp-ui`, chạy trong Zalo Mini App.
+- API: NestJS 11 (Controller → Service → Prisma), JWT + phân quyền `PT` / `CLIENT`.
+- Dữ liệu: PostgreSQL trên Neon qua Prisma 6.19.3.
+- Loại đồ án theo GPRS: `web_application`.
 
-## Quy ước
+## Tài khoản demo
+
+| Vai trò | SĐT | Mật khẩu |
+|---|---|---|
+| PT (quản trị) | `0900000000` | `123456` |
+| Học viên | `0901 234 567` | `123456` |
+
+> Đây là tài khoản seed cho demo/bảo vệ. Phải đổi mật khẩu và `JWT_SECRET` trước khi triển khai thật.
+
+## Cấu trúc repository
+
+```
+.
+├── src/
+│   ├── backend/              # NestJS API + Prisma
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma # 8 model
+│   │   │   └── seed.ts       # seed PT, học viên, lịch làm việc
+│   │   └── src/
+│   │       ├── auth/         # đăng nhập, JWT, RolesGuard
+│   │       ├── clients/      # hồ sơ học viên, Zalo CRM
+│   │       ├── sessions/     # buổi tập, khung giờ, Availability Engine
+│   │       ├── inbody/       # chỉ số InBody
+│   │       ├── interactions/ # ghi chú tương tác
+│   │       ├── dashboard/    # số liệu tổng hợp
+│   │       ├── reschedule-requests/
+│   │       ├── client-portal/
+│   │       ├── work-schedule/
+│   │       └── prisma/
+│   └── my-app/               # Zalo Mini App
+│       ├── src/
+│       │   ├── pages/        # màn hình PT
+│       │   ├── pages/client/ # Cổng Học viên
+│       │   ├── components/
+│       │   ├── context/      # AppContext
+│       │   └── services/     # api.js
+│       ├── app-config.json
+│       └── zmp-cli.json
+├── docs/                     # tài liệu phân tích, thiết kế, kiểm thử
+├── reports/                  # báo cáo tuần (GPRS)
+├── evidence/                 # minh chứng tuần
+├── ai-logs/                  # khai báo sử dụng AI
+├── schemas/                  # JSON Schema cho report/manifest/ai-log
+├── scripts/                  # validate_submission.py
+├── tests/                    # khung test (hiện chưa có test tự động)
+└── project.yaml
+```
+
+## Yêu cầu môi trường
+
+- Node.js LTS + npm.
+- Một database PostgreSQL (khuyến nghị Neon) hoặc PostgreSQL chạy local.
+- Python 3.10+ nếu muốn chạy script kiểm tra báo cáo.
+- Bash nếu muốn dùng `src/my-app/init.sh` trên macOS/Linux/WSL.
+
+## 1. Chạy backend
+
+```bash
+cd src/backend
+npm install
+
+# Tạo file môi trường
+cp .env.example .env          # macOS/Linux/WSL
+# PowerShell: Copy-Item .env.example .env
+```
+
+Sửa `src/backend/.env`:
+
+| Biến | Ý nghĩa | Ví dụ |
+|---|---|---|
+| `PORT` | Cổng API | `4000` |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL | `postgresql://user:pass@host/db?sslmode=require` |
+| `JWT_SECRET` | Khóa ký JWT | chuỗi ngẫu nhiên dài |
+| `FRONTEND_URL` | Origin deploy thật (tùy chọn) | `https://your-app.example` |
+
+Khởi tạo CSDL và chạy:
+
+```bash
+npm run prisma:generate     # sinh Prisma Client
+npm run prisma:push         # đồng bộ schema lên database
+npm run prisma:seed         # PT + 5 học viên + 7 lịch làm việc
+npm run start:dev           # chế độ watch, http://localhost:4000/api
+```
+
+Kiểm tra nhanh:
+
+```bash
+curl http://localhost:4000/api/health
+# {"status":"ok","database":"connected"}
+```
+
+Build production:
+
+```bash
+npm run build
+npm run start:prod
+```
+
+> `npm run prisma:migrate` có sẵn nếu muốn dùng migration thay vì `db push`.
+> `npm run prisma:studio` mở giao diện xem dữ liệu.
+
+## 2. Chạy Zalo Mini App
+
+```bash
+cd src/my-app
+npm install
+
+cp .env.example .env          # PowerShell: Copy-Item .env.example .env
+```
+
+`src/my-app/.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:4000/api
+```
+
+Chạy simulator:
+
+```bash
+npm start
+```
+
+- Ứng dụng mở ở `http://localhost:3000`, iframe Zalo Simulator ở `http://localhost:2999`.
+- Nếu backend chạy ở địa chỉ khác, đổi `VITE_API_URL` tương ứng (ví dụ URL tunnel khi test trên máy thật).
+
+Build gói Mini App:
+
+```bash
+npm run build     # kết quả trong src/my-app/www/
+```
+
+Kiểm tra môi trường tự động (macOS/Linux/WSL):
+
+```bash
+./init.sh         # npm install + build
+```
+
+Trên Windows PowerShell, dùng trực tiếp `npm install` và `npm run build`.
+
+Đăng nhập/deploy bằng Zalo CLI (cần tài khoản Zalo và app đã đăng ký):
+
+```bash
+npm run login
+npm run deploy
+```
+
+## 3. Thứ tự chạy
+
+1. Backend: `prisma:generate` → `prisma:push` → `prisma:seed` → `start:dev`.
+2. Mini App: `npm start`.
+3. Đăng nhập bằng tài khoản PT hoặc học viên ở trên.
+
+Nếu backend đổi địa chỉ, cập nhật `VITE_API_URL` rồi khởi động lại `npm start`.
+
+## 4. Kiểm thử và kiểm tra
+
+```bash
+# Kiểm tra cấu trúc repo + project.yaml
+python scripts/validate_submission.py --structure
+
+# Kiểm tra schema báo cáo tuần, manifest minh chứng, ai-log
+python scripts/validate_submission.py --reports
+
+# Chạy cả hai (mặc định)
+python scripts/validate_submission.py
+```
+
+Cài phụ thuộc Python nếu thiếu:
+
+```bash
+python -m pip install pyyaml jsonschema
+```
+
+CI trong `.github/workflows/` chạy đúng các lệnh trên khi push/pull request.
+
+Build phải qua trước khi coi là hoàn thành thay đổi:
+
+```bash
+cd src/backend && npm run build
+cd src/my-app && npm run build
+```
+
+> `tests/unit`, `tests/integration`, `tests/e2e` hiện chỉ có `.gitkeep`. Kiểm thử hiện tại là smoke test thủ công theo [docs/test-plan.md](docs/test-plan.md).
+
+## 5. API tóm tắt
+
+Tất cả route có tiền tố `/api`.
+
+| Nhóm | Route | Quyền |
+|---|---|---|
+| Health | `GET /health` | Công khai |
+| Auth | `POST /auth/login`, `GET /auth/me` | Công khai / đã đăng nhập |
+| Học viên | `GET/POST /clients`, `GET/PATCH/DELETE /clients/:id` | PT |
+| Zalo CRM | `POST /clients/:id/zalo-webhook`, `POST /clients/:id/zalo-contact` | PT |
+| Demo | `POST /clients/demo/bulk-seed`, `POST /clients/demo/reset` | PT |
+| Buổi tập | `GET/POST /sessions`, `PATCH /sessions/:id/complete|cancel|remind|reschedule` | PT |
+| Khung giờ | `GET /sessions/availability` | PT + CLIENT |
+| InBody | `GET/POST /inbody`, `PATCH/DELETE /inbody/:id` | PT |
+| Ghi chú | `GET/POST /interactions`, `PATCH /interactions/:id/toggle`, `DELETE /interactions/:id` | PT |
+| Dashboard | `GET /dashboard` | PT |
+| Đổi lịch | `POST /reschedule-requests`, `GET /reschedule-requests`, `PATCH /reschedule-requests/:id/approve|reject` | CLIENT tạo, PT xử lý |
+| Cổng Học viên | `GET /client-portal/profile|sessions|inbody`, `POST /client-portal/zalo-message` | CLIENT |
+| Lịch làm việc | `GET /work-schedule`, `PUT /work-schedule`, `POST/DELETE /work-schedule/blocked-slots` | Đọc: cả hai; ghi: PT |
+
+Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs/use-cases.md](docs/use-cases.md).
+
+## 6. Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [docs/literature-notes.md](docs/literature-notes.md) | Khảo sát bài toán PT, hệ sinh thái Zalo Mini App, giới hạn Zalo OA |
+| [docs/mvp-scope.md](docs/mvp-scope.md) | 6 chức năng lõi, 2 vai trò, danh sách ngoài phạm vi |
+| [docs/requirements.md](docs/requirements.md) | Yêu cầu chức năng/phi chức năng, 7 khung giờ, quy tắc nghiệp vụ |
+| [docs/use-cases.md](docs/use-cases.md) | 5 luồng nghiệp vụ chính + use case phụ |
+| [docs/architecture.md](docs/architecture.md) | Kiến trúc, phân quyền, Availability Engine, quyết định thiết kế |
+| [docs/database-design.md](docs/database-design.md) | 8 bảng, quan hệ, ràng buộc, dữ liệu seed |
+| [docs/test-plan.md](docs/test-plan.md) | Kịch bản kiểm thử và kết quả đã ghi nhận |
+| [src/backend/prisma/schema.prisma](src/backend/prisma/schema.prisma) | Nguồn CSDL gốc |
+| [src/my-app/feature_list.json](src/my-app/feature_list.json) | Danh sách tính năng và minh chứng |
+| [src/my-app/progress.md](src/my-app/progress.md) | Nhật ký tiến độ và rủi ro |
+
+## 7. Quy ước nộp bài (GPRS v1.0)
+
 - Mỗi tuần: `reports/week-XX/report.yaml` (bắt buộc), `evidence/week-XX/manifest.yaml`, `ai-logs/week-XX.yaml` (nếu dùng AI).
-- Task ID và tiêu chí nghiệm thu lấy từ LMS (`.gpmas/tasks.yaml` là bản xuất để tham khảo).
+- Task ID lấy từ LMS; `.gpmas/tasks.yaml` chỉ là bản xuất tham khảo.
 - Commit theo Conventional Commits kèm Task ID, ví dụ `feat(auth): implement login [W04-T01]`.
-  Loại: feat, fix, test, docs, refactor, experiment, research, report, evidence, chore.
+  Loại: `feat`, `fix`, `test`, `docs`, `refactor`, `experiment`, `research`, `report`, `evidence`, `chore`.
 - Nhánh: `feature/W04-T01-login`, `fix/W04-T02-token`, `experiment/W08-T01-baseline`, `docs/W10-T01-thesis`.
-- Nộp tuần trên LMS bằng nút "Nộp phiên bản" — hệ thống tự lấy commit đầu nhánh mặc định; không cần tải tệp lên LMS.
+- Nộp trên LMS bằng nút **Nộp phiên bản**; hệ thống lấy commit đầu nhánh mặc định, không cần tải tệp.
 - Chạy `python scripts/validate_submission.py` trước khi nộp.
-- Không commit token, mật khẩu, dữ liệu cá nhân hay dữ liệu không có giấy phép.
+- Không commit token, mật khẩu, dữ liệu cá nhân hay dữ liệu không có giấy phép. `src/backend/.env` và `src/my-app/.env` phải nằm ngoài git.
 
-## Cách chạy
-(Điền hướng dẫn cài đặt và chạy.)
+## 8. Giới hạn đã biết
+
+- Zalo OA chỉ **mô phỏng một chiều**; chưa có OA production, webhook thật hay chat 2 chiều.
+- `docs/api-specification.md` mới là khung tiêu đề; đặc tả API hiện nằm ở mục 5 của README và `docs/architecture.md`.
+- Chưa có test tự động; kiểm chứng dựa trên build + smoke test.
+- JWT lưu trong `localStorage`; production nên dùng `nativeStorage` của Zalo.
+- Chưa kiểm thử trên điện thoại thật; mới kiểm tra bằng Zalo Dev Simulator và iframe 390px.
+- `sessionDate` không được cập nhật khi duyệt đổi lịch; giao diện nhóm theo `dateLabel`.
+- Bundle frontend còn cảnh báo >500 kB.
+- Hệ thống thiết kế cho **một PT**; `WorkSchedule`/`BlockedSlot` chưa có `ptId`.
+- Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
+
+## 9. Xử lý sự cố nhanh
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `GET /health` trả 503 | Kiểm tra `DATABASE_URL`, mạng tới Neon, đã chạy `prisma:push` chưa |
+| API trả lỗi CORS | Thêm origin đang dùng vào `allowedOrigins` trong `src/backend/src/main.ts` hoặc đặt `FRONTEND_URL` |
+| Ứng dụng tự về màn hình đăng nhập | Token hết hạn hoặc sai `JWT_SECRET`; đăng nhập lại |
+| Trình duyệt chặn gọi API | Kiểm tra `VITE_API_URL` và khởi động lại `npm start` sau khi đổi `.env` |
+| `zmp` báo sai thư mục | `zmp-cli.json` còn đường dẫn máy tạo template; sửa `cwd` về thư mục `src/my-app` hiện tại |
+| Học viên không đăng nhập được | Tài khoản có thể đã bị lưu trữ, hoặc học viên tạo trước giai đoạn phân quyền chưa có `User` |
+| Số buổi bị lệch sau khi test | `POST /api/clients/demo/reset` hoặc chạy lại `npm run prisma:seed` |

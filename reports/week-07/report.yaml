@@ -1,46 +1,54 @@
 # Báo cáo tuần 07 — DATN-K64-SV107 (2026-11-09 → 2026-11-15)
-# Giai đoạn: THIẾT KẾ
-# Trọng tâm tuần (minh hoạ): Thiết kế chi tiết + kế hoạch kiểm thử; dựng khung dự án chạy được và CI.
-# Sản phẩm gợi ý: docs/test-plan.md, .github/workflows/ci.yml
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W07-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: THIẾT KẾ · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W07-S01 — Dựng khung dự án Frontend/Backend và kế hoạch kiểm thử
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 7
-draft: true
 period:
   start: '2026-11-09'
   end: '2026-11-15'
   phase: 'THIẾT KẾ'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Báo cáo hồi cố cho tuần đã qua, viết ngày 2026-12-08. Không có commit theo tuần (repo chỉ có a312c11); căn cứ là cấu trúc src/backend, src/my-app, docs/test-plan.md và các workflow trong .github/workflows hiện có.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'docs/test-plan.md'
+    - 'src/backend/src/main.ts'
+    - 'src/my-app/package.json'
+    - '.github/workflows/validate-report.yml'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Dựng khung chạy được cho cả hai phía: backend NestJS cổng 4000 với tiền tố /api, ValidationPipe, CORS cho Zalo, PrismaModule dùng chung và GET /api/health kiểm tra kết nối CSDL; frontend my-app dựng bằng Vite + Tailwind + zmp-ui với zmp-cli.json và app-config.json. Thêm 2 workflow CI kiểm tra cấu trúc repo và schema báo cáo.'
 tasks:
   -
     task_id: W07-S01
-    title: 'Sinh viên tự khai: Kế hoạch kiểm thử, dựng khung dự án + CI'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Dựng khung dự án Frontend/Backend và kế hoạch kiểm thử'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W07-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Khung dự án hiện có 10 module nghiệp vụ cùng AppModule ở src/backend/src và 10 trang .jsx ở src/my-app/src/pages. Kế hoạch kiểm thử được ghi tại docs/test-plan.md với kịch bản TC-A01..TC-V04, tài khoản demo và kết quả đã ghi nhận; chưa có test tự động vì tests/unit, tests/integration, tests/e2e mới chỉ có .gitkeep.'
+      metrics:
+        so_module_backend: 10
+        so_trang_frontend: 10
+        so_workflow_kiem_tra: 2
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Kiểm tra biểu mẫu bằng JSON Schema trong CI'
+    application: 'Mọi report.yaml, manifest.yaml và ai-log được validate trước khi nộp, tránh lỗi định dạng khi hệ thống LMS quét.'
+  -
+    topic: 'Cấu hình CORS cho Zalo Mini App'
+    application: 'Chỉ cho phép origin của Zalo và môi trường phát triển, không mở allow-origin cho mọi nguồn.'
+blockers:
+  -
+    description: 'Chưa có test tự động trong tests/ nên chất lượng phụ thuộc vào kiểm thử thủ công.'
+    attempted_solution: 'Bù bằng build sạch ở cả hai phía và smoke test API trên dữ liệu Neon thật, ghi lại trong feature_list.json.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-07.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Triển khai lõi nghiệp vụ Backend và giao diện quản lý của PT.'
+    - 'Nối giao diện với API thật thay cho dữ liệu mẫu.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true

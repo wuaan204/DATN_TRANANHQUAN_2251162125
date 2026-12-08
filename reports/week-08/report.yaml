@@ -1,46 +1,54 @@
 # Báo cáo tuần 08 — DATN-K64-SV107 (2026-11-16 → 2026-11-22)
-# Giai đoạn: TRIỂN KHAI MVP
-# Trọng tâm tuần (minh hoạ): Triển khai lõi chức năng / huấn luyện mô hình đầu tiên; viết kiểm thử cho phần lõi.
-# Sản phẩm gợi ý: src/, tests/
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W08-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Giai đoạn: TRIỂN KHAI MVP · Báo cáo hồi cố, viết ngày 2026-12-08
+# Nhiệm vụ tự khai: W08-S01 — Triển khai lõi nghiệp vụ Backend và giao diện quản lý PT
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 8
-draft: true
 period:
   start: '2026-11-16'
   end: '2026-11-22'
   phase: 'TRIỂN KHAI MVP'
 retrospective:
   written_at: '2026-12-08'
-  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  reason: 'Hồi cố sau khi hoàn thành tuần 10. Các mốc 2026-11-20 và 2026-11-21 nằm đúng tuần này và được ghi trong src/my-app/feature_list.json; repo chỉ có commit khởi tạo a312c11 nên không có diff để đối chiếu thêm.'
   sources:
-    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+    - 'src/backend/src/clients/clients.service.ts'
+    - 'src/backend/src/sessions/sessions.service.ts'
+    - 'src/my-app/src/services/api.js'
+    - 'src/my-app/feature_list.json'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Triển khai lõi nghiệp vụ backend và giao diện quản lý của PT: 5 module Clients, Sessions, InBody, Interactions, Dashboard với CRUD đầy đủ, kiểm tra trùng số điện thoại và trùng khung giờ, hoàn thành buổi trong transaction, dashboard tổng hợp một lần gọi. Phía Mini App hoàn thiện dashboard, danh sách học viên, lịch tập, tiến độ InBody, ghi chú và luồng đổi lịch nhanh kèm tin nhắn Zalo.'
 tasks:
   -
     task_id: W08-S01
-    title: 'Sinh viên tự khai: Triển khai chức năng lõi'
-    status: not_started
-    self_reported_progress: 0
+    title: 'Triển khai lõi nghiệp vụ Backend và giao diện quản lý PT'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W08-S02… nếu có nhiều việc.'
-      metrics: {  }
+      description: 'Backend build sạch và 50/50 kiểm tra API trên Neon đạt (feature_list.json, feat-013); frontend nối API thật thay dữ liệu mẫu, build 529 module (feat-014). Màn hình nằm ở src/my-app/src/pages/dashboard.jsx, clients.jsx, workouts.jsx, progress.jsx; lớp gọi API ở src/my-app/src/services/api.js. Hai luồng khó nhất được đặc tả tại docs/use-cases.md (UC-01 onboarding, UC-02 hoàn thành buổi và trừ gói).'
+      metrics:
+        api_checks_passed: 50
+        so_module_nghiep_vu: 5
+        frontend_modules: 529
     evidence_ids: []
 learning:
   -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+    topic: 'Transaction trong Prisma'
+    application: 'Hoàn thành buổi tập cập nhật đồng thời Session, Client.packageUsed và các buổi còn lại, tránh lệch số buổi giữa các màn hình.'
+  -
+    topic: 'Cập nhật lạc quan (optimistic UI)'
+    application: 'Cập nhật state ngay từ phản hồi transaction rồi mới refreshAllData, nhờ vậy số buổi đúng ngay sau khi bấm Hoàn thành.'
+blockers:
+  -
+    description: 'Kiểm thử vẫn là smoke test thủ công, chưa có test tự động cho các module mới.'
+    attempted_solution: 'Ghi lại từng kết quả kiểm tra kèm số liệu trong feature_list.json để có thể chạy lại bằng tay.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-08.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Ghép luồng PT end-to-end và kiểm thử trên thiết bị di động (cửa G1).'
+    - 'Sửa các lỗi lệch số buổi và thứ tự trạng thái buổi tập.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true
