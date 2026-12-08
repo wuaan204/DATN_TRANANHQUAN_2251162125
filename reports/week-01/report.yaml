@@ -1,0 +1,46 @@
+# Báo cáo tuần 01 — DATN-K64-SV107 (2026-09-28 → 2026-10-04)
+# Giai đoạn: THU THẬP & CHỐT PHẠM VI
+# Trọng tâm tuần (minh hoạ): Đọc lại đề cương và nhận xét; khảo sát tài liệu, công trình liên quan; liệt kê nguồn dữ liệu/yêu cầu.
+# Sản phẩm gợi ý: docs/literature-notes.md, docs/data-sources.md
+# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W01-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
+# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
+# Tuần đã qua: đây là BÁO CÁO HỒI CỐ — giữ mục retrospective, ghi ngày viết thật và căn cứ (commit, PR, ghi chép).
+# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+schema_version: '1.0'
+project_id: DATN-K64-SV107
+week: 1
+draft: true
+period:
+  start: '2026-09-28'
+  end: '2026-10-04'
+  phase: 'THU THẬP & CHỐT PHẠM VI'
+retrospective:
+  written_at: '2026-12-08'
+  reason: 'Bổ sung báo cáo hồi cố cho tuần đã qua (ghi rõ lý do).'
+  sources:
+    - 'Commit/PR, ghi chép, tệp kết quả làm căn cứ'
+report:
+  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+tasks:
+  -
+    task_id: W01-S01
+    title: 'Sinh viên tự khai: Khảo sát tài liệu và nguồn dữ liệu/yêu cầu'
+    status: not_started
+    self_reported_progress: 0
+    result:
+      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W01-S02… nếu có nhiều việc.'
+      metrics: {  }
+    evidence_ids: []
+learning:
+  -
+    topic: 'Chủ đề đã học'
+    application: 'Áp dụng vào đồ án thế nào'
+blockers: []
+ai_usage:
+  log_path: ai-logs/week-01.yaml
+next_week:
+  proposed_tasks:
+    - 'Việc dự kiến tuần sau'
+declaration:
+  evidence_is_authentic: false
+  ai_usage_disclosed: false

@@ -1,0 +1,205 @@
+{
+  "project": "zalo-mini-app-pt-management",
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "Project Setup & Verification Baseline",
+      "description": "Confirm the project installs dependencies, runs verification (lint/test/build), and starts from a clean checkout.",
+      "dependencies": [],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-002",
+      "name": "Dashboard with Inactive Client Alerts (7–10 days)",
+      "description": "PT sees a dashboard listing clients and a prominent alert if a client has had no sessions in the last 7–10 days.",
+      "dependencies": ["feat-001"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-003",
+      "name": "Client Management (Add, Edit, Delete)",
+      "description": "PT can add a new client, edit client information, and remove a client from the list.",
+      "dependencies": ["feat-001"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-004",
+      "name": "Workout & Session Schedule",
+      "description": "PT can create a workout session for a client and view upcoming sessions in a schedule.",
+      "dependencies": ["feat-003"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-005",
+      "name": "InBody Progress Tracking",
+      "description": "PT can enter InBody metrics for a client and view progress history or a simple chart over time.",
+      "dependencies": ["feat-003"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-006",
+      "name": "Interaction Notes",
+      "description": "PT can add text notes to a client to record conversations or important reminders.",
+      "dependencies": ["feat-003"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-007",
+      "name": "Smart Slot Availability & 1-Click Zalo Rescheduling",
+      "description": "PT can check which standard daily slots are free or booked for today and tomorrow, then reschedule a client in one click with a ready-to-paste Zalo confirmation message.",
+      "dependencies": ["feat-004"],
+      "status": "passing",
+      "evidence": "2026-11-16: `./init.sh` exited 0 and `npx zmp build` passed (528 modules). Browser smoke test: the inline \"Đổi lịch nhanh\" panel showed all 7 standard slots for Hôm nay/Ngày mai; rescheduled Trần Thị Bình to Ngày mai 09:00 - 10:00; confirmation banner and Zalo CTA appeared; client Zalo state updated (hasUnreadZalo=false, inactiveDays=0, lastZaloMessage set); the new session survived a reload via sessionStorage; /workouts showed the slot as booked; exactly one scroll container remained."
+    },
+    {
+      "id": "feat-008",
+      "name": "Add Session from Empty Slot (End-to-End Flow)",
+      "description": "Clicking a free slot opens a fully controlled add-session form with shared prefill data, availability-aware time choices, workout-type presets, note input, validation, and immediate slot booking after save.",
+      "dependencies": ["feat-004", "feat-007"],
+      "status": "passing",
+      "evidence": "2026-11-16: `./init.sh` exited 0 and `npx zmp build` passed (528 modules). Browser smoke test: free slot 09:00 - 10:00 (Hôm nay) opened /workout-add with the slot pre-selected; selected Phạm Thị Dung, clicked preset \"Full Body tổng hợp\", entered a note, saved; /workouts immediately showed the slot booked and a session card (Full Body tổng hợp, Buổi 4/12, Hôm nay); detail view showed exercises + note. Repeated for Ngày mai 06:30 - 07:30 with Hoàng Văn Em; matrix returned to Ngày mai and showed the booking. Empty workoutType triggered validation without adding a session. sessionStorage preserved both sessions after reload; no console errors."
+    },
+    {
+      "id": "feat-009",
+      "name": "Custom Date Picker & Exact-Date Slot Availability",
+      "description": "PT can pick any calendar date beside Hôm nay / Ngày mai in the slot matrix, client reschedule panel, workout-card panel, and add-session form; availability matches the exact date.",
+      "dependencies": ["feat-007", "feat-008"],
+      "status": "passing",
+      "evidence": "2026-11-17: `npx zmp build` passed (528 modules). Browser smoke test: selected 20/11/2026 in the renamed matrix 'Lịch trống & Ca dạy của PT' -> 7 free slots; added a session on 20/11/2026 at 09:00 -> slot became booked and the card appeared under 'Ngày khác'. Selected 15/10/2026 via the calendar -> matched the Hôm nay bookings (06:30 An, 18:00 Cường), proving ISO-date matching. Date input was highlighted with a blue border/ring while a custom date was active."
+    },
+    {
+      "id": "feat-010",
+      "name": "Inline Workout Rescheduling & Instant Tab Navigation",
+      "description": "Each workout card has an inline 'Đổi lịch nhanh' panel with date/time selection and Zalo notification; top-level tab switches have zero animation while drill-down/back views use a 150ms fade-slide.",
+      "dependencies": ["feat-009"],
+      "status": "passing",
+      "evidence": "2026-11-17: `npx zmp build` passed (528 modules). Browser smoke test: on the 20/11/2026 workout card, 'Đổi lịch nhanh' opened the inline panel; moved Phạm Thị Dung from 09:00 to 14:00; banner 'Đã chuyển lịch sang 14:00 - 15:00 (20/11/2026) & copy tin nhắn!' and 'Báo khách qua Zalo' appeared; matrix updated. Completed cards also expose the action. Client panel moved Trần Thị Bình to 01/12/2026 09:00. Tab click set nav_direction=tab and html.nav-instant=true with computed transitionDuration=0s and animationName=none; class removed after 450ms. Drill-down/back computed transitionDuration=0.15s with 32px translateX. No console errors; no scale/bounce hover classes remain."
+    },
+    {
+      "id": "feat-011",
+      "name": "Critical Navigation, Zalo Deep Link & Top Safe-Area Fixes",
+      "description": "Dashboard 'Xem hồ sơ đầy đủ' opens the exact selected client's full profile; quick-reschedule Zalo actions use real anchors with clean phones and never prevent default; every page/sub-page sticky header is an opaque white shield starting at scroll y=0 with safe-area padding.",
+      "dependencies": ["feat-007", "feat-010"],
+      "status": "passing",
+      "evidence": "2026-11-17: `npx zmp build` passed (528 modules). Browser smoke tests at localhost:2999: Dashboard -> Phạm Thị Dung 'Chi tiết' -> /dashboard-client -> 'Xem hồ sơ đầy đủ' opened /client-detail for Phạm Thị Dung (nav_direction=forward); Back returned to /dashboard-client (nav_direction=back). Both reschedule panels rendered a real <a> ('Gửi xác nhận qua Zalo ngay' href https://zalo.me/0912345678 and 'Báo khách qua Zalo' href https://zalo.me/0901234567, target=_blank); synthetic click showed defaultPrevented=false. All 10 route headers (/, /dashboard-client, /clients, /client-detail, /client-add, /workouts, /workout-detail, /workout-add, /progress, /progress-add) computed position=sticky, top=0px, z-index=30, background=rgb(255,255,255), padding-top=36px, with scroll-container padding-top=0px and header top at y=0. No console errors."
+    },
+    {
+      "id": "feat-012",
+      "name": "Backend Scaffold, Prisma Schema & Database Seed (Phase 1)",
+      "description": "NestJS + Prisma + PostgreSQL backend beside my-app/: port 4000 with /api prefix, Zalo Mini App CORS, validation pipe, 4 relational models (Client, Session, InBodyRecord, InteractionLog), global PrismaModule, GET /api/health DB check, and an idempotent seed matching the 5 frontend mock clients.",
+      "dependencies": [],
+      "status": "passing",
+      "evidence": "2026-11-20: `npx prisma validate` passed; `npx prisma generate` generated Prisma Client v6.19.3; `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` produced valid PostgreSQL DDL (unique Client.phone, TEXT[] exercises, 3x ON DELETE CASCADE); `npx tsc --noEmit -p tsconfig.json` passed (seed included); `npm run build` (nest build) passed. Runtime: `node dist/main` started, mapped {/api/health, GET}, and returned 503 {\"status\":\"error\",\"database\":\"disconnected\"} with the placeholder DATABASE_URL. CORS: Origin https://h5.zdn.vn was echoed in Access-Control-Allow-Origin with credentials=true, while https://evil.example received no allow-origin header. `git check-ignore` confirms backend/.env, backend/node_modules and backend/dist are ignored. 2026-11-20 (with real Neon URL): `prisma db push` + `prisma db seed` succeeded; `npm run start:dev` logged a successful PostgreSQL connection and `GET /api/health` returned 200 {status:'ok', database:'connected'}; DB counts verified 5 clients, 5 sessions, 17 InBody records, 10 interaction logs. Also fixed `nest start --watch` failing with 'Cannot find module dist\\main' by disabling TypeScript `incremental` (stale tsbuildinfo + deleteOutDir emitted nothing)."
+    },
+    {
+      "id": "feat-013",
+      "name": "Backend REST APIs & Core Business Logic (Phase 2)",
+      "description": "Five NestJS modules (Clients, Sessions, InBody, Interactions, Dashboard) covering full CRUD, Zalo CRM simulation, slot availability, transaction-based session completion, demo bulk-seed/reset, and one-call dashboard aggregation — all Controller -> Service -> PrismaService.",
+      "dependencies": ["feat-012"],
+      "status": "passing",
+      "evidence": "2026-11-20: `npm run build` and `npx tsc --noEmit` passed with zero errors. Runtime route map confirmed all /api endpoints (clients 9, sessions 7, inbody 4, interactions 4, dashboard 1 + health). Automated E2E smoke test against live Neon: 50/50 checks passed — dashboard (5 clients, 3 active, 1 unread, 17 InBody, 1 inactive at 7 days, 3 today sessions); client ordering + dynamic inactiveDays (2/0/7/10/8), detail relations, create/update/soft delete, duplicate phone 409, Zalo webhook auto-log, Zalo contact; session availability (3 booked), create with computed progressText 'Buổi 4/12', slot conflict 409, invalid slot 400, reschedule + confirmation message, reschedule conflict 409, cancel frees slot, complete transaction (packageUsed 8->9, session 'Đã hoàn thành'), double-complete 400, remind, cancel-completed 400; InBody create/list/filter/update/delete + bodyFat 150 validation 400; interaction create/toggle twice/delete; bulk seed inserted 500 (505 total), second run inserted 0 via skipDuplicates, reset restored exactly 5 clients. Final DB: 5 clients / 5 sessions / 17 InBody / 10 logs (test data cleaned)."
+    },
+    {
+      "id": "feat-014",
+      "name": "Connect Frontend to NestJS + Neon API (Phase 3A)",
+      "description": "Replace all frontend mock data in AppContext with real fetch calls to the NestJS API: API service layer, loading/error states, refreshAllData, every action wired (clients, Zalo, sessions, reschedule, InBody, interactions, dashboard, demo bulk/reset), backend-to-UI field normalization, and inline error alerts on all affected pages.",
+      "dependencies": ["feat-013"],
+      "status": "passing",
+      "evidence": "2026-11-20: `npm run build` in my-app passed (529 modules, built in 8.52s, Build Done) and backend `npm run build` passed. Browser smoke test at http://localhost:3000 (Zalo iframe 2999) against live Neon: dashboard showed real stats 5 clients / 3 active / 5 sessions this week / 17 InBody / 1 unread / 1 inactive at 7 days; clients list came from GET /api/clients with priority ordering and dynamic inactiveDays; client detail loaded 2 interaction logs and adding a note persisted it (contact reset to 'Hôm nay'); duplicate phone 0901 234 567 showed inline 'Số điện thoại đã tồn tại trong hệ thống' (409); created client 0999 000 002 successfully; completing Nguyễn Văn An's session updated packageUsed 8->9; forced slot conflict showed inline 'Khung giờ này đã có học viên đặt' (409); reschedule created a new session when none upcoming and PATCHed an existing one (07:45->16:00, lastZaloTime 'Vừa đổi lịch', confirmation text); InBody rendered 4 seeded records with '--' for unsupported metrics (no NaN), added a 5th record then deleted it; Zalo webhook set hasUnreadZalo + auto InteractionLog; bulk seed added 500 (506 total) and reset restored defaults. Test client removed afterwards; final DB 5 clients / 5 sessions / 17 InBody / 10 logs, 0 archived, no console errors. Backend CORS now also allows http://localhost:2999 for the Zalo Simulator."
+    },
+    {
+      "id": "feat-015",
+      "name": "Fix Complete-Session Counts & Native Goal/Package Controls",
+      "description": "Fix session completion so packageUsed, session progressText, filter counts and client rows update immediately and persist after reload; replace broken zmp-ui Select controls in the add-client form with native Tailwind pills for goal/package plus a custom package input.",
+      "dependencies": ["feat-014"],
+      "status": "passing",
+      "evidence": "2026-11-20: backend `npm run build` passed; my-app `npm run build` passed (529 modules, 8.06s). Root causes: complete() updated session status but not progressText; zmp-ui Select onChange did not provide a DOM event. Backend fix: complete() transaction now updates session {status:'Đã hoàn thành', progressText:'Buổi X/Y'} and client {packageUsed, status, lastWorkoutDate, lastInteractionAt}. Frontend fix: completeSession() patches sessions/selectedSession/clients/selectedClient/selectedInactiveClient from the transaction response before await refreshAllData(). Verified with a throwaway client (package 12, packageUsed patched 5, session 'Buổi 1/12'): clicking Hoàn thành set packageUsed=6 and session progressText='Buổi 6/12'; workouts UI updated without F5 (Đã hoàn thành badge 2->3, card status + 'Buổi 6/12'); clients row showed 'Còn 6/12 buổi' and stayed identical after full reload. Add-client form now uses native HTML inputs + Tailwind pills with type='button' and functional setFormData: clicking 'Tăng cơ' and '36 buổi' in the same tick left both active, POST /api/clients returned goal 'Tăng cơ' and packageTotal 36, row showed 'Còn 36/36 buổi'; duplicate phone 0901 234 567 still showed inline 409 message. Temporary clients 0999 000 004/005 hard-deleted afterwards; existing user data untouched."
+    },
+    {
+      "id": "feat-016",
+      "name": "Zero-Based Session Progress, Instant Sync & Status Sorting",
+      "description": "New sessions start at packageUsed/total (0/24), completing a session increments the client and syncs progressText for every other uncompleted session in the same transaction, workout cards read live client progress with optimistic UI updates, and sessions are sorted with uncompleted first (Cần nhắc lịch -> Sắp tới -> Đã hoàn thành) and time as tie-breaker.",
+      "dependencies": ["feat-015"],
+      "status": "passing",
+      "evidence": "2026-11-20: backend `npm run build` passed (0 errors); my-app `npm run build` passed (529 modules, 8.11s). Backend create now stores 'Buổi packageUsed/packageTotal' (throwaway client package 12, used 0 → both sessions returned 'Buổi 0/12'). Complete transaction updates the finished session to 'Đã hoàn thành' + 'Buổi 1/12' and runs tx.session.updateMany for sibling sessions with status Sắp tới/Cần nhắc lịch (sibling 09:00 API progress became 'Buổi 1/12'). AppContext optimistic patch now also updates sibling sessions and selectedSession from the transaction response before refreshAllData(). Workout SessionCard receives the matched client and displays live 'Buổi packageUsed/packageTotal' for uncompleted sessions. Added getSessionSortWeight (Cần nhắc lịch 1, Sắp tới 2, Đã hoàn thành 3, else 4) and final shallow-copy sort by status weight then time. Browser verification: after completing the 07:45 session, client packageUsed 0->1, both cards displayed 'Buổi 1/12' without F5, filter badge 'Đã hoàn thành' 8->9, and the Ngày mai group reordered with the Sắp tới 09:00 card above the completed 07:45 card; no console errors. Temporary client 0999 000 006 and its sessions were hard-deleted; existing user data untouched."
+    },
+    {
+      "id": "feat-017",
+      "name": "Complete Remaining MVP CRUD Workflows (Phase 3B)",
+      "description": "Client profile editing/renewal/archive, interaction timeline with next-action toggle and delete, session cancel/no-show with slot release and history locks, InBody edit/delete with validation and latest-vs-previous deltas, and a dashboard 'Lịch tập hôm nay' card in a two-column lg layout.",
+      "dependencies": ["feat-016"],
+      "status": "passing",
+      "evidence": "2026-11-21: my-app `npm run build` passed (529 modules, 10.80s); backend `npm run build` passed (unchanged). Browser tests vs live Neon: client edit saved name/goal/status Tạm nghỉ and package 12->24 via +12; renewal from Hết hạn showed status Đang tập and total 36 in the form; archive inline confirm hid the client and navigated to /clients. Interaction form added a note with timestamp, toggle showed 'Đã xong' + line-through, delete restored the empty state. Session with package 12/12: Hoàn thành showed the exhausted-package warning and left status Sắp tới; Hủy/Vắng → Hủy buổi set API status Đã hủy, freed tomorrow 07:45 (isAvailable true), hid all card actions and showed 'Ca trống (+ Xếp lịch)' in the matrix. InBody two records showed deltas -1.5 kg / +0.5 kg / -1.0 % vs previous; editing latest 70->69.5 persisted and delta became -2.0 kg; delete confirmation reduced API records 2->1. Dashboard shows 'Lịch tập hôm nay' with 5 sessions and status pills; grid class verified 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start' with 2 children. Temporary clients 0999 000 007/008/009 removed (0 leftovers); existing user data untouched."
+    },
+    {
+      "id": "feat-018",
+      "name": "2-Role JWT Authentication, Data Isolation & Reschedule Request Workflow (Phase 4A)",
+      "description": "Backend-only 2-role system: User model (PT = admin, CLIENT = linked 1-1 to Client) and RescheduleRequest model; @nestjs/jwt + bcryptjs auth module with readable JwtAuthGuard/RolesGuard; /api/auth/login and /api/auth/me; PT-only RBAC on clients/sessions/inbody/interactions/dashboard; shared availability with masked bookedBy; JWT-scoped client-portal endpoints; client reschedule requests approved/rejected by PT inside an interactive transaction with a second slot check; auto-provisioned client accounts with phone/name sync; PT + client seed accounts and a fast bulk-seed path.",
+      "dependencies": ["feat-017"],
+      "status": "passing",
+      "evidence": "2026-12-01: backend `npx prisma generate`, `npx prisma validate`, `npx prisma db push`, `npm run build` and `npx tsc --noEmit -p tsconfig.json` all passed (0 errors); `npm run prisma:seed` created PT 0900000000/123456 plus CLIENT accounts for the 5 seed clients. Runtime E2E against live Neon: 37/37 checks passed — /api/health stays public while /auth/me, /dashboard, /sessions/availability return 401 without a token; PT login role PT, client login role CLIENT; dashboard CLIENT 403 / PT 200 with pendingRescheduleCount; availability PT shows real booked names while CLIENT gets 'Đã có lịch'; CLIENT blocked (403) on /clients, /inbody and PT blocked on /client-portal/profile; client-portal profile/sessions/inbody scoped to JWT clientId and internal Client.note hidden; new client logs in with 123456 immediately, phone+name PATCH syncs the User (old phone 401, new phone logs in with the updated name), archived client login returns 403 'Tài khoản học viên đã bị tạm khóa'; reschedule foreign sessionId 404, valid request PENDING, CLIENT approve 403, PT list PENDING first, approve moved the session + set APPROVED + Zalo CRM fields + InteractionLog, re-approve 400, taken slot 409, reject REJECTED with ptNote, invalid requestedTime 400. Bulk seed created 500 clients + 500 accounts in 1013 ms (<2 s) and demo/reset removed them, leaving 8 clients, 6 users (1 PT + 5 seed clients) and 0 pending requests."
+    },
+    {
+      "id": "feat-019",
+      "name": "Frontend 2-Role Authentication, Client Portal & PT Reschedule Approval (Phase 4B)",
+      "description": "JWT token storage in api.js with auto Authorization header and 401 auto-logout, role-branched AppContext (login/logout/refreshAllData), a clean login screen with demo quick-fill, a dedicated 3-tab Light-Mode client portal (schedule + inline reschedule requests, read-only InBody progress, profile/package/Zalo/logout), PT logout buttons, the new-client default-password notice, a dashboard pending-request banner, and a PT approve/reject panel on /workouts with clean 409 conflict handling.",
+      "dependencies": ["feat-018"],
+      "status": "passing",
+      "evidence": "2026-12-01: my-app `npm run build` passed (533 modules, 6.81s, Build Done); no forbidden hooks (useMemo/useCallback/useReducer/useLayoutEffect/requestAnimationFrame). Browser E2E on the Zalo dev server against live Neon: login quick-fill PT/student works; logout clears token and all in-memory data instantly; invalid saved token is cleared and Login shows with no data. Fetch instrumentation proved strict isolation — CLIENT login called only /auth/login, /client-portal/profile, /client-portal/sessions, /client-portal/inbody, /reschedule-requests; PT called /clients, /sessions, /inbody, /dashboard, /reschedule-requests and availability. Client schedule showed own session only and masked booked slots as 'Đã có lịch'; submitting a Ngày mai 07:45 request with reason produced a 'Chờ PT duyệt' request. PT dashboard showed the amber 'Có 1 yêu cầu đổi lịch mới từ học viên' banner; /workouts showed client name/phone, Hôm nay 06:30 → Ngày mai 07:45 and reason; approve moved the session (group + date pill now Ngày mai) and freed today 06:30; client then saw 'Đã duyệt'. A second request was rejected with ptNote and the client saw red 'Từ chối' + 'PT phản hồi'. Occupying the requested slot then approving displayed the backend 409 message inline and kept the request PENDING. Client InBody showed 74.2 kg / 22.8 % / 32.4 kg / BMI 25.1 with deltas -1.4 / -1.4 % / +0.4 / -0.5 and 4 history rows; Profile showed 8/24, 16 remaining, 33 % bar, https://zalo.me/0900000000 (target=_blank). /client-add shows the default password 123456 notice. Routing fix: /client-add and /client-detail no longer redirect to Dashboard. Cleanup: POST /api/clients/demo/reset left 0 reschedule requests, pendingRescheduleCount 0, 8 clients, dashboard 5 today sessions, no console errors."
+    },
+    {
+      "id": "feat-020",
+      "name": "Simulated Zalo OA Outbound Message Flow for Client Portal (Phase 4C)",
+      "description": "A 1-way simulated Zalo OA message flow for the CLIENT role: a JWT-scoped POST /api/client-portal/zalo-message validates messageText, updates the client's Zalo CRM fields and creates an InteractionLog inside one transaction; the client portal profile exposes hasUnreadZalo/lastZaloMessage/lastZaloTime; a shared Light-Mode overlay (native HTML + Tailwind) opens from a compact Tab 1 header button and a full-width Tab 3 button, offers quick sample messages, shows delivery status (amber waiting / emerald acknowledged), and confirms the send without closing.",
+      "dependencies": ["feat-019"],
+      "status": "passing",
+      "evidence": "2026-12-02: backend `npm run build` passed (nest build, 0 errors); my-app `npm run build` passed (534 modules, 11.06s, Build Done); grep confirmed no forbidden hooks. Runtime API checks against live Neon: no token -> 401, empty messageText -> 400; CLIENT login 0901 234 567/123456 sent a message and POST returned {success:true,message:'Đã gửi tin nhắn tới hệ thống CRM của PT'}; re-read profile showed hasUnreadZalo=true, lastZaloMessage equal to the sent text, lastZaloTime='Vừa xong'; PT GET /api/clients/:id showed newest log '[Zalo OA - Học viên nhắn]: ...' with nextAction 'Phản hồi tin nhắn Zalo của học viên'; PT zalo-contact flipped hasUnreadZalo to false ('PT đã tiếp nhận') and a new send flipped it back to true ('Đang chờ PT tiếp nhận'). Overlay rendering not yet browser-clicked; UI build verified."
+    },
+    {
+      "id": "feat-021",
+      "name": "Client Portal 5-Button Bottom Bar, Tổng quan Tab & Raised Center Messaging Action (Phase 4D)",
+      "description": "Client portal navigation now has 4 balanced tabs (Tổng quan, Lịch tập, InBody, Hồ sơ) plus a raised blue centre messaging button in a 5-column mobile bar with safe-area padding; the new Tổng quan screen shows welcome, package progress, next session and latest Zalo OA delivery status; the desktop sidebar mirrors the 4 links and adds a blue 'Nhắn tin cho PT' button; the shared Zalo OA overlay opens from the centre action on every tab; all client scroll containers reserve pb-24 md:pb-6.",
+      "dependencies": ["feat-020"],
+      "status": "passing",
+      "evidence": "2026-12-02: my-app `npm run build` passed (535 modules, 6.45s, Build Done); generated CSS includes `.pb-[env(safe-area-inset-bottom)]{padding-bottom:env(safe-area-inset-bottom)}`; grep confirmed no useMemo/useCallback/useReducer/useLayoutEffect/requestAnimationFrame. Browser E2E on localhost:3000 (app frame localhost:2999) with live Neon: client login landed on /client/home showing 'Xin chào, Nguyễn Văn An', 8/24, 16 buổi còn lại, 33 %, next session 14:00 - 15:00 · Hôm nay, and the latest Zalo message with amber 'Đang chờ PT tiếp nhận'. Desktop sidebar showed 4 links + blue 'Nhắn tin cho PT' + 'Đăng xuất'; clicking it opened 'Nhắn tin tới Zalo OA Phòng Gym'. The app iframe was resized to 390px: bottom bar rendered 5 slots (Tổng quan / Lịch tập / raised 56px blue 'Nhắn tin' / InBody / Hồ sơ), the centre circle protruded above the bar, and clicking it on the InBody tab opened the overlay. Bottom-bar navigation worked Tổng quan -> Lịch tập -> InBody -> Hồ sơ -> Tổng quan with no console errors. Mobile scroll container computed padding-bottom 96px. ./init.sh passed (install + build)."
+    },
+    {
+      "id": "feat-022",
+      "name": "PT Working Schedule (T2–CN) & Blocked Slots Engine (Phase 5A)",
+      "description": "Backend-configurable weekly working hours (7 WorkSchedule rows, T2–CN) plus specific day-off / blocked-slot records (BlockedSlot) with a Vietnam UTC+7 date resolver, a shared 7-slot Availability Engine (day off -> outside activeSlots -> blocked -> booked -> available), PT-only management routes under /api/work-schedule, seed defaults, and enforcement in PT create/reschedule, Client reschedule-request creation and PT approval.",
+      "dependencies": ["feat-021"],
+      "status": "passing",
+      "evidence": "2026-12-03: `npx prisma validate` passed; `npx prisma generate` produced Prisma Client 6.19.3; `npx prisma db push` synced WorkSchedule + BlockedSlot to Neon; backend `npm run build` (nest build) passed with 0 TypeScript errors. Live API E2E 35/35 checks passed: no-token GET /work-schedule 401; PT/CLIENT login; GET auto-initialized 7 rows in T2,T3,T4,T5,T6,T7,CN order with CN disabled/0 slots and T2–T7 enabled/7 slots; CLIENT GET 200, CLIENT PUT/POST 403; PT blocked Ngày mai 18:00 - 19:00 storing tomorrow's DD/MM/YYYY; duplicate 409 'Ngày hoặc khung giờ này đã được chặn trước đó'; PT availability showed reason 'Họp gia đình' + blockedSlotId and the exact DD/MM/YYYY date also showed the block; CLIENT availability masked a booked slot as 'Đã có lịch'; PT create on the blocked slot and CLIENT request both 409 'Họp gia đình'; disabling tomorrow made all slots 'PT nghỉ ngày này' and both booking paths 409; limiting tomorrow to 06:30 - 07:30 made 09:00 'Ngoài giờ làm việc' and blocked create 409; invalid activeSlots and 6-day payload 400; defaults restored; DELETE block succeeded and removed it from GET, exact-date availability no longer reported the reason, missing id 404. Seed idempotency: calling `seedWorkSchedules()` twice left exactly 7 rows (T2..CN, 6 working with 7 slots, CN false/0) with client/session/request counts unchanged (9/8/1). my-app `npm install` + `npm run build` passed (535 modules, 12.48s, Build Done) as the Windows-shell equivalent of ./init.sh (bash unavailable)."
+    },
+    {
+      "id": "feat-023",
+      "name": "PT Working Schedule UI & Real Calendar Synchronization for PT & Client (Phase 5B)",
+      "description": "Frontend real-calendar engine plus PT/Client synchronization: timezone-safe date helpers, calendar strip + native date picker, work-schedule APIs wired into AppContext, live availability on date change, PT Lịch tập/Lịch làm việc tabs, block/reopen actions, 7-day schedule editor with presets/copy/save bar, and Client Xin đổi lịch with real dates, day-off notice and safe unavailable reasons.",
+      "dependencies": ["feat-022"],
+      "status": "passing",
+      "evidence": "2026-12-03: my-app `npm run build` passed (537 modules, 15.89s, Build Done; only the pre-existing >500 kB chunk warning). Grep across src found 0 uses of useMemo/useCallback/useReducer/useLayoutEffect/requestAnimationFrame. Browser E2E on localhost:3000 (Zalo iframe localhost:2999) against live Neon: Client Xin đổi lịch showed the real 7-day strip (Hôm nay 03/12, Ngày mai 04/12, T7 05/12, CN 06/12, T2 07/12, T3 08/12, T4 09/12), header 'Hôm nay (T5, 03/12/2026)', and booked slots masked as 'Đã có lịch' with no names; selecting CN 06/12 showed 'PT không làm việc vào ngày này. Vui lòng chọn ngày khác.' and all 7 slots 'PT nghỉ ngày này'. PT Lịch tập showed role=tablist tabs, the same strip, live matrix with booked client names and free slots + Xếp lịch/Chặn giờ; blocking 14:00 created a rose card with reason + Mở lại, and Mở lại restored Ca trống. PT Lịch làm việc rendered header/subtitle, T2-T6 preset, 7 day rows, slot pills, blocked-slot form/list and save status; toggling CN on showed 'Có thay đổi chưa lưu', saving showed 'Đã lưu' + success notice, then toggling CN off and saving restored defaults. Blocked-slot form accepted native date 2026-12-10, created 'T5, 10/12/2026 · Cả ngày · Lý do: Kiểm thử ngày thật', and Xóa removed it. Final API check: 7 schedules T2..CN, working true×6/false, slot counts 7×6/0, blockedSlots 0; no browser console errors."
+    },
+    {
+      "id": "feat-024",
+      "name": "Full-Width Schedule Tabs on iPhone & Unified High-Contrast Filter Pills (Phase 5B.1)",
+      "description": "The PT Lịch tập/Lịch làm việc segmented tab bar is full-width with equal columns and clear active/inactive states; every real filter bar (PT session filters, client CRM priority filters, InBody client selector) now shares one light-mode pill contract with distinct white count badges and horizontal scrolling on iPhone; dashboard and Client Portal were audited for filter bars.",
+      "dependencies": ["feat-023"],
+      "status": "passing",
+      "evidence": "2026-12-03: my-app `npm run build` passed (537 modules, 13.16s, Build Done; only the pre-existing >500 kB chunk warning). Browser layout check on localhost:3000 (Zalo iframe localhost:2999) resized to a 390px viewport: the workouts tablist computed `w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200` and two equal 134px tabs filled the full available header content width (282px after 24px left / 96px Zalo-safe right padding); active tab used white/blue/border/shadow and inactive used transparent/slate. The workouts session filter bar and clients CRM filter bar both computed `flex items-center gap-2 overflow-x-auto w-full pb-1`, with active `Tất cả` on blue and inactive pills on slate; count values rendered in dedicated white badges with inactive border and active blue text. The InBody client selector pills used the same active/inactive pill classes. No `dark:` classes, no useMemo/useCallback/useReducer/useLayoutEffect/requestAnimationFrame, and no browser console errors. Dashboard and Client Portal pages were audited and contain no count/filter pill bar to restyle."
+    },
+    {
+      "id": "feat-025",
+      "name": "Capsule-Safe Full-Width Schedule Tabs & Quicksand Rounded Font (Phase 5B.2)",
+      "description": "Move Zalo's top-right capsule clearance to the title row only, put the Lịch tập/Lịch làm việc tab bar in a full-width second row aligned with content cards at 375-440px, and apply the Quicksand rounded font globally with Vietnamese support, weight 500, antialiasing and tabular numerals; short pills/tabs/badges now use whitespace-nowrap.",
+      "dependencies": ["feat-024"],
+      "status": "passing",
+      "evidence": "2026-12-03: my-app `npm run build` passed (537 modules, 9.33s, Build Done; only the pre-existing >500 kB chunk warning). Built www/index.html contains the Google Fonts preconnect links and Quicksand:wght@500;600;700 stylesheet; built CSS contains Quicksand, font-variant-numeric:tabular-nums, font-size-adjust:from-font and -webkit-font-smoothing:antialiased. Browser computed-style check on localhost:3000 (Zalo iframe localhost:2999): body font family resolved to `Quicksand, \"SF Pro Rounded\", Nunito, ui-rounded, system-ui, sans-serif`, weight 500, antialiasing antialiased, numeric variant tabular-nums, and document.fonts.check('500 16px Quicksand') true. Header: title row pl-4 pr-24 md:pl-8 md:pr-24 (capsule clearance only there); tab row w-full px-4 md:px-8 pt-3 pb-2.5; content panels px-4 md:px-8. Measured tablist widths: 343px at 375 viewport (tabs 164.5px each), 358px at 390 (172px each), 408px at 440 (197px each), always symmetric 16px gutters; content card padding-left/right measured 16px on mobile. Added whitespace-nowrap to short tabs, date pills, status badges, preset/slot pills and count badges across workouts, clients, progress, dashboard, work-schedule-panel and client pages. No dark: classes, no useMemo/useCallback/useReducer/useLayoutEffect/requestAnimationFrame, no browser console errors."
+    }
+  ]
+}

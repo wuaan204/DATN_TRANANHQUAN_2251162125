@@ -1,0 +1,4 @@
+# Khai báo sử dụng AI tuần 12 (để trống sessions nếu không dùng).
+schema_version: '1.0'
+week: 12
+sessions: []

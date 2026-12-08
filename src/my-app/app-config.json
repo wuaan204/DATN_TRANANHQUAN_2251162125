@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "My App",
+    "headerColor": "#ffffff",
+    "textColor": {
+      "light": "black",
+      "dark": "black"
+    },
+    "statusBar": "transparent",
+    "actionBarHidden": true,
+    "hideIOSSafeAreaBottom": true,
+    "hideAndroidBottomNavigationBar": false
+  },
+  "listCSS": [],
+  "listSyncJS": [],
+  "listAsyncJS": []
+}

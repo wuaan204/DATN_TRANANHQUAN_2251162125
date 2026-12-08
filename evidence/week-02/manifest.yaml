@@ -1,0 +1,9 @@
+# Minh chứng tuần 02. Mỗi mục: id E-W02-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
+# Ví dụ:
+#  - id: "E-W02-001"
+#    task_id: "W02-S01"
+#    type: "experiment_result"
+#    path: "experiments/results/ket-qua.csv"
+schema_version: '1.0'
+week: 2
+evidence: []

@@ -1,0 +1,551 @@
+/* Global scroll handling: let <Page> manage scrolling */
+html, body, #app {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Font Quicksand bo tròn: giữ nét chữ mảnh, rõ và căn số đều trên mobile */
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Quicksand", "SF Pro Rounded", "Nunito", "ui-rounded", system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+  /* Giữ kích thước chữ ổn định khi Quicksand đổi sang font dự phòng */
+  font-size-adjust: from-font;
+}
+
+.page {
+  padding: 16px 16px 96px 16px;
+}
+
+.section-container {
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.zaui-list-item {
+  cursor: pointer;
+}
+
+.safe-area-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 36px);
+}
+
+/* ============================================
+   SLIDE TRANSITIONS — chuyển view con mượt như native
+   ============================================ */
+/*
+ * View con (chi tiết / form thêm) nằm trong overlay `position: fixed` do
+ * `useSlideOverlay` quản lý; việc trượt vào/ra được làm bằng
+ * `transform: translate3d(...)` + `transition` inline (xem hook).
+ *
+ * Lưu ý quan trọng: KHÔNG dùng @keyframes + transform cho wrapper chính.
+ * Overlay là `position: fixed`, nếu tổ tiên của nó có `transform` thì
+ * overlay sẽ bị đẩy lệch và cắt mép trái (transform tạo containing block mới).
+ */
+
+/* Trong lúc trượt ngang không để phát sinh thanh cuộn ngang */
+.zaui-page {
+  overflow-x: hidden;
+}
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  .slide-overlay,
+  .zaui-routes-item {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================
+   KHOÁ CHẾ ĐỘ SÁNG (LIGHT MODE ONLY)
+   ============================================
+   Vì sao cần phần này (dễ giải thích khi bảo vệ luận văn):
+   - Điện thoại iOS/Android hoặc Zalo WebView có thể đang bật Dark Mode.
+   - Khi đó trình duyệt tự đổi màu ô nhập ngày (input type="date"),
+     select, thanh cuộn... và zmp-ui có sẵn bộ biến màu tối --zaui-dark-*.
+   - Các rule dưới đây khoá toàn bộ Mini App ở nền sáng, chữ xanh đen,
+     bất kể cài đặt hệ điều hành của người dùng.
+   ============================================ */
+
+/* ---------- 1) Nền và màu chữ gốc của cả Mini App ---------- */
+:root,
+html,
+body,
+#app,
+.zaui-app,
+.zaui-page {
+  /* Dòng đầu là phương án dự phòng cho WebView cũ chưa hiểu từ khoá "only" */
+  color-scheme: light !important;
+  color-scheme: light only !important;
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+/* ---------- 2) Biến màu của zmp-ui: luôn trỏ về bảng màu SÁNG ---------- */
+:root,
+.zaui-app,
+.zaui-page {
+  /* Bộ biến "light" giữ nguyên tông sáng của app */
+  --zaui-light-body-background-color: #f1f5f9;
+  --zaui-light-text-color: #0f172a;
+  --zaui-light-input-background-color: #ffffff;
+  --zaui-light-input-text-color: #0f172a;
+  --zaui-light-input-border-color: #cbd5e1;
+  --zaui-light-input-placeholder-color: #94a3b8;
+  --zaui-light-header-background-color: #ffffff;
+  --zaui-light-header-color: #0f172a;
+  --zaui-light-bottom-navigation-background-color: #ffffff;
+  --zaui-light-bottom-navigation-color: #475569;
+  --zaui-light-bottom-navigation-active-color: #2563eb;
+  --zaui-light-bottom-navigation-divider-color: #e2e8f0;
+
+  /* Bộ biến "dark": gán lại thành màu SÁNG để nếu body lỡ bị gắn
+     thuộc tính zaui-theme="dark" thì giao diện vẫn không bị tối */
+  --zaui-dark-body-background-color: #f1f5f9;
+  --zaui-dark-text-color: #0f172a;
+  --zaui-dark-input-background-color: #ffffff;
+  --zaui-dark-input-text-color: #0f172a;
+  --zaui-dark-input-border-color: #cbd5e1;
+  --zaui-dark-input-placeholder-color: #94a3b8;
+  --zaui-dark-header-background-color: #ffffff;
+  --zaui-dark-header-color: #0f172a;
+  --zaui-dark-bottom-navigation-background-color: #ffffff;
+  --zaui-dark-bottom-navigation-color: #475569;
+  --zaui-dark-bottom-navigation-active-color: #2563eb;
+  --zaui-dark-bottom-navigation-divider-color: #e2e8f0;
+}
+
+/* ---------- 3) Trang, header và thanh điều hướng dưới ---------- */
+.zaui-page {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.zaui-header {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.zaui-bottom-navigation,
+.zaui-bottom-navigation-content {
+  background-color: #ffffff !important;
+}
+
+.zaui-bottom-navigation-item {
+  color: #475569 !important;
+}
+
+.zaui-bottom-navigation-item-active {
+  color: #2563eb !important;
+}
+
+/* ---------- 4) Ô nhập liệu: luôn nền trắng, chữ xanh đen ---------- */
+input,
+textarea,
+select {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.zaui-input,
+.zaui-input-affix-wrapper,
+.zaui-select-trigger,
+.zaui-textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* ---------- 5) Ô chọn ngày (input type="date") ---------- */
+/* Luôn dùng bảng màu sáng, nền trong suốt để hoà vào khung trắng bọc ngoài.
+   Icon lịch mặc định của trình duyệt được ẩn đi (opacity: 0) để chỉ hiện
+   icon lịch SVG tự vẽ canh phải trong JSX. */
+input[type="date"] {
+  color-scheme: light !important;
+  background-color: transparent !important;
+  color: #1e293b !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 0;
+  width: 2.5rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- 6) THANH TRẠNG THÁI (giờ, Wi-Fi, pin): luôn chữ & icon đen ---------- */
+/* Trên simulator / Zalo DevTools, khi máy bật Dark Mode thanh trạng thái có thể
+   tự đổi chữ và icon sang trắng -> mất hút trên header trắng của app.
+   Các rule dưới CHỈ nhắm vào thanh trạng thái, không nhắm vào nút bấm trong app,
+   nên nút Back xanh (bg-blue-600) và các nút primary vẫn giữ icon/chữ trắng. */
+.zaui-status-bar,
+.zaui-statusbar,
+[class*="status-bar"],
+[class*="statusbar"],
+[class*="StatusBar"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Chữ bên trong thanh trạng thái: giờ, phần trăm pin... */
+.zaui-status-bar span,
+.zaui-status-bar div,
+.zaui-status-bar p,
+.zaui-statusbar span,
+.zaui-statusbar div,
+.zaui-statusbar p,
+[class*="status-bar"] span,
+[class*="status-bar"] div,
+[class*="status-bar"] p,
+[class*="statusbar"] span,
+[class*="statusbar"] div,
+[class*="statusbar"] p,
+[class*="StatusBar"] span,
+[class*="StatusBar"] div,
+[class*="StatusBar"] p {
+  color: #0f172a !important;
+}
+
+/* Icon SVG bên trong thanh trạng thái: sóng Wi-Fi, viên pin */
+.zaui-status-bar svg,
+.zaui-status-bar svg *,
+.zaui-statusbar svg,
+.zaui-statusbar svg *,
+[class*="status-bar"] svg,
+[class*="status-bar"] svg *,
+[class*="statusbar"] svg,
+[class*="statusbar"] svg *,
+[class*="StatusBar"] svg,
+[class*="StatusBar"] svg * {
+  color: #0f172a !important;
+  fill: #0f172a !important;
+  stroke: #0f172a !important;
+}
+
+/* ---------- 7) Chặn lần cuối khi thiết bị đang bật Dark Mode ---------- */
+/* Đây là "lưới an toàn": kể cả khi hệ điều hành / Zalo WebView báo dark,
+   mọi thành phần bên dưới vẫn giữ đúng nền sáng và chữ xanh đen. */
+@media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body,
+  #app,
+  .zaui-app,
+  .zaui-page {
+    color-scheme: light only !important;
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  .zaui-page {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  .zaui-bottom-navigation,
+  .zaui-bottom-navigation-content {
+    background-color: #ffffff !important;
+  }
+
+  .zaui-bottom-navigation-item {
+    color: #475569 !important;
+  }
+
+  .zaui-bottom-navigation-item-active {
+    color: #2563eb !important;
+  }
+
+  input,
+  textarea,
+  select {
+    color-scheme: light !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Giữ nguyên bộ biến sáng của zmp-ui, không cho chuyển sang --zaui-dark-*.
+     (Các biến --zaui-dark-* đã được gán lại thành màu sáng ở mục 2 phía trên.) */
+  :root,
+  .zaui-app,
+  .zaui-page {
+    --zaui-light-body-background-color: #f1f5f9;
+    --zaui-light-text-color: #0f172a;
+    --zaui-light-input-background-color: #ffffff;
+    --zaui-light-input-text-color: #0f172a;
+    --zaui-light-bottom-navigation-background-color: #ffffff;
+  }
+
+  /* Thanh trạng thái: nhắc lại lần nữa để chắc chắn không bị đổi sang trắng */
+  .zaui-status-bar,
+  .zaui-statusbar,
+  [class*="status-bar"],
+  [class*="statusbar"],
+  [class*="StatusBar"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .zaui-status-bar span,
+  .zaui-status-bar div,
+  .zaui-status-bar p,
+  [class*="status-bar"] span,
+  [class*="status-bar"] div,
+  [class*="status-bar"] p,
+  [class*="statusbar"] span,
+  [class*="statusbar"] div,
+  [class*="statusbar"] p,
+  [class*="StatusBar"] span,
+  [class*="StatusBar"] div,
+  [class*="StatusBar"] p {
+    color: #0f172a !important;
+  }
+
+  .zaui-status-bar svg,
+  .zaui-status-bar svg *,
+  [class*="status-bar"] svg,
+  [class*="status-bar"] svg *,
+  [class*="statusbar"] svg,
+  [class*="statusbar"] svg *,
+  [class*="StatusBar"] svg,
+  [class*="StatusBar"] svg * {
+    color: #0f172a !important;
+    fill: #0f172a !important;
+    stroke: #0f172a !important;
+  }
+}
+
+/* ============================================
+   GIẢI PHÓNG CHIỀU RỘNG TRÊN PC / DESKTOP
+   ============================================
+   Zalo Mini App mặc định giới hạn khung mobile. Từ 768px trở lên
+   ta mở rộng toàn bộ #app / .zaui-app / .zaui-page để sidebar trái
+   và vùng nội dung phải có đủ không gian, không bị ép nhỏ.
+   ============================================ */
+@media (min-width: 768px) {
+  #app,
+  .zaui-app,
+  .zaui-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    /* Không ép trang cao hơn khung main có padding ngoài */
+    min-height: 100% !important;
+  }
+
+  /* Khung AnimationRoutes phải cao bằng vùng nội dung để trang tự cuộn */
+  .zaui-routes {
+    height: 100%;
+    min-width: 0;
+  }
+
+  .zaui-routes .zaui-routes-item {
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+}
+
+/* ============================================
+   PHASE 1 — SINGLE SCROLL CONTAINER
+   Chỉ các page bên trong mới được cuộn (div ref=scrollRef).
+   Toàn bộ khung ngoài khoá overflow để không sinh scrollbar thứ hai.
+   ============================================ */
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.zaui-app,
+.zaui-routes,
+.zaui-routes-item,
+.zaui-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ============================================
+   PHASE 1 — NAVIGATION SHELL
+   Chỉ các rule phục vụ sidebar/rail/bottom nav.
+   ============================================ */
+
+/* Sidebar/rail: phần chừa chỗ cho status bar nằm ở header thương hiệu bên trong
+   (xem desktop-sidebar.jsx) nên khung ngoài không cộng thêm padding. */
+.app-sidebar {
+  padding-top: 0 !important;
+}
+
+/* Bottom nav: nội dung luôn cao tối thiểu 64px; safe area chỉ cộng thêm một lần. */
+.app-bottom-nav {
+  padding-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.app-bottom-nav__inner {
+  min-height: 64px;
+}
+
+/* Single page scroller: vẫn cuộn được nhưng không chiếm 15px chiều rộng
+   và không tạo cảm giác khung hẹp trên mobile/desktop. */
+.app-page-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-page-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ============================================
+   PHASE 2 — KHOÁ KHUNG NGOÀI, CHỈ TRANG BÊN TRONG ĐƯỢC CUỘN
+   ============================================
+   Vì sao cần phần này (dễ giải thích khi bảo vệ luận văn):
+   - ZaUI bọc mỗi trang bằng nhiều lớp: .zaui-app > .zaui-routes >
+     .zaui-routes-item > .zaui-page.
+   - Nếu các lớp này cũng có overflow thì sẽ sinh thanh cuộn thứ hai
+     bên cạnh thanh cuộn của <div ref={scrollRef}> trong từng trang.
+   - Khoá overflow/height của toàn bộ khung ngoài giúp chỉ còn MỘT
+     vùng cuộn duy nhất là nội dung trang.
+   ============================================ */
+html,
+body,
+#app,
+.zaui-app,
+.zaui-routes,
+.zaui-routes-item,
+.zaui-page {
+  overflow: hidden !important;
+  height: 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ============================================
+   PHASE 3 — ĐIỀU HƯỚNG NHANH
+   ============================================
+   - Tab chính (Tổng quan, Học viên, Lịch tập, InBody):
+     gắn class "nav-instant" trên <html> để tắt sạch animation.
+   - Trang con (chi tiết / form): fade + trượt nhẹ 150ms.
+   ============================================ */
+
+/* --- 1) Tab chính: không animation, đổi trang tức thì --- */
+html.nav-instant .zaui-routes-item,
+html.nav-instant .zaui-routes-item.zaui-routes-forward-enter,
+html.nav-instant .zaui-routes-item.zaui-routes-forward-enter-active,
+html.nav-instant .zaui-routes-item.zaui-routes-backward-enter,
+html.nav-instant .zaui-routes-item.zaui-routes-backward-enter-active,
+html.nav-instant .zaui-routes-item.zaui-routes-no-animation-enter,
+html.nav-instant .zaui-routes-item.zaui-routes-no-animation-enter-active {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Ẩn ngay trang cũ để tab mới hiện ra lập tức */
+html.nav-instant .zaui-routes-item.zaui-routes-forward-exit,
+html.nav-instant .zaui-routes-item.zaui-routes-forward-exit-active,
+html.nav-instant .zaui-routes-item.zaui-routes-backward-exit,
+html.nav-instant .zaui-routes-item.zaui-routes-backward-exit-active,
+html.nav-instant .zaui-routes-item.zaui-routes-no-animation-exit,
+html.nav-instant .zaui-routes-item.zaui-routes-no-animation-exit-active {
+  display: none !important;
+}
+
+/* --- 2) Trang con: fade + trượt nhẹ 150ms --- */
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-forward-enter-active,
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-forward-exit-active,
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-backward-enter-active,
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-backward-exit-active,
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-no-animation-enter-active,
+.zaui-routes .zaui-routes-item:not(:only-child).zaui-routes-no-animation-exit-active {
+  transition: transform 150ms ease, opacity 150ms ease !important;
+}
+
+.zaui-routes-forward-enter {
+  transform: translateX(32px) !important;
+  opacity: 0 !important;
+}
+.zaui-routes-forward-enter-active {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+}
+.zaui-routes-forward-exit {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+}
+.zaui-routes-forward-exit-active {
+  transform: translateX(-20px) !important;
+  opacity: 0 !important;
+}
+
+.zaui-routes-backward-enter {
+  transform: translateX(-32px) !important;
+  opacity: 0 !important;
+}
+.zaui-routes-backward-enter-active {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+}
+.zaui-routes-backward-exit {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+}
+.zaui-routes-backward-exit-active {
+  transform: translateX(20px) !important;
+  opacity: 0 !important;
+}
+
+.zaui-routes-no-animation-enter {
+  transform: none !important;
+  opacity: 0 !important;
+}
+.zaui-routes-no-animation-enter-active {
+  transform: none !important;
+  opacity: 1 !important;
+}
+.zaui-routes-no-animation-exit {
+  transform: none !important;
+  opacity: 1 !important;
+}
+.zaui-routes-no-animation-exit-active {
+  transform: none !important;
+  opacity: 0 !important;
+}

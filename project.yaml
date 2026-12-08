@@ -1,0 +1,26 @@
+schema_version: '1.0'
+project:
+  id: DATN-K64-SV107
+  title: 'Xây dựng Zalo Mini App hỗ trợ Personal Trainer quản lý khách hàng và theo dõi tiến độ tập luyện'
+  type: web_application
+  semester: 2026-2027-1
+student:
+  github_username: wuaan204
+repository:
+  default_branch: main
+  source_directory: src
+schedule:
+  total_weeks: 14
+  start_date: '2026-09-28'
+  end_date: '2027-01-03'
+technology:
+  languages:
+    - Python
+  frameworks: []
+assessment:
+  profile: web_application
+  scope_version: '1.0'
+resources:
+  setup_guide: README.md
+  architecture: docs/architecture.md
+  mvp_scope: docs/mvp-scope.md

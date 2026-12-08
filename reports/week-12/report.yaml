@@ -1,0 +1,41 @@
+# Báo cáo tuần 12 — DATN-K64-SV107 (2026-12-14 → 2026-12-20)
+# Giai đoạn: NGHIỆM THU & VIẾT QUYỂN
+# Trọng tâm tuần (minh hoạ): Nộp gói MVP 6 hạng mục (cửa G2): chạy end-to-end, bảng số, kiểm thử, đối chiếu đề cương, demo, minh chứng.
+# Sản phẩm gợi ý: docs/proposal-compliance.md, defense/demo-script.md
+# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W12-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
+# Cửa thoát tuần này: G2 — Đóng băng MVP, chuyển viết quyển (20/12)
+# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
+# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+schema_version: '1.0'
+project_id: DATN-K64-SV107
+week: 12
+draft: true
+period:
+  start: '2026-12-14'
+  end: '2026-12-20'
+  phase: 'NGHIỆM THU & VIẾT QUYỂN'
+report:
+  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+tasks:
+  -
+    task_id: W12-S01
+    title: 'Sinh viên tự khai: Hoàn thiện gói MVP 6 hạng mục'
+    status: not_started
+    self_reported_progress: 0
+    result:
+      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W12-S02… nếu có nhiều việc.'
+      metrics: {  }
+    evidence_ids: []
+learning:
+  -
+    topic: 'Chủ đề đã học'
+    application: 'Áp dụng vào đồ án thế nào'
+blockers: []
+ai_usage:
+  log_path: ai-logs/week-12.yaml
+next_week:
+  proposed_tasks:
+    - 'Việc dự kiến tuần sau'
+declaration:
+  evidence_is_authentic: false
+  ai_usage_disclosed: false

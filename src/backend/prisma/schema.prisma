@@ -1,0 +1,222 @@
+// ============================================================
+// Prisma Schema - Backend quản lý học viên của PT
+// Gồm 4 model lõi: Client, Session, InBodyRecord, InteractionLog
+// và 2 model xác thực: User (đăng nhập) + RescheduleRequest (xin đổi lịch)
+// ============================================================
+
+// Bộ sinh Prisma Client (dùng trong PrismaService)
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Kết nối PostgreSQL (Neon).
+// Chuỗi kết nối KHÔNG hardcode mà đọc từ biến môi trường DATABASE_URL trong backend/.env
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// (1) Client - Học viên, thực thể trung tâm của ứng dụng
+// ------------------------------------------------------------
+model Client {
+  id      Int    @id @default(autoincrement())
+  name    String
+  phone   String @unique // Dùng làm khóa tự nhiên cho seed (upsert theo SĐT)
+  goal    String
+
+  // Thông tin gói tập: tổng số buổi và số buổi đã dùng
+  packageTotal Int @default(24)
+  packageUsed  Int @default(0)
+
+  // Trạng thái khách: "Đang tập" | "Tạm nghỉ" | "Hết hạn"
+  status String @default("Đang tập")
+
+  // Ngày tập gần nhất - dùng để tính cảnh báo khách vắng 7-10 ngày
+  lastWorkoutDate DateTime?
+
+  // Mốc tương tác gần nhất (ghi chú / Zalo) - phục vụ sắp xếp và nhắc lịch
+  lastInteractionAt DateTime @default(now())
+
+  note String @default("")
+
+  // 3 trường Zalo CRM: khách đang chờ trả lời, tin nhắn cuối, thời gian hiển thị
+  hasUnreadZalo   Boolean @default(false)
+  lastZaloMessage String  @default("")
+  lastZaloTime    String  @default("")
+
+  // Xóa mềm: giữ lại dữ liệu lịch sử thay vì xóa cứng khỏi database
+  isArchived Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Quan hệ 1-n: một học viên có nhiều buổi tập / bản ghi InBody / lịch sử tương tác
+  sessions        Session[]
+  inBodyRecords   InBodyRecord[]
+  interactionLogs InteractionLog[]
+
+  // Quan hệ 1-1: tài khoản đăng nhập của học viên (role = "CLIENT")
+  user User?
+  // Danh sách yêu cầu đổi lịch do học viên này gửi
+  rescheduleRequests RescheduleRequest[]
+}
+
+// ------------------------------------------------------------
+// (2) Session - Buổi tập của học viên
+// ------------------------------------------------------------
+model Session {
+  id       Int    @id @default(autoincrement())
+  clientId Int
+  // Xóa học viên thì xóa luôn buổi tập của họ (tránh dữ liệu mồ côi)
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // Nhãn ngày hiển thị: "Hôm nay", "Ngày mai" hoặc "DD/MM/YYYY"
+  dateLabel String
+  // Ngày thật (tùy chọn) để sắp xếp / kiểm tra trùng khung giờ
+  sessionDate DateTime?
+
+  // Khung giờ chuẩn, khớp STANDARD_TIME_SLOTS ở frontend (vd: "06:30 - 07:30")
+  time String
+
+  workoutType  String
+  // Danh sách bài tập (PostgreSQL String[])
+  exercises    String[] @default([])
+  // Tiến độ dạng "Buổi 9/24"
+  progressText String   @default("")
+
+  // "Sắp tới" | "Cần nhắc lịch" | "Đã hoàn thành" | "Đã hủy" | "Vắng mặt"
+  status String @default("Sắp tới")
+  note   String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Một buổi tập có thể nhận nhiều yêu cầu đổi lịch
+  rescheduleRequests RescheduleRequest[]
+}
+
+// ------------------------------------------------------------
+// (3) InBodyRecord - Chỉ số InBody của học viên theo từng lần đo
+// ------------------------------------------------------------
+model InBodyRecord {
+  id       Int    @id @default(autoincrement())
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // Thời điểm đo (frontend hiển thị dạng DD/MM/YYYY từ trường này)
+  measuredAt DateTime @default(now())
+
+  weight     Float // Cân nặng (kg)
+  bodyFat    Float // Tỷ lệ mỡ cơ thể (%)
+  muscleMass Float // Khối lượng cơ xương (kg)
+  bmi        Float
+  note       String @default("")
+
+  createdAt DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// (4) InteractionLog - Lịch sử ghi chú / trao đổi với học viên
+// (Phục vụ tính năng số 4 trong luận văn: Notes & Interaction History)
+// ------------------------------------------------------------
+model InteractionLog {
+  id       Int    @id @default(autoincrement())
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // Nội dung trao đổi / tình trạng khách hàng
+  content String
+  // Công việc cần làm tiếp theo
+  nextAction String @default("")
+  // Đánh dấu đã xử lý xong việc tiếp theo hay chưa
+  isActionDone Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// (5) User - Tài khoản đăng nhập cho 2 vai trò PT và CLIENT
+// - role = "PT": quản trị viên (toàn quyền)
+// - role = "CLIENT": học viên, gắn 1-1 với Client qua clientId
+// ------------------------------------------------------------
+model User {
+  id           Int     @id @default(autoincrement())
+  phone        String  @unique // Dùng làm tài khoản đăng nhập
+  passwordHash String // Mật khẩu đã băm bằng bcryptjs (không lưu plaintext)
+  name         String
+  role         String  @default("CLIENT") // "PT" | "CLIENT"
+
+  // PT có clientId = null; CLIENT bắt buộc trỏ tới hồ sơ học viên của mình
+  clientId Int?    @unique
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// (6) RescheduleRequest - Học viên xin đổi lịch, PT duyệt / từ chối
+// Vòng đời: PENDING -> APPROVED hoặc REJECTED
+// ------------------------------------------------------------
+model RescheduleRequest {
+  id        Int     @id @default(autoincrement())
+  sessionId Int
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // Nhãn ngày mong muốn: "Hôm nay" | "Ngày mai" | "DD/MM/YYYY"
+  requestedDateLabel String
+  // Khung giờ mong muốn, khớp STANDARD_TIME_SLOTS
+  requestedTime      String
+  reason             String @default("")
+
+  // "PENDING" | "APPROVED" | "REJECTED"
+  status String @default("PENDING")
+  // Ghi chú phản hồi của PT khi duyệt / từ chối
+  ptNote String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// (7) WorkSchedule - Giờ làm việc cố định theo từng thứ (7 dòng)
+// dayOfWeek khớp JS Date.getDay(): 1 = T2 ... 6 = T7, 0 = CN
+// ------------------------------------------------------------
+model WorkSchedule {
+  id        Int    @id @default(autoincrement())
+  // Mỗi thứ chỉ có đúng 1 cấu hình giờ làm việc
+  dayOfWeek Int    @unique
+  // Nhãn hiển thị: "T2", "T3", "T4", "T5", "T6", "T7", "CN"
+  dayLabel  String
+
+  // PT có làm việc ngày này hay không
+  isWorking Boolean @default(true)
+
+  // Các khung giờ được bật trong ngày (tập con của STANDARD_TIME_SLOTS)
+  activeSlots String[] @default([])
+
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// (8) BlockedSlot - Ngày nghỉ đột xuất hoặc một khung giờ bị chặn
+// normalizedDate luôn lưu "DD/MM/YYYY" theo giờ Việt Nam (UTC+7)
+// ------------------------------------------------------------
+model BlockedSlot {
+  id Int @id @default(autoincrement())
+
+  // Ngày bị chặn, ví dụ "03/12/2026"
+  normalizedDate String
+  // "ALL" = nghỉ cả ngày, hoặc 1 khung giờ chuẩn (vd "18:00 - 19:00")
+  time           String
+  reason         String @default("PT bận / Nghỉ")
+
+  createdAt DateTime @default(now())
+
+  // Không cho chặn trùng cùng một ngày + cùng một khung giờ
+  @@unique([normalizedDate, time])
+}

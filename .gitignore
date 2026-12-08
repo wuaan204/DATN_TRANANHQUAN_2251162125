@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+node_modules/
+vendor/
+.venv/
+*.log
+!evidence/**/logs/*.log
+data/raw/
+*.ckpt
+*.pt
+*.h5
+dist/

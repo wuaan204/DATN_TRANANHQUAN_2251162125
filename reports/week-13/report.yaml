@@ -1,0 +1,40 @@
+# Báo cáo tuần 13 — DATN-K64-SV107 (2026-12-21 → 2026-12-27)
+# Giai đoạn: NGHIỆM THU & VIẾT QUYỂN
+# Trọng tâm tuần (minh hoạ): Viết quyển: chương kết quả, đánh giá, hạn chế; số liệu khớp bảng tái lập.
+# Sản phẩm gợi ý: thesis/, experiments/results/
+# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W13-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
+# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
+# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+schema_version: '1.0'
+project_id: DATN-K64-SV107
+week: 13
+draft: true
+period:
+  start: '2026-12-21'
+  end: '2026-12-27'
+  phase: 'NGHIỆM THU & VIẾT QUYỂN'
+report:
+  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+tasks:
+  -
+    task_id: W13-S01
+    title: 'Sinh viên tự khai: Viết chương kết quả và đánh giá'
+    status: not_started
+    self_reported_progress: 0
+    result:
+      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W13-S02… nếu có nhiều việc.'
+      metrics: {  }
+    evidence_ids: []
+learning:
+  -
+    topic: 'Chủ đề đã học'
+    application: 'Áp dụng vào đồ án thế nào'
+blockers: []
+ai_usage:
+  log_path: ai-logs/week-13.yaml
+next_week:
+  proposed_tasks:
+    - 'Việc dự kiến tuần sau'
+declaration:
+  evidence_is_authentic: false
+  ai_usage_disclosed: false
