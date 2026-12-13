@@ -1,0 +1,441 @@
+# Lệnh: node --test --test-reporter=tap tests\integration\rbac-isolation.test.cjs tests\integration\schema-api-contract.test.cjs tests\unit\availability.test.cjs tests\unit\business-rules.test.cjs tests\unit\date-timezone.test.cjs
+# Node: v24.22.1 | Thời điểm: 2026-12-10T21:05:49.472741+07:00
+
+TAP version 13
+# Subtest: Route không khai báo @Roles chỉ cần đăng nhập
+ok 1 - Route không khai báo @Roles chỉ cần đăng nhập
+  ---
+  duration_ms: 3.6735
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') cho PT đi qua
+ok 2 - @Roles('PT') cho PT đi qua
+  ---
+  duration_ms: 0.6774
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') chặn CLIENT bằng 403
+ok 3 - @Roles('PT') chặn CLIENT bằng 403
+  ---
+  duration_ms: 1.9573
+  type: 'test'
+  ...
+# Subtest: @Roles('CLIENT') chặn PT bằng 403
+ok 4 - @Roles('CLIENT') chặn PT bằng 403
+  ---
+  duration_ms: 0.7666
+  type: 'test'
+  ...
+# Subtest: Thiếu request.user (chưa đăng nhập) trả 401
+ok 5 - Thiếu request.user (chưa đăng nhập) trả 401
+  ---
+  duration_ms: 1.4158
+  type: 'test'
+  ...
+# Subtest: Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+ok 6 - Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+  ---
+  duration_ms: 0.7363
+  type: 'test'
+  ...
+# Subtest: CLIENT không gắn hồ sơ bị chặn 403
+ok 7 - CLIENT không gắn hồ sơ bị chặn 403
+  ---
+  duration_ms: 1.9844
+  type: 'test'
+  ...
+# Subtest: CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+ok 8 - CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+  ---
+  duration_ms: 0.9252
+  type: 'test'
+  ...
+# Subtest: Không xin đổi buổi đã hoàn thành/đã hủy
+ok 9 - Không xin đổi buổi đã hoàn thành/đã hủy
+  ---
+  duration_ms: 1.8489
+  type: 'test'
+  ...
+# Subtest: Tạo yêu cầu đổi lịch dùng clientId từ JWT và trạng thái PENDING
+ok 10 - Tạo yêu cầu đổi lịch dùng clientId từ JWT và trạng thái PENDING
+  ---
+  duration_ms: 3.7262
+  type: 'test'
+  ...
+# Subtest: Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+ok 11 - Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+  ---
+  duration_ms: 2.9048
+  type: 'test'
+  ...
+# Subtest: PT duyệt yêu cầu: transaction cập nhật buổi, yêu cầu, Zalo và ghi InteractionLog
+ok 12 - PT duyệt yêu cầu: transaction cập nhật buổi, yêu cầu, Zalo và ghi InteractionLog
+  ---
+  duration_ms: 2.967
+  type: 'test'
+  ...
+# Subtest: PT duyệt lại yêu cầu đã xử lý bị chặn 400
+ok 13 - PT duyệt lại yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 1.9139
+  type: 'test'
+  ...
+# Subtest: PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+ok 14 - PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+  ---
+  duration_ms: 1.1131
+  type: 'test'
+  ...
+# Subtest: PT từ chối yêu cầu đã xử lý bị chặn 400
+ok 15 - PT từ chối yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 0.4936
+  type: 'test'
+  ...
+# Subtest: Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+ok 16 - Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+  ---
+  duration_ms: 1.3553
+  type: 'test'
+  ...
+# Subtest: Số buổi còn lại không âm khi gói đã vượt tổng
+ok 17 - Số buổi còn lại không âm khi gói đã vượt tổng
+  ---
+  duration_ms: 0.6777
+  type: 'test'
+  ...
+# Subtest: InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+ok 18 - InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+  ---
+  duration_ms: 0.8166
+  type: 'test'
+  ...
+# Subtest: Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+ok 19 - Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+  ---
+  duration_ms: 1.2323
+  type: 'test'
+  ...
+# Subtest: Đủ các endpoint cốt lõi của hợp đồng API
+ok 20 - Đủ các endpoint cốt lõi của hợp đồng API
+  ---
+  duration_ms: 2.6583
+  type: 'test'
+  ...
+# Subtest: Phân quyền ở mức controller/route đúng cho 2 vai trò
+ok 21 - Phân quyền ở mức controller/route đúng cho 2 vai trò
+  ---
+  duration_ms: 3.1939
+  type: 'test'
+  ...
+# Subtest: Prisma dùng PostgreSQL và sinh Prisma Client
+ok 22 - Prisma dùng PostgreSQL và sinh Prisma Client
+  ---
+  duration_ms: 0.6909
+  type: 'test'
+  ...
+# Subtest: Đủ 8 model lõi của hệ thống 2 vai trò
+ok 23 - Đủ 8 model lõi của hệ thống 2 vai trò
+  ---
+  duration_ms: 3.0394
+  type: 'test'
+  ...
+# Subtest: Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+ok 24 - Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+  ---
+  duration_ms: 2.8046
+  type: 'test'
+  ...
+# Subtest: Session liên kết Client với onDelete Cascade và có dateLabel/time
+ok 25 - Session liên kết Client với onDelete Cascade và có dateLabel/time
+  ---
+  duration_ms: 1.7377
+  type: 'test'
+  ...
+# Subtest: InBodyRecord lưu đủ 4 chỉ số float
+ok 26 - InBodyRecord lưu đủ 4 chỉ số float
+  ---
+  duration_ms: 1.2491
+  type: 'test'
+  ...
+# Subtest: InteractionLog có nội dung và việc cần làm tiếp theo
+ok 27 - InteractionLog có nội dung và việc cần làm tiếp theo
+  ---
+  duration_ms: 0.8034
+  type: 'test'
+  ...
+# Subtest: User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+ok 28 - User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+  ---
+  duration_ms: 2.0792
+  type: 'test'
+  ...
+# Subtest: RescheduleRequest có vòng đời PENDING mặc định + ptNote
+ok 29 - RescheduleRequest có vòng đời PENDING mặc định + ptNote
+  ---
+  duration_ms: 2.533
+  type: 'test'
+  ...
+# Subtest: WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+ok 30 - WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+  ---
+  duration_ms: 1.3273
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả đúng hợp đồng khi database sống
+ok 31 - GET /api/health trả đúng hợp đồng khi database sống
+  ---
+  duration_ms: 590.7111
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả 503 khi database không kết nối được
+ok 32 - GET /api/health trả 503 khi database không kết nối được
+  ---
+  duration_ms: 2.5295
+  type: 'test'
+  ...
+# Subtest: 7 khung giờ backend và frontend giống hệt nhau
+ok 33 - 7 khung giờ backend và frontend giống hệt nhau
+  ---
+  duration_ms: 2.5249
+  type: 'test'
+  ...
+# Subtest: PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+ok 34 - PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+  ---
+  duration_ms: 5.3853
+  type: 'test'
+  ...
+# Subtest: isWorking=false cũng bị coi là nghỉ cả ngày
+ok 35 - isWorking=false cũng bị coi là nghỉ cả ngày
+  ---
+  duration_ms: 1.008
+  type: 'test'
+  ...
+# Subtest: Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+ok 36 - Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+  ---
+  duration_ms: 0.806
+  type: 'test'
+  ...
+# Subtest: Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+ok 37 - Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+  ---
+  duration_ms: 0.8579
+  type: 'test'
+  ...
+# Subtest: Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+ok 38 - Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+  ---
+  duration_ms: 0.6892
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+ok 39 - Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+  ---
+  duration_ms: 0.8571
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: chặn giờ thắng buổi đã đặt
+ok 40 - Ưu tiên: chặn giờ thắng buổi đã đặt
+  ---
+  duration_ms: 1.319
+  type: 'test'
+  ...
+# Subtest: PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+ok 41 - PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+  ---
+  duration_ms: 1.2794
+  type: 'test'
+  ...
+# Subtest: Truy vấn buổi tập bỏ qua buổi đã hủy/vắng và buổi đang đổi
+ok 42 - Truy vấn buổi tập bỏ qua buổi đã hủy/vắng và buổi đang đổi
+  ---
+  duration_ms: 4.6941
+  type: 'test'
+  ...
+# Subtest: Chặn ngày 'Hôm nay' khớp cả nhãn ngày cụ thể
+ok 43 - Chặn ngày 'Hôm nay' khớp cả nhãn ngày cụ thể
+  ---
+  duration_ms: 2.5217
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable cho qua khung giờ trống
+ok 44 - assertSlotBookable cho qua khung giờ trống
+  ---
+  duration_ms: 1.1534
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+ok 45 - assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+  ---
+  duration_ms: 1.5844
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+ok 46 - assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+  ---
+  duration_ms: 0.4724
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+ok 47 - assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+  ---
+  duration_ms: 0.8163
+  type: 'test'
+  ...
+# Subtest: calcInactiveDays làm tròn xuống và không trả số âm
+ok 48 - calcInactiveDays làm tròn xuống và không trả số âm
+  ---
+  duration_ms: 3.627
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi trừ đúng 1 buổi và đồng bộ tiến độ các buổi còn lại
+ok 49 - Hoàn thành buổi trừ đúng 1 buổi và đồng bộ tiến độ các buổi còn lại
+  ---
+  duration_ms: 3.4352
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+ok 50 - Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+  ---
+  duration_ms: 2.2473
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi không tồn tại trả 404
+ok 51 - Hoàn thành buổi không tồn tại trả 404
+  ---
+  duration_ms: 0.8568
+  type: 'test'
+  ...
+# Subtest: Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn'
+ok 52 - Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn'
+  ---
+  duration_ms: 0.9997
+  type: 'test'
+  ...
+# Subtest: Không thể hủy buổi tập đã hoàn thành
+ok 53 - Không thể hủy buổi tập đã hoàn thành
+  ---
+  duration_ms: 0.9305
+  type: 'test'
+  ...
+# Subtest: Hủy buổi tập đang hoạt động chuyển sang 'Đã hủy'
+ok 54 - Hủy buổi tập đang hoạt động chuyển sang 'Đã hủy'
+  ---
+  duration_ms: 0.7241
+  type: 'test'
+  ...
+# Subtest: Dashboard chỉ cảnh báo khách 'Đang tập' vắng từ 7 ngày, sắp xếp lâu nhất trước
+ok 55 - Dashboard chỉ cảnh báo khách 'Đang tập' vắng từ 7 ngày, sắp xếp lâu nhất trước
+  ---
+  duration_ms: 1.1959
+  type: 'test'
+  ...
+# Subtest: Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+ok 56 - Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+  ---
+  duration_ms: 1.3594
+  type: 'test'
+  ...
+# Subtest: Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+ok 57 - Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+  ---
+  duration_ms: 1.5431
+  type: 'test'
+  ...
+# Subtest: Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+ok 58 - Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+  ---
+  duration_ms: 1.5018
+  type: 'test'
+  ...
+# Subtest: Chặn ngày dùng lý do mặc định khi lý do rỗng
+ok 59 - Chặn ngày dùng lý do mặc định khi lý do rỗng
+  ---
+  duration_ms: 0.8759
+  type: 'test'
+  ...
+# Subtest: DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+ok 60 - DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+  ---
+  duration_ms: 3.9979
+  type: 'test'
+  ...
+# Subtest: getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+ok 61 - getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 2.4345
+  type: 'test'
+  ...
+# Subtest: getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+ok 62 - getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 0.7626
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tính đúng thứ cho các ngày đã biết
+ok 63 - resolveDateLabel tính đúng thứ cho các ngày đã biết
+  ---
+  duration_ms: 1.3548
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+ok 64 - resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+  ---
+  duration_ms: 0.4065
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+ok 65 - resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+  ---
+  duration_ms: 0.311
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối ngày không có thật 29/02/2027
+ok 66 - resolveDateLabel từ chối ngày không có thật 29/02/2027
+  ---
+  duration_ms: 1.7524
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối 31/02 và 00/01
+ok 67 - resolveDateLabel từ chối 31/02 và 00/01
+  ---
+  duration_ms: 0.6009
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối nhãn sai định dạng
+ok 68 - resolveDateLabel từ chối nhãn sai định dạng
+  ---
+  duration_ms: 1.0613
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+ok 69 - resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+  ---
+  duration_ms: 0.6604
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Ngày mai') trả đúng ngày mai
+ok 70 - resolveDateLabel('Ngày mai') trả đúng ngày mai
+  ---
+  duration_ms: 0.4042
+  type: 'test'
+  ...
+# Subtest: getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+ok 71 - getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+  ---
+  duration_ms: 1.1848
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1563.673
+
+exit_code=0

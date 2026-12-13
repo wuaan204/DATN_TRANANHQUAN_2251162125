@@ -1,9 +1,34 @@
 # Minh chứng tuần 11. Mỗi mục: id E-W11-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W11-001"
-#    task_id: "W11-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 11
-evidence: []
+evidence:
+  - id: 'E-W11-001'
+    task_id: 'W11-S01'
+    type: 'test_report'
+    path: 'evidence/week-11/logs/test-run.log'
+    description: 'Log TAP thật của 71 test tự động (node:test) chạy trên backend đã build; 71 đạt, 0 lỗi, exit_code=0.'
+    version: '1.0'
+  - id: 'E-W11-002'
+    task_id: 'W11-S01'
+    type: 'build_log'
+    path: 'evidence/week-11/logs/backend-build.log'
+    description: 'Log build NestJS thật: exit_code=0 kèm thời gian wall-clock.'
+    version: '1.0'
+  - id: 'E-W11-003'
+    task_id: 'W11-S01'
+    type: 'build_log'
+    path: 'evidence/week-11/logs/frontend-build.log'
+    description: 'Log build ZMP/Vite thật: exit_code=0, 537 module, kích thước bundle.'
+    version: '1.0'
+  - id: 'E-W11-004'
+    task_id: 'W11-S01'
+    type: 'experiment_result'
+    path: 'experiments/results/metrics_summary.csv'
+    description: 'Bảng số G2 sinh từ log thật bằng scripts/reproduce_results.py.'
+    version: '1.0'
+  - id: 'E-W11-005'
+    task_id: 'W11-S01'
+    type: 'experiment_result'
+    path: 'experiments/results/metrics_summary.md'
+    description: 'Bản đọc được của bảng số G2 kèm đối chiếu đề cương và giới hạn.'
+    version: '1.0'

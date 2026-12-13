@@ -1,0 +1,51 @@
+# Lệnh: npm run build (zmp build) | Node v24.22.1 | Thời điểm: 2026-12-10T20:59:17.9437669+07:00
+
+> my-app@1.0.0 build
+> zmp build
+
+  _____  __  __   ____       ____   _       ___ 
+ |__  / |  \/  | |  _ \     / ___| | |     |_ _|
+   / /  | |\/| | | |_) |   | |     | |      | | 
+  / /_  | |  | | |  __/    | |___  | |___   | | 
+ /____| |_|  |_| |_|        \____| |_____| |___|
+                                                 Version: 4.0.5
+
+node.exe : - Building for production... (Please wait, it can take a while)
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- Building for ...n take a while):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+vite v5.4.21 building for production...
+transforming...
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+
+warn - The `purge`/`content` options have changed in Tailwind CSS v3.0.
+warn - Update your configuration file to eliminate this warning.
+warn - https://tailwindcss.com/docs/upgrade-guide#configure-content-sources
+Γ£ô 537 modules transformed.
+rendering chunks...
+computing gzip size...
+www/index.html                         1.19 kB Γöé gzip:   0.66 kB
+www/assets/index-BY3Zf4_t.css        151.52 kB Γöé gzip:  22.68 kB
+www/assets/index.DDHWHUZH.module.js  552.42 kB Γöé gzip: 150.49 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+Γ£ô built in 7.61s
+Γ£ö Build Done! Γ£à
+
+exit_code=0
+ELAPSED_MS=11193

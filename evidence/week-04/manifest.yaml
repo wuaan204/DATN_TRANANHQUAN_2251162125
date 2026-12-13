@@ -1,9 +1,16 @@
 # Minh chứng tuần 04. Mỗi mục: id E-W04-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W04-001"
-#    task_id: "W04-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 4
-evidence: []
+evidence:
+  - id: 'E-W04-001'
+    task_id: 'W04-S01'
+    type: 'research_note'
+    path: 'docs/use-cases.md'
+    description: 'Đặc tả 5 use case cốt lõi (UC-01 onboarding, UC-02 hoàn thành buổi, UC-03 đổi lịch, UC-04 Zalo OA mô phỏng, UC-05 lịch làm việc) kèm tiền điều kiện, luồng chính, luồng lỗi, hậu điều kiện và vị trí mã nguồn.'
+    version: '1.0'
+  - id: 'E-W04-002'
+    task_id: 'W04-S01'
+    type: 'source_code'
+    path: 'src/backend/src/sessions/sessions.service.ts'
+    description: 'Mã nguồn đối chiếu cho UC-02 (hoàn thành buổi trong transaction) và UC-03 (đổi lịch có kiểm tra khung giờ).'
+    version: '1.0'

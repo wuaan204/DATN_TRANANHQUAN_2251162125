@@ -1,9 +1,16 @@
 # Minh chứng tuần 05. Mỗi mục: id E-W05-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W05-001"
-#    task_id: "W05-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 5
-evidence: []
+evidence:
+  - id: 'E-W05-001'
+    task_id: 'W05-S01'
+    type: 'research_note'
+    path: 'docs/requirements.md'
+    description: '22 quy tắc nghiệp vụ BR-01..BR-22 và 7 khung giờ chuẩn đã đóng băng.'
+    version: '1.0'
+  - id: 'E-W05-002'
+    task_id: 'W05-S01'
+    type: 'source_code'
+    path: 'src/backend/src/sessions/sessions.constants.ts'
+    description: 'Hằng số 7 khung giờ chuẩn dùng chung cho backend và frontend.'
+    version: '1.0'

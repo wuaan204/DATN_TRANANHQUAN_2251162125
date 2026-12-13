@@ -1,9 +1,16 @@
 # Minh chứng tuần 09. Mỗi mục: id E-W09-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W09-001"
-#    task_id: "W09-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 9
-evidence: []
+evidence:
+  - id: 'E-W09-001'
+    task_id: 'W09-S01'
+    type: 'test_report'
+    path: 'docs/test-plan.md'
+    description: 'Kịch bản và kết quả kiểm thử end-to-end của luồng chính (mục 5-7).'
+    version: '1.0'
+  - id: 'E-W09-002'
+    task_id: 'W09-S01'
+    type: 'experiment_result'
+    path: 'src/my-app/feature_list.json'
+    description: 'Minh chứng các feature E2E feat-014 đến feat-017 đã đạt.'
+    version: '1.0'

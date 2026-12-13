@@ -1,9 +1,47 @@
-# Minh chứng tuần 12. Mỗi mục: id E-W12-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W12-001"
-#    task_id: "W12-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
+# Minh chứng tuần 12 (cửa G2). Mỗi mục: id E-W12-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
+# Video demo và ảnh chụp màn hình là hạng mục thủ công, bổ sung sau khi quay/chụp.
 schema_version: '1.0'
 week: 12
-evidence: []
+evidence:
+  - id: 'E-W12-001'
+    task_id: 'W12-S01'
+    type: 'test_report'
+    path: 'evidence/week-11/logs/test-run.log'
+    description: 'Bộ kiểm thử tự động cuối: 71/71 đạt, 0 lỗi, phủ ngày giờ, availability, RBAC, transaction, schema/API contract.'
+    version: '1.0'
+  - id: 'E-W12-002'
+    task_id: 'W12-S01'
+    type: 'experiment_result'
+    path: 'experiments/results/metrics_summary.csv'
+    description: 'Bảng số G2: tỉ lệ hoàn thành tính năng, tỉ lệ test đạt, build, độ phủ schema/endpoint.'
+    version: '1.0'
+  - id: 'E-W12-003'
+    task_id: 'W12-S01'
+    type: 'experiment_result'
+    path: 'experiments/results/metrics_summary.md'
+    description: 'Bảng số G2 dạng đọc được kèm phương pháp đo và giới hạn trung thực.'
+    version: '1.0'
+  - id: 'E-W12-004'
+    task_id: 'W12-S01'
+    type: 'thesis_draft'
+    path: 'docs/proposal-compliance.md'
+    description: 'Đối chiếu đề cương 2 vai trò với mã nguồn: 16 Đạt, 3 Điều chỉnh, 9 Chưa ngoài phạm vi.'
+    version: '1.0'
+  - id: 'E-W12-005'
+    task_id: 'W12-S01'
+    type: 'thesis_draft'
+    path: 'defense/demo-script.md'
+    description: 'Kịch bản demo 6-7 phút cho luồng 2 vai trò, kèm phương án dự phòng khi mạng/tunnel lỗi.'
+    version: '1.0'
+  - id: 'E-W12-006'
+    task_id: 'W12-S01'
+    type: 'build_log'
+    path: 'evidence/week-11/logs/backend-build.log'
+    description: 'Minh chứng backend build thành công trước khi đóng gói MVP.'
+    version: '1.0'
+  - id: 'E-W12-007'
+    task_id: 'W12-S01'
+    type: 'build_log'
+    path: 'evidence/week-11/logs/frontend-build.log'
+    description: 'Minh chứng frontend build thành công trước khi đóng gói MVP.'
+    version: '1.0'

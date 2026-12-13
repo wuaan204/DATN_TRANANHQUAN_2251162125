@@ -1,9 +1,16 @@
 # Minh chứng tuần 03. Mỗi mục: id E-W03-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W03-001"
-#    task_id: "W03-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 3
-evidence: []
+evidence:
+  - id: 'E-W03-001'
+    task_id: 'W03-S01'
+    type: 'research_note'
+    path: 'docs/requirements.md'
+    description: 'Yêu cầu chức năng cho PT và Học viên (mục 3-4), ma trận quyền và quy tắc nghiệp vụ.'
+    version: '1.0'
+  - id: 'E-W03-002'
+    task_id: 'W03-S01'
+    type: 'source_code'
+    path: 'src/backend/prisma/schema.prisma'
+    description: 'Quan hệ 1-1 User - Client và các model lõi dùng cho phân tích 2 vai trò.'
+    version: '1.0'

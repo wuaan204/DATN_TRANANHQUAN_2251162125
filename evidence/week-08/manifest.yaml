@@ -1,9 +1,16 @@
 # Minh chứng tuần 08. Mỗi mục: id E-W08-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W08-001"
-#    task_id: "W08-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 8
-evidence: []
+evidence:
+  - id: 'E-W08-001'
+    task_id: 'W08-S01'
+    type: 'source_code'
+    path: 'src/my-app/src/services/api.js'
+    description: 'Lớp gọi API thật thay dữ liệu mẫu, gắn token và xử lý lỗi 401.'
+    version: '1.0'
+  - id: 'E-W08-002'
+    task_id: 'W08-S01'
+    type: 'test_report'
+    path: 'src/my-app/feature_list.json'
+    description: 'Nhật ký 50/50 kiểm tra API và trạng thái các tính năng đã hoàn thành.'
+    version: '1.0'

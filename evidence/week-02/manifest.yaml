@@ -1,9 +1,10 @@
 # Minh chứng tuần 02. Mỗi mục: id E-W02-NNN, task_id, criterion_id (nếu có), type, path HOẶC url.
-# Ví dụ:
-#  - id: "E-W02-001"
-#    task_id: "W02-S01"
-#    type: "experiment_result"
-#    path: "experiments/results/ket-qua.csv"
 schema_version: '1.0'
 week: 2
-evidence: []
+evidence:
+  - id: 'E-W02-001'
+    task_id: 'W02-S01'
+    type: 'research_note'
+    path: 'docs/mvp-scope.md'
+    description: 'Phạm vi MVP 6 chức năng lõi và phân quyền 2 vai trò đã chốt tại cửa G0.'
+    version: '1.0'
