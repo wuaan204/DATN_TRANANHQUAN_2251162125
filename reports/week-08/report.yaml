@@ -30,7 +30,9 @@ tasks:
         api_checks_passed: 50
         so_module_nghiep_vu: 5
         frontend_modules: 529
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W08-001'
+      - 'E-W08-002'
 learning:
   -
     topic: 'Transaction trong Prisma'

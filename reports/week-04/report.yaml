@@ -25,11 +25,13 @@ tasks:
     status: completed
     self_reported_progress: 100
     result:
-      description: 'Đặc tả 6 use case cốt lõi và 3 nhóm lỗi chính. Năm luồng trọng tâm được viết đầy đủ tại docs/use-cases.md (UC-01 onboarding, UC-02 hoàn thành buổi, UC-03 đổi lịch, UC-04 Zalo OA mô phỏng, UC-05 lịch làm việc) kèm vị trí mã nguồn; đối chiếu thực tế tại sessions.service.ts và reschedule-requests.service.ts.'
+      description: 'Đặc tả 5 use case cốt lõi (UC-01 onboarding, UC-02 hoàn thành buổi, UC-03 đổi lịch, UC-04 Zalo OA mô phỏng, UC-05 lịch làm việc) và 3 nhóm lỗi chính. Năm luồng được viết đầy đủ tại docs/use-cases.md kèm vị trí mã nguồn; đối chiếu thực tế tại sessions.service.ts và reschedule-requests.service.ts.'
       metrics:
-        so_use_case_cot_loi: 6
+        so_use_case_cot_loi: 5
         so_nhom_loi_chinh: 3
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W04-001'
+      - 'E-W04-002'
 learning:
   -
     topic: 'Đặc tả luồng lỗi trước khi viết mã'

@@ -1,7 +1,139 @@
 # Bảng đối chiếu đề cương — DATN-K64-SV107
 
-> Hạng mục 4 của gói MVP. Mỗi mục trong đề cương: đạt / điều chỉnh (lý do) / chưa (kế hoạch). Có xác nhận của sinh viên.
+**Đề tài:** Xây dựng Zalo Mini App hỗ trợ Personal Trainer quản lý khách hàng và theo dõi tiến độ tập luyện
+**Sinh viên thực hiện:** Trần Anh Quân — Lớp 64HTTT3 — MSSV 2251162125
+**Đề cương đối chiếu:** bản cập nhật mô hình **2 vai trò** (PT và Học viên), mục 1.1–1.3
+**Vai trò trong hệ thống:** PT (quản trị) và Client (Học viên tự phục vụ), phân tách bằng RBAC
+**Mốc mã nguồn:** commit `8538e06` và cây làm việc ngày 10/12/2026
+**Phạm vi kiểm tra:** `src/backend/` (NestJS + Prisma), `src/my-app/` (React/ZaUI), `tests/`, `evidence/week-11/logs/`
 
-| Mục đề cương | Cam kết | Kết quả | Trạng thái | Minh chứng (đường dẫn / commit) |
-|---|---|---|---|---|
-|  |  |  | đạt / điều chỉnh / chưa |  |
+> Quy ước trạng thái:
+> **Đạt** — đã hiện thực và có bằng chứng trong mã nguồn/log.
+> **Điều chỉnh** — đáp ứng mục tiêu nhưng khác cách làm ban đầu, có giải thích ở mục 3.
+> **Chưa** — không hiện thực; tất cả các mục `Chưa` dưới đây đều nằm ngoài phạm vi đề cương.
+
+## 1. Kết luận nhanh
+
+| Nhóm nội dung | Đạt | Điều chỉnh | Chưa | Ghi chú |
+|---|---:|---:|---:|---|
+| Phân quyền 2 vai trò (PT & Học viên) | 5 | 0 | 0 | JWT + RBAC + cách ly dữ liệu |
+| 6 tính năng lõi của PT | 6 | 0 | 0 | Đúng mục 1.2 của đề cương |
+| 4 tính năng Cổng Học viên | 3 | 1 | 0 | Zalo OA mô phỏng 1 chiều |
+| Đồng bộ lịch làm việc PT ↔ Học viên | 2 | 1 | 0 | Không dùng WebSocket/push |
+| Zalo OA | 0 | 1 | 1 | Tích hợp chính thức nằm ngoài phạm vi |
+| Nội dung ngoài phạm vi | 0 | 0 | 8 | Đề cương đã loại trừ |
+| **Tổng** | **16** | **3** | **9** | Không có mục nào trong phạm vi cam kết ở trạng thái `Chưa` |
+
+Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Học viên** (1 mục điều chỉnh cách làm là Zalo OA mô phỏng), **5/5 nhóm phân quyền 2 vai trò** và **2/2 nhóm đồng bộ lịch làm việc** đã có bằng chứng trong mã nguồn.
+
+## 2. Bảng đối chiếu chi tiết
+
+| ID | Mục đề cương | Cam kết | Kết quả thực tế | Trạng thái | Minh chứng |
+|---|---|---|---|---|---|
+| A-01 | 1.1 | Đăng nhập bằng SĐT + mật khẩu, băm bcrypt, JWT 7 ngày, mọi API nghiệp vụ qua `JwtAuthGuard` và `RolesGuard` | Đã hiện thực; mật khẩu so sánh bằng `bcryptjs.compare`, JWT ký qua `JwtModule` với hạn 7 ngày; mỗi controller nghiệp vụ khai báo `@UseGuards(JwtAuthGuard, RolesGuard)`, guard do `AuthModule` toàn cục cung cấp | Đạt | `src/backend/src/auth/auth.service.ts`, `auth.module.ts`, `jwt-auth.guard.ts`, `roles.guard.ts` |
+| A-02 | 1.1 | Tự cấp tài khoản CLIENT khi PT tạo hồ sơ, cùng transaction, mật khẩu mặc định `123456`, không có đăng ký công khai | `ClientsService.create()` tạo `Client` + `User` role `CLIENT` trong một transaction; không tồn tại route đăng ký | Đạt | `src/backend/src/clients/clients.service.ts` |
+| A-03 | 1.1 | Lưu trữ hồ sơ thì khóa tài khoản (403), giữ nguyên lịch sử | `AuthService.login()` chặn `CLIENT` có `client.isArchived`; xóa học viên là xóa mềm | Đạt | `auth.service.ts`, `clients.service.ts` |
+| A-04 | 1.1 | `clientId` luôn lấy từ JWT; học viên không đọc dữ liệu người khác; khung đã đặt che danh tính | `ClientPortalService` và `RescheduleRequestsService` đọc `user.clientId`; truy vấn luôn lọc theo `clientId`; yêu cầu đổi lịch của người khác trả 404; Availability Engine trả `Đã có lịch` cho CLIENT | Đạt | `client-portal.service.ts`, `reschedule-requests.service.ts`, `sessions/slot-availability.ts` |
+| A-05 | 1.1 | Giao diện rẽ nhánh sau đăng nhập: PT vào khu quản trị, Học viên vào Cổng Học viên 4 tab | `RootShell` chọn `AppShell` hoặc `ClientPortalShell`; CLIENT chỉ gọi các API `/client-portal/*` và `/reschedule-requests` | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/layout.jsx`, `pages/login.jsx` |
+| B-01 | 1.2.1 | Quản lý khách hàng: thêm, xem, sửa, lưu trữ mềm; gia hạn gói; trạng thái Đang tập/Tạm nghỉ/Hết hạn; giữ lịch sử | Đủ CRUD + `renew` + `remove` xóa mềm; trạng thái lưu trên `Client.status`; lịch sử buổi tập/InBody/ghi chú còn nguyên | Đạt | `src/backend/src/clients/clients.service.ts`, `clients.controller.ts`, `src/my-app/src/pages/clients.jsx` |
+| B-02 | 1.2.2 | Lịch làm việc T2–CN trên 7 khung giờ; chặn ngày/giờ kèm lý do; xếp, đổi, hủy, vắng; hoàn thành trong transaction; duyệt yêu cầu sau khi kiểm tra lại khung giờ | `WorkSchedule` 7 dòng + `BlockedSlot` unique theo ngày/giờ; `SessionsService.complete()` chạy trong `$transaction`, trừ đúng 1 buổi, đồng bộ `progressText`; `approve()` kiểm tra lại bằng `assertSlotBookable` | Đạt | `work-schedule/work-schedule.service.ts`, `sessions/sessions.service.ts`, `reschedule-requests/reschedule-requests.service.ts`, `components/work-schedule-panel.jsx`, `pages/workouts.jsx` |
+| B-03 | 1.2.3 | Nhập, sửa, xóa InBody (cân nặng, mỡ, cơ, BMI); tự tính chênh lệch so với lần đo trước | Đủ CRUD InBody; giao diện tính delta so với bản ghi kế trước và hiển thị xu hướng | Đạt | `src/backend/src/inbody/inbody.service.ts`, `inbody.controller.ts`, `src/my-app/src/pages/progress.jsx` |
+| B-04 | 1.2.4 | Lịch sử tương tác, việc cần làm tiếp theo, đánh dấu đã xử lý, trạng thái tin Zalo | `InteractionLog` có `content`, `nextAction`, `isActionDone`; API tạo, xem, bật/tắt trạng thái; giao diện hiển thị timeline và cờ Zalo | Đạt | `src/backend/src/interactions/interactions.service.ts`, `interactions.controller.ts`, `src/my-app/src/pages/clients.jsx` |
+| B-05 | 1.2.5 | Cảnh báo khách không tập/không tương tác từ 7 ngày, không dùng AI | `calcInactiveDays()` tính theo `lastInteractionAt`; `DashboardService` lọc `inactiveDays >= 7`, chỉ lấy khách `Đang tập`, sắp xếp lâu nhất trước | Đạt | `src/backend/src/common/inactive-days.ts`, `dashboard/dashboard.service.ts`, `src/my-app/src/pages/dashboard.jsx` |
+| B-06 | 1.2.6 | Dashboard tổng hợp một lần gọi API | `getSummary()` gom 8 truy vấn bằng `Promise.all`, trả tổng khách, đang tập, buổi trong tuần, InBody, chờ Zalo, buổi hôm nay, yêu cầu chờ duyệt, danh sách vắng | Đạt | `src/backend/src/dashboard/dashboard.service.ts`, `dashboard.controller.ts`, `src/my-app/src/pages/dashboard.jsx` |
+| C-01 | 1.3.1 | Học viên xem hồ sơ, mục tiêu, trạng thái, số buổi còn lại; không thấy ghi chú nội bộ | `getProfile()` dùng `select` không có `note`, trả `remainingSessions`; giao diện Hồ sơ hiển thị tiến độ gói | Đạt | `src/backend/src/client-portal/client-portal.service.ts`, `src/my-app/src/pages/client/profile.jsx` |
+| C-02 | 1.3.2 | Học viên xem lịch tập, khung trống thật, khung bị chặn; khung đã đặt chỉ hiện “Đã có lịch”; gửi và theo dõi yêu cầu đổi lịch | `getSessions()` lọc theo `clientId`; Availability Engine dùng chung; `sessions.jsx` tải lại khung giờ khi đổi ngày; trạng thái PENDING/APPROVED/REJECTED kèm `ptNote` | Đạt | `client-portal.service.ts`, `reschedule-requests.service.ts`, `src/my-app/src/pages/client/sessions.jsx` |
+| C-03 | 1.3.3 | Học viên xem lịch sử InBody và chênh lệch, chỉ đọc | `getInbody()` chỉ trả bản ghi của `clientId` trong JWT; trang InBody không có nút sửa/xóa | Đạt | `client-portal.service.ts`, `src/my-app/src/pages/client/inbody.jsx` |
+| C-04 | 1.3.4 | Gửi nhanh nội dung tới PT qua Zalo OA; CRM bật cờ chưa đọc, lưu tin cuối, tạo lịch sử tương tác, hiện trạng thái chờ/đã tiếp nhận | Luồng **mô phỏng 1 chiều** đã chạy: `POST /api/client-portal/zalo-message` ghi `Client.hasUnreadZalo`, `lastZaloMessage`, `lastZaloTime`, `lastInteractionAt` và tạo `InteractionLog`; không gửi qua hạ tầng Zalo | Điều chỉnh | `src/backend/src/client-portal/client-portal.service.ts`, `client-portal.controller.ts`, `src/my-app/src/components/client/zalo-message-panel.jsx` |
+| D-01 | 1.2.2 + 1.3.2 | PT và Học viên thấy cùng một lịch làm việc, cùng thứ tự ưu tiên khung giờ | Một `buildSlotAvailability()` dùng chung cho GET availability, PT tạo/đổi lịch, CLIENT tạo yêu cầu và PT duyệt; thứ tự: nghỉ → ngoài giờ → chặn → đã đặt → trống | Đạt | `src/backend/src/sessions/slot-availability.ts`, `sessions.service.ts`, `reschedule-requests.service.ts` |
+| D-02 | 1.2.2 + 1.3.2 | Thay đổi lịch làm việc/chặn giờ của PT được phản ánh ngay trên Cổng Học viên | Sau mỗi lần lưu lịch hoặc chặn giờ, frontend gọi lại work-schedule và cache khung giờ; trang Học viên tải lại availability mỗi khi đổi ngày; backend kiểm tra lại khi ghi nên không thể đặt vào khung vừa chặn | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/work-schedule-panel.jsx`, `pages/client/sessions.jsx` |
+| D-03 | 1.3.2 (diễn giải “real-time”) | Đẩy thay đổi tức thời tới thiết bị đang mở (WebSocket/SSE/push) | Không dùng WebSocket/SSE/push; dữ liệu đồng bộ theo từng request và tải lại khi đổi ngày/thao tác. Hai thiết bị mở cùng lúc có thể thấy dữ liệu cũ cho tới lần tải kế tiếp, nhưng backend vẫn chặn trùng khi ghi | Điều chỉnh | `src/backend/src/sessions/slot-availability.ts` (kiểm tra khi ghi), `src/my-app/src/pages/client/sessions.jsx` (tải lại theo ngày) |
+| E-01 | 1.3.4 | Luồng Zalo OA một chiều để minh hoạ | Đã mô phỏng đúng một chiều Học viên → CRM của PT; không có hội thoại hai chiều, không có socket, không gửi tin thật | Điều chỉnh | `client-portal.service.ts` (`sendZaloMessage`), `zalo-message-panel.jsx` |
+| E-02 | 1.3.4 + mục 2 | Tích hợp Zalo OA chính thức: đăng ký OA doanh nghiệp, webhook xác thực, gửi tin qua OA/ZNS | Không thực hiện vì cần pháp nhân/doanh nghiệp và xác thực OA; endpoint `/clients/:id/zalo-webhook` chỉ là giả lập nội bộ, không đăng ký với Zalo | Chưa | `src/backend/src/clients/clients.controller.ts` (route mô phỏng), `docs/proposal.md` mục 2 |
+| F-01 | Mục 2 | Thanh toán, hóa đơn | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
+| F-02 | Mục 2 | Thông báo chủ động qua Zalo OA/ZNS chính thức | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
+| F-03 | Mục 2 | Gợi ý bằng AI hoặc học máy | Không hiện thực; cảnh báo chỉ dùng quy tắc `>= 7 ngày` | Chưa | `docs/proposal.md` mục 2, `dashboard.service.ts` |
+| F-04 | Mục 2 | Ứng dụng di động native riêng | Không hiện thực; sản phẩm là Zalo Mini App | Chưa | `docs/proposal.md` mục 2 |
+| F-05 | Mục 2 | Tích hợp thiết bị IoT/wearable | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
+| F-06 | Mục 2 | Ảnh tiến độ, video, tệp đính kèm | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
+| F-07 | Mục 2 | Nhiều PT/multi-tenant | Không hiện thực; `WorkSchedule` là cấu hình toàn cục cho một PT | Chưa | `src/backend/prisma/schema.prisma`, `work-schedule.service.ts` |
+| F-08 | 1.1 (mở rộng) | Học viên tự đổi mật khẩu sau khi nhận tài khoản | Không hiện thực; tài khoản học viên do PT cấp với mật khẩu mặc định `123456`, chưa có màn hình đổi mật khẩu | Chưa | `auth.service.ts`, `clients.service.ts` |
+
+## 3. Giải thích các mục `Điều chỉnh`
+
+### 3.1. Zalo OA mô phỏng một chiều (C-04, E-01)
+
+Đề cương đã ghi rõ: do ràng buộc xác thực doanh nghiệp khi đăng ký Zalo OA chính thức, đồ án **mô phỏng luồng Zalo OA một chiều**. Cách hiện thực:
+
+1. Học viên bấm nút “Nhắn tin” ở giữa thanh điều hướng dưới cùng, nhập nội dung và gửi.
+2. `POST /api/client-portal/zalo-message` lấy `clientId` từ JWT (không nhận từ body), chạy một transaction:
+   - cập nhật `Client.hasUnreadZalo = true`, `lastZaloMessage`, `lastZaloTime = "Vừa xong"`, `lastInteractionAt`;
+   - tạo `InteractionLog` với nội dung `[Zalo OA - Học viên nhắn]: ...` và `nextAction = "Phản hồi tin nhắn Zalo của học viên"`.
+3. PT thấy cờ chưa đọc trên Dashboard/lịch sử tương tác; Học viên thấy trạng thái “Đang chờ PT tiếp nhận” hoặc “PT đã tiếp nhận”.
+
+**Ràng buộc thương mại khiến không thể làm OA thật trong phạm vi đồ án:**
+
+- Zalo OA chính thức yêu cầu tài khoản doanh nghiệp đã xác thực (giấy phép kinh doanh, mã số thuế, người đại diện), không cấp cho tài khoản sinh viên cá nhân.
+- Cần xác minh quyền sở hữu tên miền/website và trả phí xác thực OA theo quy định của Zalo.
+- Muốn gửi tin chủ động cần đăng ký mẫu ZNS/OA message và được Zalo duyệt nội dung.
+- Webhook thật phải được đăng ký với Zalo và xác thực chữ ký; môi trường thử nghiệm của đồ án không có các thông tin này.
+
+Vì vậy đồ án **không tuyên bố** đã tích hợp Zalo OA thật. Hệ thống chỉ chứng minh luồng nghiệp vụ: tin nhắn của Học viên đi vào CRM, bật cờ chưa đọc, sinh việc cần làm cho PT và hiển thị trạng thái tiếp nhận. Khi bảo vệ, hạn chế này được nêu rõ (E-02 = `Chưa`, ngoài phạm vi).
+
+### 3.2. Đồng bộ lịch làm việc “real-time” (D-03)
+
+Hệ thống **không dùng WebSocket/SSE** nên không đẩy thay đổi tới một tab đang mở ngay lập tức. Cách đồng bộ hiện tại:
+
+- PT lưu lịch làm việc/chặn giờ → frontend gọi lại `/api/work-schedule` và làm mới cache khung giờ.
+- Học viên tải lại khung giờ mỗi khi đổi ngày hoặc mở lại màn hình xin đổi lịch.
+- Mọi thao tác ghi (tạo buổi, đổi lịch, gửi yêu cầu, duyệt yêu cầu) đều gọi `assertSlotBookable()` trên server, nên dữ liệu cũ trên giao diện không thể tạo ra đặt trùng.
+
+Đây là đồng bộ theo thời điểm truy vấn (request-time consistency), phù hợp MVP một PT và không cần hạ tầng socket. Nếu hai thiết bị mở cùng lúc, giao diện có thể còn dữ liệu cũ đến lần tải kế tiếp; đây là hạn chế đã biết, không phải cam kết real-time push của đề cương.
+
+## 4. Các mục `Chưa`
+
+Tất cả mục `Chưa` đều **nằm ngoài phạm vi** đã ghi trong đề cương, trừ E-02 là tích hợp Zalo OA chính thức cũng đã được đề cương loại trừ:
+
+- Thanh toán/hóa đơn, ZNS/OA chủ động, AI/học máy, app native, IoT/wearable, ảnh/video/tệp đính kèm, đa PT, đăng ký công khai.
+- Không có mục nào thuộc 6 tính năng PT, 4 tính năng Cổng Học viên, RBAC hoặc đồng bộ lịch làm việc bị bỏ dở.
+
+## 5. Kiểm chứng và tái lập
+
+| Nội dung | Lệnh / tệp | Kết quả thực tế |
+|---|---|---|
+| Test tự động | `node --test --test-reporter=tap "tests/**/*.test.cjs"` | **71/71 đạt, 0 lỗi** — log `evidence/week-11/logs/test-run.log` |
+| Build backend | `cd src/backend && npm run build` | **passed**, log `evidence/week-11/logs/backend-build.log` |
+| Build frontend | `cd src/my-app && npm run build` | **passed**, 537 module, log `evidence/week-11/logs/frontend-build.log` |
+| Bảng số G2 | `python scripts/reproduce_results.py` | sinh `experiments/results/metrics_summary.csv` và `.md` |
+| Báo cáo tuần | `python scripts/validate_submission.py --reports` | 0 lỗi schema; W04-S01 có minh chứng E-W04-001, E-W04-002 |
+| Hợp đồng API | `tests/integration/schema-api-contract.test.cjs` | 33/33 endpoint bắt buộc, 8/8 model Prisma |
+
+Nội dung test tự động đã bao phủ:
+
+- Quy đổi ngày/giờ Việt Nam UTC+7, ngày nhuận, ngày không có thật, nhãn `Hôm nay`/`Ngày mai`.
+- Thứ tự ưu tiên khung giờ, chặn cả ngày/chặn một giờ, che tên học viên khác, chống trùng khung giờ.
+- Hoàn thành buổi trong transaction: trừ đúng 1 buổi, không hoàn thành hai lần, tự chuyển `Hết hạn`, đồng bộ tiến độ các buổi còn lại.
+- RBAC `PT`/`CLIENT`, `clientId` lấy từ JWT, 404 khi xin đổi lịch buổi của người khác, không trả ghi chú nội bộ.
+- Ngưỡng cảnh báo vắng `>= 7 ngày`, lịch làm việc đúng 7 thứ, chống chặn trùng ngày + giờ.
+- Schema Prisma, hợp đồng 33 endpoint và 7 khung giờ backend/frontend khớp nhau.
+
+## 6. Hạn chế đã biết
+
+1. `sessionDate` không được cập nhật khi PT duyệt đổi lịch; giao diện nhóm và hiển thị theo `dateLabel`. Đây là nợ kỹ thuật đã ghi trong `src/my-app/progress.md`.
+2. JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage` của Zalo.
+3. Font Quicksand tải từ Google Fonts; có fallback nhưng phụ thuộc mạng khi demo.
+4. Bundle frontend còn cảnh báo >500 kB, chưa code-split.
+5. Test tự động dùng Prisma giả, không kết nối database thật; kiểm thử end-to-end trên Zalo Simulator vẫn là minh chứng thủ công.
+6. Chưa kiểm thử trên điện thoại Android thật; mới kiểm thử Zalo Dev Simulator và iframe 375/390/440px.
+7. `WorkSchedule` là cấu hình toàn cục cho một PT; nếu mở rộng nhiều PT phải thêm khóa ngoại `ptId`.
+8. Zalo OA chỉ mô phỏng một chiều; không có hội thoại hai chiều, không gửi tin thật.
+
+## 7. Xác nhận của sinh viên
+
+Tôi xác nhận bảng đối chiếu trên phản ánh đúng mã nguồn và minh chứng hiện có tại thời điểm 10/12/2026. Các mục `Điều chỉnh` và `Chưa` đã được giải thích trung thực, không che giấu phần chưa làm được.
+
+**Sinh viên thực hiện:** Trần Anh Quân
+**MSSV:** 2251162125 — **Lớp:** 64HTTT3
+**Ngày xác nhận:** 10/12/2026
+
+Chữ ký: .....................................................

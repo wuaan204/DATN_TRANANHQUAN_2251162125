@@ -28,7 +28,8 @@ tasks:
       metrics:
         so_nhom_chuc_nang_mvp: 6
         so_vai_tro: 2
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W01-001'
 learning:
   -
     topic: 'Nghiệp vụ quản lý học viên của PT'

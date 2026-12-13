@@ -2,7 +2,7 @@
 
 > Kế hoạch kiểm thử được dựng lại từ các lần kiểm chứng thật ghi trong
 > `src/my-app/feature_list.json` và `src/my-app/progress.md`.
-> Các test case dưới đây là **kiểm thử thủ công có kịch bản**; repo chưa có test tự động.
+> Các test case dưới đây là **kiểm thử thủ công có kịch bản**; từ tuần 11 repo có thêm bộ test tự động backend (`tests/`, `node:test`) cho ngày giờ, availability, RBAC, transaction và hợp đồng schema/API.
 
 ## 1. Mục tiêu
 

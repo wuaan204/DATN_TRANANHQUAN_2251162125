@@ -31,7 +31,9 @@ tasks:
         api_checks_phan_quyen: 37
         api_checks_lich_lam_viec: 35
         frontend_modules: 537
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W10-001'
+      - 'E-W10-002'
 learning:
   -
     topic: 'Phân quyền ở tầng API'

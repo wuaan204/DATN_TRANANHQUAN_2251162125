@@ -9,14 +9,14 @@
 - `FR-CL-xx`: yêu cầu chức năng cho vai trò Học viên.
 - `BR-xx`: quy tắc nghiệp vụ dùng chung.
 - `NFR-xx`: yêu cầu phi chức năng.
-- Mức ưu tiên: **B** (bắt buộc cho MVP), **N** (nên có), **K** (không làm trong 10 tuần).
+- Mức ưu tiên: **B** (bắt buộc cho MVP), **N** (nên có), **K** (không làm trong 10 tuần triển khai, tuần 3–12).
 
 ## 2. Tác nhân
 
 | Tác nhân | Mô tả | Xác thực |
 |---|---|---|
-| PT | Chủ phòng tập, quản trị toàn bộ dữ liệu | SĐT + mật khẩu, role `PT` |
-| Học viên | Khách tập, chỉ thấy dữ liệu của mình | SĐT + mật khẩu mặc định `123456`, role `CLIENT` |
+| PT | Personal Trainer / quản trị viên, toàn quyền trên dữ liệu của mình | SĐT + mật khẩu, role `PT` |
+| Học viên | Khách tập của PT, chỉ thấy dữ liệu của mình | Tài khoản do PT cấp tự động, mật khẩu mặc định `123456`, role `CLIENT` |
 | Hệ thống | Job/seed/CI, không có giao diện | Script và workflow |
 
 ## 3. Yêu cầu chức năng — PT
@@ -51,15 +51,16 @@
 
 | ID | Yêu cầu | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| FR-CL-01 | Đăng nhập | B | Tài khoản bị lưu trữ trả 403 `Tài khoản học viên đã bị tạm khóa` |
+| FR-CL-01 | Đăng nhập | B | Tài khoản do PT cấp tự động khi tạo hồ sơ (không có đăng ký công khai); tài khoản bị lưu trữ trả 403 `Tài khoản học viên đã bị tạm khóa` |
 | FR-CL-02 | Xem hồ sơ của mình | B | Trả tên, SĐT, mục tiêu, trạng thái, gói tập, `remainingSessions`; **không** trả `Client.note` nội bộ |
 | FR-CL-03 | Xem lịch tập của mình | B | Chỉ buổi của `clientId` trong JWT; kèm yêu cầu đổi lịch đã gửi |
 | FR-CL-04 | Xem InBody của mình | B | Chỉ bản ghi của bản thân, mới nhất trước |
-| FR-CL-05 | Xem khung giờ trống | B | Không thấy tên học viên khác; khung đã đặt hiển thị `Đã có lịch` |
+| FR-CL-05 | Xem khung giờ trống | B | Không thấy tên học viên khác; khung đã đặt hiển thị `Đã có lịch`; tôn trọng lịch làm việc và khung bị chặn của PT |
 | FR-CL-06 | Gửi yêu cầu đổi lịch | B | Chỉ cho buổi của mình, chưa hoàn thành/đã hủy; khung giờ phải trống; tạo `PENDING` |
 | FR-CL-07 | Theo dõi yêu cầu | B | Thấy `PENDING`/`APPROVED`/`REJECTED` và `ptNote` |
 | FR-CL-08 | Gửi tin Zalo OA (mô phỏng) | N | Nội dung rỗng trả 400; thành công bật `hasUnreadZalo`, lưu tin gần nhất, tạo `InteractionLog` |
 | FR-CL-09 | Đăng xuất | B | Xóa token và state Cổng Học viên |
+| FR-CL-10 | Xem tổng quan cá nhân | N | Tab Tổng quan hiển thị tiến độ gói, buổi tập kế tiếp và trạng thái tin Zalo OA gần nhất |
 
 ## 5. Bảy khung giờ chuẩn
 
@@ -121,12 +122,16 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 | NFR-13 | Không lưu token/mật khẩu/dữ liệu cá nhân trong repo | `.gitignore`, `.env.example` |
 | NFR-14 | Thời gian phản hồi API thông thường dưới 1 giây với dữ liệu seed | Cảm nhận qua smoke test; chưa đo tự động |
 | NFR-15 | Có thể chạy lại toàn bộ môi trường từ README | Làm theo [README](../README.md) |
+| NFR-16 | Kiểm chứng luồng hai chiều Học viên → PT → Học viên: gửi yêu cầu, PT duyệt/từ chối, học viên thấy trạng thái mới | Kiểm thử E2E feat-019, feat-023; [test-plan.md](test-plan.md) |
+| NFR-17 | Không có đăng ký công khai: tài khoản học viên do PT cấp khi tạo hồ sơ và bị khóa khi lưu trữ | feat-018; `auth.service.ts`, `clients.service.ts` |
 
 ## 8. Ràng buộc và giới hạn đã biết
 
-- Chưa có test tự động: `tests/unit`, `tests/integration`, `tests/e2e` mới có `.gitkeep`.
+- Test tự động backend đã có trong `tests/` (71 test `node:test`, chạy trên `src/backend/dist`); frontend chưa có test component, `tests/e2e` vẫn là kịch bản thủ công.
 - JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage`.
 - Chưa kiểm thử trên điện thoại thật; mới dùng Zalo Dev Simulator và iframe 390px.
+- Zalo OA chỉ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật vì chưa có OA doanh nghiệp được xác thực.
+- Đánh giá người dùng với PT và khách hàng mẫu được thực hiện trong tuần 12 (cửa G2), không phải đợt thử nghiệm dài sau khi khóa tính năng.
 - Bundle frontend còn cảnh báo >500 kB, chưa code-split.
 - `sessionDate` không được cập nhật khi PT duyệt đổi lịch; giao diện nhóm theo `dateLabel`.
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.

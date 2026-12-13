@@ -50,8 +50,8 @@
 ├── evidence/                 # minh chứng tuần
 ├── ai-logs/                  # khai báo sử dụng AI
 ├── schemas/                  # JSON Schema cho report/manifest/ai-log
-├── scripts/                  # validate_submission.py
-├── tests/                    # khung test (hiện chưa có test tự động)
+├── scripts/                  # validate_submission.py, validate_g2.py, reproduce_results.py
+├── tests/                    # test tự động backend (node:test)
 └── project.yaml
 ```
 
@@ -172,6 +172,19 @@ python scripts/validate_submission.py --reports
 
 # Chạy cả hai (mặc định)
 python scripts/validate_submission.py
+
+# Kiểm tra gói MVP 6 hạng mục của cửa G2
+python scripts/validate_g2.py
+
+# Sinh lại bảng số G2 từ log đo thật (không cần Internet/database)
+python scripts/reproduce_results.py
+```
+
+Chạy test tự động (backend phải build trước để test dùng đúng mã đã biên dịch):
+
+```bash
+cd src/backend && npm run build && cd ../..
+node --test --test-reporter=tap "tests/**/*.test.cjs"
 ```
 
 Cài phụ thuộc Python nếu thiếu:
@@ -189,7 +202,7 @@ cd src/backend && npm run build
 cd src/my-app && npm run build
 ```
 
-> `tests/unit`, `tests/integration`, `tests/e2e` hiện chỉ có `.gitkeep`. Kiểm thử hiện tại là smoke test thủ công theo [docs/test-plan.md](docs/test-plan.md).
+> Bộ test tự động nằm trong `tests/unit` và `tests/integration` (71 test `node:test`, chạy trên `src/backend/dist`). `tests/e2e` vẫn là kịch bản thủ công theo [docs/test-plan.md](docs/test-plan.md); log lần chạy cuối ở `evidence/week-11/logs/test-run.log`.
 
 ## 5. API tóm tắt
 
@@ -224,6 +237,9 @@ Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs
 | [docs/architecture.md](docs/architecture.md) | Kiến trúc, phân quyền, Availability Engine, quyết định thiết kế |
 | [docs/database-design.md](docs/database-design.md) | 8 bảng, quan hệ, ràng buộc, dữ liệu seed |
 | [docs/test-plan.md](docs/test-plan.md) | Kịch bản kiểm thử và kết quả đã ghi nhận |
+| [docs/proposal-compliance.md](docs/proposal-compliance.md) | Đối chiếu đề cương 2 vai trò với mã nguồn (Đạt/Điều chỉnh/Chưa) |
+| [defense/demo-script.md](defense/demo-script.md) | Kịch bản demo 6–7 phút và phương án dự phòng |
+| [experiments/results/metrics_summary.md](experiments/results/metrics_summary.md) | Bảng số G2 sinh từ log đo thật |
 | [src/backend/prisma/schema.prisma](src/backend/prisma/schema.prisma) | Nguồn CSDL gốc |
 | [src/my-app/feature_list.json](src/my-app/feature_list.json) | Danh sách tính năng và minh chứng |
 | [src/my-app/progress.md](src/my-app/progress.md) | Nhật ký tiến độ và rủi ro |
@@ -243,7 +259,8 @@ Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs
 
 - Zalo OA chỉ **mô phỏng một chiều**; chưa có OA production, webhook thật hay chat 2 chiều.
 - `docs/api-specification.md` mới là khung tiêu đề; đặc tả API hiện nằm ở mục 5 của README và `docs/architecture.md`.
-- Chưa có test tự động; kiểm chứng dựa trên build + smoke test.
+- Test tự động hiện phủ **backend** (ngày giờ, availability, RBAC, transaction, schema/API contract); frontend chưa có test component.
+- Đánh giá người dùng và quay video demo vẫn là hạng mục thủ công của cửa G2.
 - JWT lưu trong `localStorage`; production nên dùng `nativeStorage` của Zalo.
 - Chưa kiểm thử trên điện thoại thật; mới kiểm tra bằng Zalo Dev Simulator và iframe 390px.
 - `sessionDate` không được cập nhật khi duyệt đổi lịch; giao diện nhóm theo `dateLabel`.

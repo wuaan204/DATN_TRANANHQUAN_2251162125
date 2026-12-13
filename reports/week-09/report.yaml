@@ -27,7 +27,9 @@ tasks:
     result:
       description: 'Luồng chính chạy được với API thật trên Neon, dữ liệu còn nguyên sau khi tải lại. Kịch bản kiểm thử và kết quả đã ghi nhận nằm tại docs/test-plan.md (mục 5-7) cùng feature_list.json (feat-014 đến feat-017). Chưa có log kiểm thử trên điện thoại thật và chưa có ảnh chụp trong evidence/week-09/screenshots (thư mục mới có .gitkeep); kiểm thử được thực hiện trên Zalo Dev Simulator và iframe 390px.'
       metrics: {}
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W09-001'
+      - 'E-W09-002'
 learning:
   -
     topic: 'Gỡ lỗi lệch trạng thái giữa giao diện và API'

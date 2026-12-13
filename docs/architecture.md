@@ -161,7 +161,7 @@ Hàm `assertSlotBookable()` được gọi ở: PT tạo buổi, PT đổi lịc
 
 ## 6. Giới hạn và rủi ro kiến trúc
 
-- **Chưa có test tự động**; kiểm chứng dựa trên build + smoke test ghi trong `feature_list.json`.
+- **Test tự động backend đã có** (71 test `node:test` trong `tests/`, chạy trên mã đã build); frontend chưa có test component, kiểm chứng bằng build + smoke test ghi trong `feature_list.json`.
 - **JWT trong `localStorage`** có thể bị đọc nếu XSS; production nên dùng `nativeStorage` và CSP chặt hơn.
 - **Token còn hiệu lực tới 7 ngày** sau khi tài khoản bị lưu trữ (chỉ chặn ở lần đăng nhập mới).
 - **`sessionDate` không đồng bộ** khi duyệt đổi lịch; chỉ `dateLabel` đúng.

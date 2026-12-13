@@ -30,7 +30,9 @@ tasks:
         so_model_luc_thiet_ke: 4
         so_model_hien_tai: 8
         so_lop_kien_truc: 3
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W06-001'
+      - 'E-W06-002'
 learning:
   -
     topic: 'Prisma với PostgreSQL trên Neon'

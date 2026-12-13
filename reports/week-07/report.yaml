@@ -30,7 +30,9 @@ tasks:
         so_module_backend: 10
         so_trang_frontend: 10
         so_workflow_kiem_tra: 2
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W07-001'
+      - 'E-W07-002'
 learning:
   -
     topic: 'Kiểm tra biểu mẫu bằng JSON Schema trong CI'

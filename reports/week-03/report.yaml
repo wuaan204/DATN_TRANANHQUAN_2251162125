@@ -29,7 +29,9 @@ tasks:
       metrics:
         so_vai_tro: 2
         so_luong_nghiep_vu_chinh: 6
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W03-001'
+      - 'E-W03-002'
 learning:
   -
     topic: 'Phân tích vai trò và phạm vi dữ liệu'

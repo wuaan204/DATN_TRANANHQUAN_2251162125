@@ -29,7 +29,9 @@ tasks:
       metrics:
         so_khung_gio_chuan: 7
         so_quy_tac_nghiep_vu: 22
-    evidence_ids: []
+    evidence_ids:
+      - 'E-W05-001'
+      - 'E-W05-002'
 learning:
   -
     topic: 'Đóng băng phạm vi (scope freeze)'
