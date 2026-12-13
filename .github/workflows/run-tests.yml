@@ -1,8 +1,34 @@
 name: Run tests
+
 on: [push, pull_request]
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/ci_placeholder
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Thay bằng lệnh chạy kiểm thử của đề tài"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/backend/package-lock.json
+
+      - name: Cài dependency backend
+        run: npm ci
+
+      - name: Sinh Prisma Client (không cần database thật)
+        run: npx prisma generate
+
+      - name: Build backend
+        run: npm run build
+
+      - name: Chạy test tự động trên mã đã build
+        working-directory: .
+        run: |
+          node --test --test-reporter=tap $(find tests -name '*.test.cjs' -print)

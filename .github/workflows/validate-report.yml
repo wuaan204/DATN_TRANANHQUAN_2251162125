@@ -1,12 +1,21 @@
 name: Validate weekly report
+
 on: [push, pull_request]
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - run: pip install pyyaml jsonschema
-      - run: python scripts/validate_submission.py --reports
+
+      - name: Kiểm tra schema báo cáo và minh chứng
+        run: python scripts/validate_submission.py --reports
+
+      - name: Kiểm tra gói MVP cửa G2 (6 hạng mục)
+        run: python scripts/validate_g2.py
