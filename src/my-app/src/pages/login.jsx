@@ -1,6 +1,7 @@
 import { Page } from "zmp-ui";
 import React, { useState } from "react";
 import { useAppContext } from "../context/AppContext";
+import BrandLogo from "../components/BrandLogo";
 
 // Tài khoản demo dùng cho buổi bảo vệ luận văn (khớp backend/prisma/seed.ts)
 const DEMO_PT = { phone: "0900000000", password: "123456" };
@@ -59,27 +60,8 @@ export default function LoginPage() {
         >
           {/* Tiêu đề ứng dụng */}
           <div className="w-full max-w-sm flex flex-col items-center text-center mb-5">
-            <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md mb-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 6.75A2.25 2.25 0 016.75 4.5h10.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 17.25V6.75z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M8 9.75h8M8 13.5h5"
-                />
-              </svg>
-            </div>
+            {/* Logo thương hiệu dùng chung (giống Sidebar Dashboard) */}
+            <BrandLogo size="lg" className="mb-3 shadow-md" />
             <h1 className="text-2xl font-bold text-slate-900">PT Manager CRM</h1>
             <p className="text-xs text-slate-500 mt-1">
               Hệ thống quản lý tập luyện dành cho PT &amp; Học viên

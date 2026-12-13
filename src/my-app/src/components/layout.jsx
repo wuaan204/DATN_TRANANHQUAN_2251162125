@@ -23,6 +23,7 @@ import { useAppContext, markTabNavigation } from "../context/AppContext";
 import { resetScroll } from "../utils/scroll";
 import DesktopSidebar from "./navigation/desktop-sidebar";
 import MobileBottomNav from "./navigation/mobile-bottom-nav";
+import BrandLogo from "./BrandLogo";
 import { getActiveNavKey } from "./navigation/nav-config";
 
 // Khoá lưu trạng thái thu gọn sidebar (chỉ là UI state, không ảnh hưởng dữ liệu).
@@ -161,9 +162,8 @@ function ClientPortalShell() {
           className="flex items-center gap-3 pb-3"
           style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <ClientTabIcon name="user" />
-          </div>
+          {/* Logo thương hiệu dùng chung cho cả khu vực PT và học viên */}
+          <BrandLogo size="md" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-slate-900">PT Manager CRM</p>
             <p className="truncate text-[11px] text-slate-500">Khu vực học viên</p>

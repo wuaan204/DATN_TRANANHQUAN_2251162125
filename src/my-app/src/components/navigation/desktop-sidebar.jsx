@@ -1,4 +1,5 @@
 import NavIcon, { ChevronIcon } from "./nav-icons";
+import BrandLogo from "../BrandLogo";
 import { CRM_FILTERS, PRIMARY_LINKS, ZALO_LINK } from "./nav-config";
 
 // Icon đăng xuất (native SVG, không phụ thuộc thư viện)
@@ -131,9 +132,8 @@ export default function DesktopSidebar({
         className="flex items-center gap-3 px-2 pb-2 md:justify-center lg:justify-start"
         style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-nav">
-          <NavIcon name="gym" className="h-5 w-5" />
-        </div>
+        {/* Logo thương hiệu dùng chung (giống trang Đăng nhập) */}
+        <BrandLogo size="md" className="shadow-nav" />
         <div className={`min-w-0 ${collapsed ? "hidden" : "hidden lg:block"}`}>
           <p className="truncate text-[15px] font-semibold leading-tight text-white">
             PT Manager CRM
