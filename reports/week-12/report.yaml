@@ -1,41 +1,51 @@
 # Báo cáo tuần 12 — DATN-K64-SV107 (2026-12-14 → 2026-12-20)
 # Giai đoạn: NGHIỆM THU & VIẾT QUYỂN
-# Trọng tâm tuần (minh hoạ): Nộp gói MVP 6 hạng mục (cửa G2): chạy end-to-end, bảng số, kiểm thử, đối chiếu đề cương, demo, minh chứng.
-# Sản phẩm gợi ý: docs/proposal-compliance.md, defense/demo-script.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W12-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# Cửa thoát tuần này: G2 — Đóng băng MVP, chuyển viết quyển (20/12)
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 12
-draft: true
 period:
   start: '2026-12-14'
   end: '2026-12-20'
   phase: 'NGHIỆM THU & VIẾT QUYỂN'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Tuần 12 đang hoàn thiện gói nghiệm thu MVP cửa G2: đã hoàn thành 5/6 hạng mục gồm chạy end-to-end (build backend/frontend và hợp đồng 33/33 API), bảng số đo kỹ thuật tái lập, bộ kiểm thử tự động đạt 71/71 test, bảng đối chiếu đề cương 2 vai trò PT & Học viên, kịch bản demo và 10 ảnh chụp minh chứng đã ẩn thông tin cá nhân; còn lại việc quay và nén video demo end-to-end đang được thực hiện trước mốc đóng băng G2 ngày 20/12.'
 tasks:
-  -
-    task_id: W12-S01
-    title: 'Sinh viên tự khai: Hoàn thiện gói MVP 6 hạng mục'
-    status: not_started
-    self_reported_progress: 0
+  - task_id: W12-S01
+    title: 'Hoàn thiện gói nghiệm thu MVP 6 hạng mục (cửa G2) và chuẩn bị khung quyển đồ án'
+    status: in_progress
+    self_reported_progress: 85
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W12-S02… nếu có nhiều việc.'
-      metrics: {  }
-    evidence_ids: []
+      description: 'Đã hoàn thành 5/6 hạng mục của gói nghiệm thu G2: (1) chạy end-to-end với backend NestJS build thành công (7673 ms), frontend ZMP/Vite build thành công (11193 ms) và hợp đồng 33/33 endpoint; (2) bảng số đo kỹ thuật tái lập tại experiments/results/metrics_summary.csv và metrics_summary.md; (3) bộ kiểm thử tự động đạt 71/71 test, 0 lỗi; (4) bảng đối chiếu đề cương 2 vai trò tại docs/proposal-compliance.md; (5) kịch bản demo tại defense/demo-script.md cùng 10 ảnh chụp minh chứng đã ẩn thông tin cá nhân trong evidence/week-11/screenshots/. Phần 15% còn lại là quay và nén video demo end-to-end vào evidence/week-12/demo/demo-end-to-end.mp4 trước mốc đóng băng G2 ngày 20/12.'
+      metrics:
+        g2_items_ready: 5
+        g2_items_total: 6
+        tests_passed: 71
+        screenshots_verified: 10
+    evidence_ids:
+      - E-W12-001
+      - E-W12-002
+      - E-W12-003
+  - task_id: W12-S02
+    title: 'Khởi tạo cấu trúc và dàn ý chi tiết quyển đồ án tốt nghiệp 4 chương'
+    status: in_progress
+    self_reported_progress: 20
+    result:
+      description: 'Đối chiếu cấu trúc 4 chương theo quy chuẩn Khoa CNTT - ĐH Thủy Lợi với mã nguồn và tài liệu thiết kế hiện có để chuẩn bị viết nội dung sau mốc đóng băng G2 (20/12).'
+    evidence_ids:
+      - E-W12-001
 learning:
-  -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+  - topic: 'Chuẩn hóa hồ sơ nghiệm thu MVP theo cửa G2 và cấu trúc quyển đồ án 4 chương của Khoa CNTT - ĐH Thủy Lợi'
+    application: 'Áp dụng để đối chiếu từng hạng mục nghiệm thu với minh chứng thật trong evidence/ và experiments/results/, đồng thời lập dàn ý quyển đồ án bám sát mã nguồn tại thesis/outline.md.'
+blockers:
+  - description: 'Chưa hoàn tất quay và nén video demo end-to-end (hạng mục cuối cùng để đạt 6/6 gói G2).'
+    attempted_solution: 'Đã viết kịch bản chi tiết tại defense/demo-script.md, cấu hình Named Tunnel cố định api.aqtienphong.id.vn và chuẩn bị sẵn thư mục evidence/week-12/demo/.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-12.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'W13-S01: Hoàn tất video demo end-to-end và chốt gói nghiệm thu G2 6/6 hạng mục trước ngày 20/12.'
+    - 'W13-S02: Viết bản thảo các chương quyển đồ án theo dàn ý thesis/outline.md.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true
