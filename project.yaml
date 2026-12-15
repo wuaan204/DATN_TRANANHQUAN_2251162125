@@ -15,8 +15,15 @@ schedule:
   end_date: '2027-01-03'
 technology:
   languages:
+    - TypeScript
+    - JavaScript
     - Python
-  frameworks: []
+  frameworks:
+    - NestJS
+    - React
+    - Prisma
+    - Tailwind CSS
+    - Zalo Mini App
 assessment:
   profile: web_application
   scope_version: '1.0'

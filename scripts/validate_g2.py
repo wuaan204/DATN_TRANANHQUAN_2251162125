@@ -408,8 +408,18 @@ def check_demo() -> None:
             details.append(f"Thiếu mục {section}")
 
     media = []
-    for pattern in ("**/*.mp4", "**/*.mov", "**/*.webm", "**/*.mkv"):
-        media.extend((ROOT / "defense").glob(pattern))
+    for demo_dir in (ROOT / "evidence").glob("week-*/demo"):
+        if demo_dir.is_dir():
+            for pattern in ("**/*.mp4", "**/*.mov", "**/*.webm"):
+                media.extend(demo_dir.glob(pattern))
+    manifest_video_entries = []
+    for manifest_path in sorted((ROOT / "evidence").glob("week-*/manifest.yaml")):
+        for entry in parse_manifest(manifest_path):
+            if entry.get("type") == "demo_video":
+                manifest_video_entries.append(entry)
+                entry_path = entry.get("path")
+                if entry_path and (ROOT / entry_path).is_file():
+                    media.append(ROOT / entry_path)
     screenshots = []
     for folder in (
         ROOT / "defense",
@@ -420,20 +430,24 @@ def check_demo() -> None:
             for pattern in ("**/*.png", "**/*.jpg", "**/*.jpeg"):
                 screenshots.extend(folder.glob(pattern))
 
-    media = [p for p in media if p.is_file()]
+    media = sorted({p.resolve() for p in media if p.is_file()})
     screenshots = [p for p in screenshots if p.is_file()]
+    has_video = bool(media) or bool(manifest_video_entries)
 
-    if media:
-        details.append(f"Video demo: {len(media)} tệp")
+    if has_video:
+        if media:
+            details.append(f"Video demo: {len(media)} tệp trong evidence/**/demo/ hoặc manifest")
+        else:
+            details.append(f"Video demo: {len(manifest_video_entries)} mục demo_video trong manifest")
     else:
-        details.append("THỦ CÔNG: chưa có video demo trong defense/")
+        details.append("THỦ CÔNG: chưa có video demo trong evidence/**/demo/ hoặc manifest type demo_video")
     if screenshots:
         details.append(f"Ảnh chụp: {len(screenshots)} tệp")
     else:
         details.append("THỦ CÔNG: chưa có ảnh chụp màn hình")
 
     script_ok = ok
-    manual_pending = not media or not screenshots
+    manual_pending = not has_video or not screenshots
     status = "PASS" if script_ok and not manual_pending else ("THỦ CÔNG" if script_ok else "FAIL")
     add("G2-5 Demo (kịch bản + media)", status, details)
 
@@ -596,6 +610,8 @@ def check_evidence() -> None:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print("=" * 72)
     print("GATE G2 — KIỂM TRA GÓI MVP 6 HẠNG MỤC (DATN-K64-SV107)")
     print("=" * 72)

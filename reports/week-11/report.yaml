@@ -1,40 +1,45 @@
-# Báo cáo tuần 11 — DATN-K64-SV107 (2026-12-07 → 2026-12-13)
-# Giai đoạn: TRIỂN KHAI MVP
-# Trọng tâm tuần (minh hoạ): Khóa tính năng; chạy toàn bộ kiểm thử/CI, sửa lỗi; gắn tag phiên bản.
-# Sản phẩm gợi ý: evidence/week-11/logs/, CHANGELOG.md
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W11-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 11
-draft: true
 period:
   start: '2026-12-07'
   end: '2026-12-13'
   phase: 'TRIỂN KHAI MVP'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Khóa tính năng MVP hệ thống PT Manager CRM (2 vai trò PT và Học viên), hoàn thiện bộ kiểm thử tự động đạt 71/71 test, xác nhận build sạch Frontend/Backend, cập nhật đề cương 2 vai trò, bảng đối chiếu đề cương, kịch bản demo, đồng bộ giao diện BrandLogo/favicon và chụp 10 ảnh minh chứng thực tế.'
 tasks:
-  -
-    task_id: W11-S01
-    title: 'Sinh viên tự khai: Khóa code, chạy bộ kiểm thử cuối'
-    status: not_started
-    self_reported_progress: 0
+  - task_id: W11-S01
+    title: 'Khóa code MVP, chạy bộ kiểm thử tự động 71/71 test, lập bảng số đo và thu thập ảnh minh chứng'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W11-S02… nếu có nhiều việc.'
-      metrics: {  }
-    evidence_ids: []
+      description: 'Hoàn thành kiểm thử tự động (unit + integration) đạt 71/71 test với 0 lỗi; build thành công Backend NestJS (7673 ms) và Frontend Zalo Mini App (11193 ms); sinh bảng số đo tái lập bằng scripts/reproduce_results.py; hoàn thiện bảng đối chiếu đề cương docs/proposal-compliance.md, kịch bản demo defense/demo-script.md; đồng bộ BrandLogo/favicon và chụp 10 ảnh minh chứng (đã ẩn thông tin cá nhân) gắn tag v1.0.0-mvp.'
+      metrics:
+        tests_passed: 71
+        tests_total: 71
+        api_endpoints_verified: 33
+        screenshots_collected: 10
+    evidence_ids:
+      - E-W11-001
+      - E-W11-002
+      - E-W11-003
+      - E-W11-004
+      - E-W11-005
+      - E-W11-006
+      - E-W11-007
 learning:
-  -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+  - topic: 'Kiểm thử tự động bằng Node test runner, chuẩn hóa CI GitHub Actions và cấu hình Cloudflare Named Tunnel'
+    application: 'Áp dụng trực tiếp vào bộ kiểm thử 5 tệp trong thư mục tests/ (RBAC, lịch làm việc, múi giờ UTC+7, hợp đồng API), tích hợp chạy tự động trên GitHub Actions và mở endpoint HTTPS cố định api.aqtienphong.id.vn cho Zalo Mini App.'
+blockers:
+  - description: 'Video demo end-to-end dự phòng sẽ được quay và bổ sung trong gói nộp G2 của Tuần 12.'
+    attempted_solution: 'Đã hoàn thiện kịch bản demo tại defense/demo-script.md, cấu hình Named Tunnel cố định (api.aqtienphong.id.vn) và chụp đủ 10 ảnh minh chứng trước.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-11.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'W12-S01: Quay và nén video demo end-to-end (< 15 MB) vào evidence/week-12/demo/ và hoàn thiện gói nghiệm thu G2 (6/6 hạng mục) trước ngày 20/12.'
+    - 'W12-S02: Thử nghiệm thực tế với PT/học viên mẫu và bắt đầu viết các chương chính của quyển đồ án.'
 declaration:
-  evidence_is_authentic: false
-  ai_usage_disclosed: false
+  evidence_is_authentic: true
+  ai_usage_disclosed: true
