@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+ok 1 - Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+  ---
+  duration_ms: 199.9973
+  type: 'test'
+  ...
+# Subtest: Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+ok 2 - Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+  ---
+  duration_ms: 18.7775
+  type: 'test'
+  ...
+# Subtest: Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+ok 3 - Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+  ---
+  duration_ms: 6.7534
+  type: 'test'
+  ...
+# Subtest: Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+ok 4 - Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+  ---
+  duration_ms: 8.2717
+  type: 'test'
+  ...
+# Subtest: Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+ok 5 - Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+  ---
+  duration_ms: 11.3128
+  type: 'test'
+  ...
+# Subtest: Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+ok 6 - Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+  ---
+  duration_ms: 12.0917
+  type: 'test'
+  ...
+# Subtest: CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+ok 7 - CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+  ---
+  duration_ms: 15.263
+  type: 'test'
+  ...
+# Subtest: CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+ok 8 - CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+  ---
+  duration_ms: 9.8057
+  type: 'test'
+  ...
+# Subtest: BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+ok 9 - BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+  ---
+  duration_ms: 7.4008
+  type: 'test'
+  ...
+# Subtest: Trường canonical NOT NULL từ chối NULL ở mức database
+ok 10 - Trường canonical NOT NULL từ chối NULL ở mức database
+  ---
+  duration_ms: 8.7117
+  type: 'test'
+  ...
+# Subtest: InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+ok 11 - InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+  ---
+  duration_ms: 9.9567
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 534.5819

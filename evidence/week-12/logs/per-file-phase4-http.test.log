@@ -1,0 +1,83 @@
+TAP version 13
+# Đã kết nối PostgreSQL thành công
+# Subtest: A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+ok 1 - A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+  ---
+  duration_ms: 1875.7015
+  type: 'test'
+  ...
+# Subtest: A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+ok 2 - A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+  ---
+  duration_ms: 21.9844
+  type: 'test'
+  ...
+# Subtest: A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+ok 3 - A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+  ---
+  duration_ms: 23.2909
+  type: 'test'
+  ...
+# Subtest: A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+ok 4 - A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+  ---
+  duration_ms: 27.6943
+  type: 'test'
+  ...
+# Subtest: A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+ok 5 - A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+  ---
+  duration_ms: 99.0415
+  type: 'test'
+  ...
+# Subtest: A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+ok 6 - A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+  ---
+  duration_ms: 169.7454
+  type: 'test'
+  ...
+# Subtest: A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+ok 7 - A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+  ---
+  duration_ms: 198.6071
+  type: 'test'
+  ...
+# Subtest: B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+ok 8 - B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+  ---
+  duration_ms: 835.4406
+  type: 'test'
+  ...
+# Subtest: B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+ok 9 - B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+  ---
+  duration_ms: 107.4914
+  type: 'test'
+  ...
+# Subtest: C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+ok 10 - C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+  ---
+  duration_ms: 79.4892
+  type: 'test'
+  ...
+# Subtest: D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+ok 11 - D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+  ---
+  duration_ms: 21.3849
+  type: 'test'
+  ...
+# Subtest: D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+ok 12 - D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+  ---
+  duration_ms: 74.5647
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4111.6974

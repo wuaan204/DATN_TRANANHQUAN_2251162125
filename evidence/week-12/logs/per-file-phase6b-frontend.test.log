@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+ok 1 - AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+  ---
+  duration_ms: 6.6948
+  type: 'test'
+  ...
+# Subtest: AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+ok 2 - AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+  ---
+  duration_ms: 2.2449
+  type: 'test'
+  ...
+# Subtest: AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+ok 3 - AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+  ---
+  duration_ms: 5.1753
+  type: 'test'
+  ...
+# Subtest: AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+ok 4 - AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+  ---
+  duration_ms: 2.0062
+  type: 'test'
+  ...
+# Subtest: AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+ok 5 - AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+  ---
+  duration_ms: 1.6631
+  type: 'test'
+  ...
+# Subtest: AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+ok 6 - AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+  ---
+  duration_ms: 2.5116
+  type: 'test'
+  ...
+# Subtest: AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+ok 7 - AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+  ---
+  duration_ms: 0.994
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.226

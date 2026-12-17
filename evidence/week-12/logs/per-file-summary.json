@@ -1,0 +1,282 @@
+﻿[
+    {
+        "file":  "tests/integration/phase1c-db.test.cjs",
+        "tests":  "8",
+        "pass":  "8",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1303.8207",
+        "exit":  0,
+        "wall_s":  1.45
+    },
+    {
+        "file":  "tests/integration/phase1d-concurrency.test.cjs",
+        "tests":  "7",
+        "pass":  "7",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1322.0549",
+        "exit":  0,
+        "wall_s":  1.46
+    },
+    {
+        "file":  "tests/integration/phase1d-constraints.test.cjs",
+        "tests":  "11",
+        "pass":  "11",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "534.5819",
+        "exit":  0,
+        "wall_s":  0.65
+    },
+    {
+        "file":  "tests/integration/phase2-business.test.cjs",
+        "tests":  "38",
+        "pass":  "38",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "4838.6377",
+        "exit":  0,
+        "wall_s":  4.96
+    },
+    {
+        "file":  "tests/integration/phase3-concurrency.test.cjs",
+        "tests":  "8",
+        "pass":  "8",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "3805.149",
+        "exit":  0,
+        "wall_s":  4.05
+    },
+    {
+        "file":  "tests/integration/phase3-reschedule.test.cjs",
+        "tests":  "21",
+        "pass":  "21",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "2558.7422",
+        "exit":  0,
+        "wall_s":  2.72
+    },
+    {
+        "file":  "tests/integration/phase4-business.test.cjs",
+        "tests":  "22",
+        "pass":  "22",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "4069.7469",
+        "exit":  0,
+        "wall_s":  4.22
+    },
+    {
+        "file":  "tests/integration/phase4-concurrency.test.cjs",
+        "tests":  "9",
+        "pass":  "9",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1399.4138",
+        "exit":  0,
+        "wall_s":  1.51
+    },
+    {
+        "file":  "tests/integration/phase4-http.test.cjs",
+        "tests":  "12",
+        "pass":  "12",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "4111.6974",
+        "exit":  0,
+        "wall_s":  4.23
+    },
+    {
+        "file":  "tests/integration/phase5-business.test.cjs",
+        "tests":  "32",
+        "pass":  "32",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "2578.9561",
+        "exit":  0,
+        "wall_s":  2.69
+    },
+    {
+        "file":  "tests/integration/phase5-concurrency.test.cjs",
+        "tests":  "7",
+        "pass":  "7",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "986.2585",
+        "exit":  0,
+        "wall_s":  1.12
+    },
+    {
+        "file":  "tests/integration/phase5-http.test.cjs",
+        "tests":  "8",
+        "pass":  "8",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "2897.6148",
+        "exit":  0,
+        "wall_s":  3.01
+    },
+    {
+        "file":  "tests/integration/phase6b-business.test.cjs",
+        "tests":  "7",
+        "pass":  "7",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1084.6879",
+        "exit":  0,
+        "wall_s":  1.21
+    },
+    {
+        "file":  "tests/integration/phase6b-http.test.cjs",
+        "tests":  "4",
+        "pass":  "4",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "2746.2071",
+        "exit":  0,
+        "wall_s":  2.86
+    },
+    {
+        "file":  "tests/integration/phase6b-seed.test.cjs",
+        "tests":  "1",
+        "pass":  "1",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1033.5894",
+        "exit":  0,
+        "wall_s":  1.14
+    },
+    {
+        "file":  "tests/integration/rbac-isolation.test.cjs",
+        "tests":  "25",
+        "pass":  "25",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "1316.2836",
+        "exit":  0,
+        "wall_s":  1.43
+    },
+    {
+        "file":  "tests/integration/schema-api-contract.test.cjs",
+        "tests":  "14",
+        "pass":  "14",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "594.0886",
+        "exit":  0,
+        "wall_s":  0.73
+    },
+    {
+        "file":  "tests/unit/availability.test.cjs",
+        "tests":  "14",
+        "pass":  "14",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "510.7523",
+        "exit":  0,
+        "wall_s":  0.63
+    },
+    {
+        "file":  "tests/unit/business-rules.test.cjs",
+        "tests":  "16",
+        "pass":  "16",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "586.8257",
+        "exit":  0,
+        "wall_s":  0.69
+    },
+    {
+        "file":  "tests/unit/date-timezone.test.cjs",
+        "tests":  "12",
+        "pass":  "12",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "506.8429",
+        "exit":  0,
+        "wall_s":  0.61
+    },
+    {
+        "file":  "tests/unit/frontend-compat.test.cjs",
+        "tests":  "4",
+        "pass":  "4",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "153.3278",
+        "exit":  0,
+        "wall_s":  0.26
+    },
+    {
+        "file":  "tests/unit/phase1c-date.test.cjs",
+        "tests":  "8",
+        "pass":  "8",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "505.1664",
+        "exit":  0,
+        "wall_s":  0.62
+    },
+    {
+        "file":  "tests/unit/phase1c-status-crm.test.cjs",
+        "tests":  "4",
+        "pass":  "4",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "534.8279",
+        "exit":  0,
+        "wall_s":  0.64
+    },
+    {
+        "file":  "tests/unit/phase3-frontend.test.cjs",
+        "tests":  "4",
+        "pass":  "4",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "144.2028",
+        "exit":  0,
+        "wall_s":  0.28
+    },
+    {
+        "file":  "tests/unit/phase4-frontend.test.cjs",
+        "tests":  "4",
+        "pass":  "4",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "153.4489",
+        "exit":  0,
+        "wall_s":  0.26
+    },
+    {
+        "file":  "tests/unit/phase5-frontend.test.cjs",
+        "tests":  "7",
+        "pass":  "7",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "153.5118",
+        "exit":  0,
+        "wall_s":  0.26
+    },
+    {
+        "file":  "tests/unit/phase6b-frontend.test.cjs",
+        "tests":  "7",
+        "pass":  "7",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "176.226",
+        "exit":  0,
+        "wall_s":  0.28
+    },
+    {
+        "file":  "tests/unit/phone.test.cjs",
+        "tests":  "2",
+        "pass":  "2",
+        "fail":  "0",
+        "skipped":  "0",
+        "duration_ms":  "945.1077",
+        "exit":  0,
+        "wall_s":  1.07
+    }
+]

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+ok 1 - F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+  ---
+  duration_ms: 225.6264
+  type: 'test'
+  ...
+# Subtest: F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+ok 2 - F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+  ---
+  duration_ms: 22.7386
+  type: 'test'
+  ...
+# Subtest: F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+ok 3 - F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+  ---
+  duration_ms: 30.8182
+  type: 'test'
+  ...
+# Subtest: F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+ok 4 - F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+  ---
+  duration_ms: 25.7628
+  type: 'test'
+  ...
+# Subtest: F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+ok 5 - F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+  ---
+  duration_ms: 31.4351
+  type: 'test'
+  ...
+# Subtest: F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+ok 6 - F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+  ---
+  duration_ms: 24.6423
+  type: 'test'
+  ...
+# Subtest: F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+ok 7 - F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+  ---
+  duration_ms: 29.2061
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 986.2585

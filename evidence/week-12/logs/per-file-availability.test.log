@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+ok 1 - PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+  ---
+  duration_ms: 4.2603
+  type: 'test'
+  ...
+# Subtest: isWorking=false cũng bị coi là nghỉ cả ngày
+ok 2 - isWorking=false cũng bị coi là nghỉ cả ngày
+  ---
+  duration_ms: 0.6981
+  type: 'test'
+  ...
+# Subtest: Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+ok 3 - Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+  ---
+  duration_ms: 0.5237
+  type: 'test'
+  ...
+# Subtest: Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+ok 4 - Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+  ---
+  duration_ms: 0.4601
+  type: 'test'
+  ...
+# Subtest: Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+ok 5 - Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+  ---
+  duration_ms: 0.6077
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+ok 6 - Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+  ---
+  duration_ms: 0.4602
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: chặn giờ thắng buổi đã đặt
+ok 7 - Ưu tiên: chặn giờ thắng buổi đã đặt
+  ---
+  duration_ms: 0.5201
+  type: 'test'
+  ...
+# Subtest: PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+ok 8 - PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+  ---
+  duration_ms: 1.015
+  type: 'test'
+  ...
+# Subtest: Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+ok 9 - Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+  ---
+  duration_ms: 2.6591
+  type: 'test'
+  ...
+# Subtest: Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+ok 10 - Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+  ---
+  duration_ms: 1.2714
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable cho qua khung giờ trống
+ok 11 - assertSlotBookable cho qua khung giờ trống
+  ---
+  duration_ms: 0.9116
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+ok 12 - assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+  ---
+  duration_ms: 1.1928
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+ok 13 - assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+  ---
+  duration_ms: 0.4893
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+ok 14 - assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+  ---
+  duration_ms: 2.0305
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 510.7523

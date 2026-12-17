@@ -1,0 +1,59 @@
+TAP version 13
+# Đã kết nối PostgreSQL thành công
+# Subtest: HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+ok 1 - HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+  ---
+  duration_ms: 1697.3065
+  type: 'test'
+  ...
+# Subtest: HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+ok 2 - HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+  ---
+  duration_ms: 103.0824
+  type: 'test'
+  ...
+# Subtest: HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+ok 3 - HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+  ---
+  duration_ms: 83.4633
+  type: 'test'
+  ...
+# Subtest: HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+ok 4 - HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+  ---
+  duration_ms: 90.2339
+  type: 'test'
+  ...
+# Subtest: HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+ok 5 - HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+  ---
+  duration_ms: 111.4723
+  type: 'test'
+  ...
+# Subtest: HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+ok 6 - HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+  ---
+  duration_ms: 89.4009
+  type: 'test'
+  ...
+# Subtest: HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+ok 7 - HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+  ---
+  duration_ms: 30.582
+  type: 'test'
+  ...
+# Subtest: HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+ok 8 - HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+  ---
+  duration_ms: 57.9896
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2897.6148

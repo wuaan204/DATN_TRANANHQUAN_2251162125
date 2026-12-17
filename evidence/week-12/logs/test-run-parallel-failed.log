@@ -1,0 +1,1958 @@
+# Test run: 2026-12-17T22:14:24.4445035+07:00
+# Node: v24.22.1
+# Database: local PostgreSQL 17.6 pt_manager_test @ 127.0.0.1:55432
+# Files: 28
+
+TAP version 13
+# Subtest: Tß║ío buß╗òi tß║¡p ghi ─æ├║ng sessionDateCanonical v├á ─æß╗ông bß╗Ö tr╞░ß╗¥ng legacy
+ok 1 - Tß║ío buß╗òi tß║¡p ghi ─æ├║ng sessionDateCanonical v├á ─æß╗ông bß╗Ö tr╞░ß╗¥ng legacy
+  ---
+  duration_ms: 882.7908
+  type: 'test'
+  ...
+# Subtest: Nhß║»c lß╗ïch chß╗ë ─æß╗òi reminderStatus; ─æß╗òi lß╗ïch cß║¡p nhß║¡t ng├áy chuß║⌐n v├á reset nhß║»c
+ok 2 - Nhß║»c lß╗ïch chß╗ë ─æß╗òi reminderStatus; ─æß╗òi lß╗ïch cß║¡p nhß║¡t ng├áy chuß║⌐n v├á reset nhß║»c
+  ---
+  duration_ms: 58.8674
+  type: 'test'
+  ...
+# Subtest: Gß╗¡i y├¬u cß║ºu ─æß╗òi lß╗ïch ghi requestedDate, snapshot buß╗òi gß╗æc v├á nh├ún legacy ─æß╗ông bß╗Ö
+ok 3 - Gß╗¡i y├¬u cß║ºu ─æß╗òi lß╗ïch ghi requestedDate, snapshot buß╗òi gß╗æc v├á nh├ún legacy ─æß╗ông bß╗Ö
+  ---
+  duration_ms: 30.9478
+  type: 'test'
+  ...
+# Subtest: Ph├¬ duyß╗çt ─æß╗òi lß╗ïch cß║¡p nhß║¡t ng├áy chuß║⌐n, reset nhß║»c v├á ghi log SESSION_EVENT
+ok 4 - Ph├¬ duyß╗çt ─æß╗òi lß╗ïch cß║¡p nhß║¡t ng├áy chuß║⌐n, reset nhß║»c v├á ghi log SESSION_EVENT
+  ---
+  duration_ms: 34.7809
+  type: 'test'
+  ...
+# Subtest: Availability Engine v├á BlockedSlot d├╣ng ng├áy chuß║⌐n
+ok 5 - Availability Engine v├á BlockedSlot d├╣ng ng├áy chuß║⌐n
+  ---
+  duration_ms: 75.174
+  type: 'test'
+  ...
+# Subtest: Dashboard ─æß║┐m sessionsThisWeek/todaySessions theo ng├áy tß║¡p, kh├┤ng theo createdAt
+ok 6 - Dashboard ─æß║┐m sessionsThisWeek/todaySessions theo ng├áy tß║¡p, kh├┤ng theo createdAt
+  ---
+  duration_ms: 104.5767
+  type: 'test'
+  ...
+# Subtest: Client Portal trß║ú tr╞░ß╗¥ng ng├áy chuß║⌐n v├á y├¬u cß║ºu ─æß╗òi lß╗ïch mß╗¢i
+ok 7 - Client Portal trß║ú tr╞░ß╗¥ng ng├áy chuß║⌐n v├á y├¬u cß║ºu ─æß╗òi lß╗ïch mß╗¢i
+  ---
+  duration_ms: 24.1901
+  type: 'test'
+  ...
+# Subtest: CRM: ghi ch├║ nß╗Öi bß╗Ö kh├┤ng ─æß╗òi lastInteractionAt; Zalo t─âng zaloRevision v├á ghi kind/eventType
+ok 8 - CRM: ghi ch├║ nß╗Öi bß╗Ö kh├┤ng ─æß╗òi lastInteractionAt; Zalo t─âng zaloRevision v├á ghi kind/eventType
+  ---
+  duration_ms: 44.2238
+  type: 'test'
+  ...
+# Subtest: Advisory lock hoß║ít ─æß╗Öng tr├¬n transaction thß╗▒c tß║┐, giß║úi ph├│ng sau commit
+ok 9 - Advisory lock hoß║ít ─æß╗Öng tr├¬n transaction thß╗▒c tß║┐, giß║úi ph├│ng sau commit
+  ---
+  duration_ms: 858.1357
+  type: 'test'
+  ...
+# Subtest: Advisory lock giß║úi ph├│ng sau rollback
+ok 10 - Advisory lock giß║úi ph├│ng sau rollback
+  ---
+  duration_ms: 32.2921
+  type: 'test'
+  ...
+# Subtest: Client row lock chß║╖n connection kh├íc v├á giß║úi ph├│ng sau commit
+ok 11 - Client row lock chß║╖n connection kh├íc v├á giß║úi ph├│ng sau commit
+  ---
+  duration_ms: 277.3518
+  type: 'test'
+  ...
+# Subtest: Conditional update chß╗ë thß║»ng ─æ├║ng mß╗Öt lß║ºn
+ok 12 - Conditional update chß╗ë thß║»ng ─æ├║ng mß╗Öt lß║ºn
+  ---
+  duration_ms: 26.5757
+  type: 'test'
+  ...
+# Subtest: Hai kß║┐t nß╗æi ─æß╗Öc lß║¡p ghi c├╣ng khung giß╗¥: DB chß╗ë cho ph├⌐p mß╗Öt bß║ún ghi
+ok 13 - Hai kß║┐t nß╗æi ─æß╗Öc lß║¡p ghi c├╣ng khung giß╗¥: DB chß╗ë cho ph├⌐p mß╗Öt bß║ún ghi
+  ---
+  duration_ms: 19.6064
+  type: 'test'
+  ...
+# Subtest: Hai kß║┐t nß╗æi ─æß╗Öc lß║¡p tß║ío PENDING c├╣ng buß╗òi: DB chß╗ë cho ph├⌐p mß╗Öt request
+ok 14 - Hai kß║┐t nß╗æi ─æß╗Öc lß║¡p tß║ío PENDING c├╣ng buß╗òi: DB chß╗ë cho ph├⌐p mß╗Öt request
+  ---
+  duration_ms: 15.4035
+  type: 'test'
+  ...
+# Subtest: Helper xß╗¡ l├╜ constraint violation trß║ú lß╗ùi HTTP th├ón thiß╗çn, kh├┤ng lß╗Ö SQL th├┤
+ok 15 - Helper xß╗¡ l├╜ constraint violation trß║ú lß╗ùi HTTP th├ón thiß╗çn, kh├┤ng lß╗Ö SQL th├┤
+  ---
+  duration_ms: 18.8204
+  type: 'test'
+  ...
+# Subtest: Catalog PostgreSQL c├│ ─æß╗º CHECK constraint, partial unique index v├á NOT NULL
+ok 16 - Catalog PostgreSQL c├│ ─æß╗º CHECK constraint, partial unique index v├á NOT NULL
+  ---
+  duration_ms: 1211.526
+  type: 'test'
+  ...
+# Subtest: Hai buß╗òi Sß║»p tß╗¢i c├╣ng ng├áy + khung giß╗¥: chß╗ë mß╗Öt bß║ún ghi ─æ╞░ß╗úc ph├⌐p
+ok 17 - Hai buß╗òi Sß║»p tß╗¢i c├╣ng ng├áy + khung giß╗¥: chß╗ë mß╗Öt bß║ún ghi ─æ╞░ß╗úc ph├⌐p
+  ---
+  duration_ms: 44.5405
+  type: 'test'
+  ...
+# Subtest: Hai buß╗òi kh├íc ng├áy nh╞░ng c├╣ng khung giß╗¥ ─æ╞░ß╗úc ph├⌐p tß╗ôn tß║íi
+ok 18 - Hai buß╗òi kh├íc ng├áy nh╞░ng c├╣ng khung giß╗¥ ─æ╞░ß╗úc ph├⌐p tß╗ôn tß║íi
+  ---
+  duration_ms: 6.6509
+  type: 'test'
+  ...
+# Subtest: Buß╗òi ─æ├ú hß╗ºy v├á buß╗òi Sß║»p tß╗¢i c├╣ng khung giß╗¥ kh├┤ng bß╗ï chß║╖n sai
+ok 19 - Buß╗òi ─æ├ú hß╗ºy v├á buß╗òi Sß║»p tß╗¢i c├╣ng khung giß╗¥ kh├┤ng bß╗ï chß║╖n sai
+  ---
+  duration_ms: 8.4782
+  type: 'test'
+  ...
+# Subtest: Hai y├¬u cß║ºu PENDING tr├¬n c├╣ng buß╗òi: chß╗ë mß╗Öt y├¬u cß║ºu ─æ╞░ß╗úc ph├⌐p
+ok 20 - Hai y├¬u cß║ºu PENDING tr├¬n c├╣ng buß╗òi: chß╗ë mß╗Öt y├¬u cß║ºu ─æ╞░ß╗úc ph├⌐p
+  ---
+  duration_ms: 14.4067
+  type: 'test'
+  ...
+# Subtest: Nhiß╗üu y├¬u cß║ºu lß╗ïch sß╗¡ APPROVED/REJECTED/INVALIDATED cß╗ºa c├╣ng buß╗òi ─æ╞░ß╗úc ph├⌐p
+ok 21 - Nhiß╗üu y├¬u cß║ºu lß╗ïch sß╗¡ APPROVED/REJECTED/INVALIDATED cß╗ºa c├╣ng buß╗òi ─æ╞░ß╗úc ph├⌐p
+  ---
+  duration_ms: 14.8346
+  type: 'test'
+  ...
+# Subtest: CHECK constraint g├│i tß║¡p Client tß╗½ chß╗æi dß╗» liß╗çu kh├┤ng hß╗úp lß╗ç
+ok 22 - CHECK constraint g├│i tß║¡p Client tß╗½ chß╗æi dß╗» liß╗çu kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 22.5455
+  type: 'test'
+  ...
+# Subtest: CHECK constraint trß║íng th├íi Session/Reminder/Request tß╗½ chß╗æi gi├í trß╗ï kh├┤ng hß╗úp lß╗ç
+ok 23 - CHECK constraint trß║íng th├íi Session/Reminder/Request tß╗½ chß╗æi gi├í trß╗ï kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 14.5159
+  type: 'test'
+  ...
+# Subtest: BlockedSlot unique theo blockedDate + time nh╞░ng vß║½n cho ph├⌐p ALL + tß╗½ng khung
+ok 24 - BlockedSlot unique theo blockedDate + time nh╞░ng vß║½n cho ph├⌐p ALL + tß╗½ng khung
+  ---
+  duration_ms: 9.0686
+  type: 'test'
+  ...
+# Subtest: Tr╞░ß╗¥ng canonical NOT NULL tß╗½ chß╗æi NULL ß╗ƒ mß╗⌐c database
+ok 25 - Tr╞░ß╗¥ng canonical NOT NULL tß╗½ chß╗æi NULL ß╗ƒ mß╗⌐c database
+  ---
+  duration_ms: 10.4036
+  type: 'test'
+  ...
+# Subtest: InteractionLog cho ph├⌐p legacy NULL nh╞░ng chß║╖n kind/eventType kh├┤ng hß╗úp lß╗ç hoß║╖c lß╗çch cß║╖p
+ok 26 - InteractionLog cho ph├⌐p legacy NULL nh╞░ng chß║╖n kind/eventType kh├┤ng hß╗úp lß╗ç hoß║╖c lß╗çch cß║╖p
+  ---
+  duration_ms: 17.3665
+  type: 'test'
+  ...
+# Subtest: A1 ΓÇö Tß║ío lß╗ïch hß╗úp lß╗ç: Sß║»p tß╗¢i, Ch╞░a nhß║»c, kh├┤ng trß╗½ g├│i
+ok 27 - A1 ΓÇö Tß║ío lß╗ïch hß╗úp lß╗ç: Sß║»p tß╗¢i, Ch╞░a nhß║»c, kh├┤ng trß╗½ g├│i
+  ---
+  duration_ms: 165.4299
+  type: 'test'
+  ...
+# Subtest: A2 ΓÇö Kh├┤ng tß║ío lß╗ïch v├áo qu├í khß╗⌐
+ok 28 - A2 ΓÇö Kh├┤ng tß║ío lß╗ïch v├áo qu├í khß╗⌐
+  ---
+  duration_ms: 12.6671
+  type: 'test'
+  ...
+# Subtest: A3 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n Tß║ím nghß╗ë
+ok 29 - A3 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n Tß║ím nghß╗ë
+  ---
+  duration_ms: 16.8663
+  type: 'test'
+  ...
+# Subtest: A4 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n Hß║┐t hß║ín
+ok 30 - A4 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n Hß║┐t hß║ín
+  ---
+  duration_ms: 19.4081
+  type: 'test'
+  ...
+# Subtest: A5 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n ─æ├ú l╞░u trß╗»
+ok 31 - A5 ΓÇö Kh├┤ng tß║ío lß╗ïch cho hß╗ìc vi├¬n ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 17.7275
+  type: 'test'
+  ...
+# Subtest: A6 ΓÇö Kh├┤ng ─æß║╖t v╞░ß╗út availableToBook
+ok 32 - A6 ΓÇö Kh├┤ng ─æß║╖t v╞░ß╗út availableToBook
+  ---
+  duration_ms: 68.8445
+  type: 'test'
+  ...
+# Subtest: A7 ΓÇö Hai request ─æß╗ông thß╗¥i ─æß║╖t c├╣ng khung giß╗¥: chß╗ë mß╗Öt th├ánh c├┤ng
+ok 33 - A7 ΓÇö Hai request ─æß╗ông thß╗¥i ─æß║╖t c├╣ng khung giß╗¥: chß╗ë mß╗Öt th├ánh c├┤ng
+  ---
+  duration_ms: 100.2778
+  type: 'test'
+  ...
+# Subtest: A8 ΓÇö Hai request ─æß╗ông thß╗¥i ─æß║╖t hai khung kh├íc nhau, hß╗ìc vi├¬n chß╗ë c├▓n 1 buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng
+ok 34 - A8 ΓÇö Hai request ─æß╗ông thß╗¥i ─æß║╖t hai khung kh├íc nhau, hß╗ìc vi├¬n chß╗ë c├▓n 1 buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng
+  ---
+  duration_ms: 30.0677
+  type: 'test'
+  ...
+# Subtest: B1 ΓÇö Ho├án th├ánh hß╗úp lß╗ç: trß╗½ 1 buß╗òi, cß║¡p nhß║¡t lastWorkoutDate, ─æ├│ng PENDING, ghi log
+ok 35 - B1 ΓÇö Ho├án th├ánh hß╗úp lß╗ç: trß╗½ 1 buß╗òi, cß║¡p nhß║¡t lastWorkoutDate, ─æ├│ng PENDING, ghi log
+  ---
+  duration_ms: 47.2226
+  type: 'test'
+  ...
+# Subtest: B2 ΓÇö Ho├án th├ánh ─æ╞░ß╗úc ph├⌐p bß║Ñt kß╗│ l├║c n├áo khi buß╗òi c├▓n Sß║»p tß╗¢i
+ok 36 - B2 ΓÇö Ho├án th├ánh ─æ╞░ß╗úc ph├⌐p bß║Ñt kß╗│ l├║c n├áo khi buß╗òi c├▓n Sß║»p tß╗¢i
+  ---
+  duration_ms: 64.6531
+  type: 'test'
+  ...
+# Subtest: B3 ΓÇö Ho├án th├ánh ─æ├║ng thß╗¥i ─æiß╗âm kß║┐t th├║c ─æ╞░ß╗úc ph├⌐p
+ok 37 - B3 ΓÇö Ho├án th├ánh ─æ├║ng thß╗¥i ─æiß╗âm kß║┐t th├║c ─æ╞░ß╗úc ph├⌐p
+  ---
+  duration_ms: 69.2163
+  type: 'test'
+  ...
+# Subtest: B4 ΓÇö Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú hß╗ºy hoß║╖c vß║»ng mß║╖t
+ok 38 - B4 ΓÇö Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú hß╗ºy hoß║╖c vß║»ng mß║╖t
+  ---
+  duration_ms: 129.4608
+  type: 'test'
+  ...
+# Subtest: B5 ΓÇö Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú ho├án th├ánh lß║ºn hai
+ok 39 - B5 ΓÇö Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú ho├án th├ánh lß║ºn hai
+  ---
+  duration_ms: 67.7562
+  type: 'test'
+  ...
+# Subtest: B6 ΓÇö Kh├┤ng ho├án th├ánh khi g├│i hß║┐t buß╗òi
+ok 40 - B6 ΓÇö Kh├┤ng ho├án th├ánh khi g├│i hß║┐t buß╗òi
+  ---
+  duration_ms: 26.7785
+  type: 'test'
+  ...
+# Subtest: B7 ΓÇö Hai request ho├án th├ánh c├╣ng mß╗Öt buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng, trß╗½ 1 lß║ºn, 1 log
+ok 41 - B7 ΓÇö Hai request ho├án th├ánh c├╣ng mß╗Öt buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng, trß╗½ 1 lß║ºn, 1 log
+  ---
+  duration_ms: 47.9294
+  type: 'test'
+  ...
+# Subtest: B8a ΓÇö Ho├án th├ánh ─æß╗ông thß╗¥i hai buß╗òi cß╗ºa mß╗Öt hß╗ìc vi├¬n (─æß╗º g├│i): cß║ú hai th├ánh c├┤ng
+ok 42 - B8a ΓÇö Ho├án th├ánh ─æß╗ông thß╗¥i hai buß╗òi cß╗ºa mß╗Öt hß╗ìc vi├¬n (─æß╗º g├│i): cß║ú hai th├ánh c├┤ng
+  ---
+  duration_ms: 83.2005
+  type: 'test'
+  ...
+# Subtest: B8b ΓÇö Ho├án th├ánh ─æß╗ông thß╗¥i hai buß╗òi khi chß╗ë c├▓n 1 buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng
+ok 43 - B8b ΓÇö Ho├án th├ánh ─æß╗ông thß╗¥i hai buß╗òi khi chß╗ë c├▓n 1 buß╗òi: chß╗ë mß╗Öt th├ánh c├┤ng
+  ---
+  duration_ms: 64.4819
+  type: 'test'
+  ...
+# Subtest: B9 ΓÇö Cß║¡p nhß║¡t muß╗Ön buß╗òi c┼⌐ kh├┤ng l├╣i lastWorkoutDate
+ok 44 - B9 ΓÇö Cß║¡p nhß║¡t muß╗Ön buß╗òi c┼⌐ kh├┤ng l├╣i lastWorkoutDate
+  ---
+  duration_ms: 157.5774
+  type: 'test'
+  ...
+# Subtest: B10 ΓÇö Rollback to├án bß╗Ö khi b╞░ß╗¢c ghi log thß║Ñt bß║íi
+ok 45 - B10 ΓÇö Rollback to├án bß╗Ö khi b╞░ß╗¢c ghi log thß║Ñt bß║íi
+  ---
+  duration_ms: 84.0292
+  type: 'test'
+  ...
+# Subtest: B11 ΓÇö Buß╗òi ─æ├ú ho├án th├ánh vß║½n giß╗» khung giß╗¥, kh├┤ng cho ─æß║╖t tr├╣ng
+ok 46 - B11 ΓÇö Buß╗òi ─æ├ú ho├án th├ánh vß║½n giß╗» khung giß╗¥, kh├┤ng cho ─æß║╖t tr├╣ng
+  ---
+  duration_ms: 170.7849
+  type: 'test'
+  ...
+# Subtest: C1 ΓÇö Hß╗ºy hß╗úp lß╗ç tr╞░ß╗¢c bß║»t ─æß║ºu: kh├┤ng trß╗½ g├│i, ─æ├│ng PENDING
+ok 47 - C1 ΓÇö Hß╗ºy hß╗úp lß╗ç tr╞░ß╗¢c bß║»t ─æß║ºu: kh├┤ng trß╗½ g├│i, ─æ├│ng PENDING
+  ---
+  duration_ms: 126.9206
+  type: 'test'
+  ...
+# Subtest: C2 ΓÇö Kh├┤ng hß╗ºy sau thß╗¥i ─æiß╗âm bß║»t ─æß║ºu
+ok 48 - C2 ΓÇö Kh├┤ng hß╗ºy sau thß╗¥i ─æiß╗âm bß║»t ─æß║ºu
+  ---
+  duration_ms: 32.4692
+  type: 'test'
+  ...
+# Subtest: C3 ΓÇö Vß║»ng mß║╖t chß╗ë ─æ╞░ß╗úc ghi sau thß╗¥i ─æiß╗âm kß║┐t th├║c
+ok 49 - C3 ΓÇö Vß║»ng mß║╖t chß╗ë ─æ╞░ß╗úc ghi sau thß╗¥i ─æiß╗âm kß║┐t th├║c
+  ---
+  duration_ms: 50.7068
+  type: 'test'
+  ...
+# Subtest: C4 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang ch├¡nh khung giß╗¥ c┼⌐
+ok 50 - C4 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang ch├¡nh khung giß╗¥ c┼⌐
+  ---
+  duration_ms: 57.075
+  type: 'test'
+  ...
+# Subtest: C5 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang khung giß╗¥ qu├í khß╗⌐
+ok 51 - C5 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang khung giß╗¥ qu├í khß╗⌐
+  ---
+  duration_ms: 62.4049
+  type: 'test'
+  ...
+# Subtest: C6 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang khung ─æ├ú c├│ buß╗òi tß║¡p kh├íc
+ok 52 - C6 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch sang khung ─æ├ú c├│ buß╗òi tß║¡p kh├íc
+  ---
+  duration_ms: 67.9059
+  type: 'test'
+  ...
+# Subtest: C7 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch buß╗òi ─æ├ú kß║┐t th├║c
+ok 53 - C7 ΓÇö Kh├┤ng ─æß╗òi lß╗ïch buß╗òi ─æ├ú kß║┐t th├║c
+  ---
+  duration_ms: 81.95
+  type: 'test'
+  ...
+# Subtest: C8 ΓÇö ─Éß╗òi lß╗ïch reset nhß║»c, ─æ├│ng PENDING, giß╗» cß╗¥ Zalo v├á packageUsed
+ok 54 - C8 ΓÇö ─Éß╗òi lß╗ïch reset nhß║»c, ─æ├│ng PENDING, giß╗» cß╗¥ Zalo v├á packageUsed
+  ---
+  duration_ms: 100.1537
+  type: 'test'
+  ...
+# Subtest: C9 ΓÇö Nhß║»c lß╗ïch kh├┤ng ─æß╗òi business status v├á kh├┤ng tß║ío log tr├╣ng
+ok 55 - C9 ΓÇö Nhß║»c lß╗ïch kh├┤ng ─æß╗òi business status v├á kh├┤ng tß║ío log tr├╣ng
+  ---
+  duration_ms: 114.8525
+  type: 'test'
+  ...
+# Subtest: D1 ΓÇö Cß║¡p nhß║¡t ─æß╗º 7 ng├áy hß╗úp lß╗ç
+ok 56 - D1 ΓÇö Cß║¡p nhß║¡t ─æß╗º 7 ng├áy hß╗úp lß╗ç
+  ---
+  duration_ms: 50.7977
+  type: 'test'
+  ...
+# Subtest: D2 ΓÇö Tß╗½ chß╗æi tr├╣ng ng├áy, tr├╣ng khung, khung kh├┤ng hß╗úp lß╗ç
+ok 57 - D2 ΓÇö Tß╗½ chß╗æi tr├╣ng ng├áy, tr├╣ng khung, khung kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 1.6955
+  type: 'test'
+  ...
+# Subtest: D3 ΓÇö Kh├┤ng chß║╖n khung/ng├áy ─æang c├│ buß╗òi giß╗» chß╗ù ch╞░a diß╗àn ra
+ok 58 - D3 ΓÇö Kh├┤ng chß║╖n khung/ng├áy ─æang c├│ buß╗òi giß╗» chß╗ù ch╞░a diß╗àn ra
+  ---
+  duration_ms: 105.8026
+  type: 'test'
+  ...
+# Subtest: D4 ΓÇö Xung ─æß╗Öt ALL vß╗¢i khung ri├¬ng theo cß║ú hai chiß╗üu
+ok 59 - D4 ΓÇö Xung ─æß╗Öt ALL vß╗¢i khung ri├¬ng theo cß║ú hai chiß╗üu
+  ---
+  duration_ms: 51.2708
+  type: 'test'
+  ...
+# Subtest: D5 ΓÇö Thay ─æß╗òi giß╗¥ l├ám viß╗çc ß║únh h╞░ß╗ƒng buß╗òi ─æ├ú ─æß║╖t bß╗ï tß╗½ chß╗æi k├¿m th├┤ng tin
+ok 60 - D5 ΓÇö Thay ─æß╗òi giß╗¥ l├ám viß╗çc ß║únh h╞░ß╗ƒng buß╗òi ─æ├ú ─æß║╖t bß╗ï tß╗½ chß╗æi k├¿m th├┤ng tin
+  ---
+  duration_ms: 53.658
+  type: 'test'
+  ...
+# Subtest: D6 ΓÇö Tß║ío lß╗ïch ─æß╗ông thß╗¥i vß╗¢i chß║╖n khung giß╗¥: kh├┤ng tß║ío cß║ú hai
+ok 61 - D6 ΓÇö Tß║ío lß╗ïch ─æß╗ông thß╗¥i vß╗¢i chß║╖n khung giß╗¥: kh├┤ng tß║ío cß║ú hai
+  ---
+  duration_ms: 33.0287
+  type: 'test'
+  ...
+# Subtest: D7 ΓÇö Tß║ío lß╗ïch ─æß╗ông thß╗¥i vß╗¢i thay ─æß╗òi lß╗ïch l├ám viß╗çc: dß╗» liß╗çu nhß║Ñt qu├ín
+ok 62 - D7 ΓÇö Tß║ío lß╗ïch ─æß╗ông thß╗¥i vß╗¢i thay ─æß╗òi lß╗ïch l├ám viß╗çc: dß╗» liß╗çu nhß║Ñt qu├ín
+  ---
+  duration_ms: 111.2085
+  type: 'test'
+  ...
+# Subtest: D8 ΓÇö Mß╗ƒ chß║╖n nh╞░ng khung vß║½n kh├┤ng khß║ú dß╗Ñng do ngo├ái giß╗¥ l├ám viß╗çc
+ok 63 - D8 ΓÇö Mß╗ƒ chß║╖n nh╞░ng khung vß║½n kh├┤ng khß║ú dß╗Ñng do ngo├ái giß╗¥ l├ám viß╗çc
+  ---
+  duration_ms: 90.3278
+  type: 'test'
+  ...
+# Subtest: D9 ΓÇö Availability: thß╗¥i gian ─æ├ú qua v├á ß║⌐n th├┤ng tin hß╗ìc vi├¬n kh├íc vß╗¢i CLIENT
+ok 64 - D9 ΓÇö Availability: thß╗¥i gian ─æ├ú qua v├á ß║⌐n th├┤ng tin hß╗ìc vi├¬n kh├íc vß╗¢i CLIENT
+  ---
+  duration_ms: 32.9975
+  type: 'test'
+  ...
+# Subtest: C1 ΓÇö Hai y├¬u cß║ºu gß╗¡i ─æß╗ông thß╗¥i cho c├╣ng mß╗Öt buß╗òi tß║¡p: chß╗ë mß╗Öt PENDING
+ok 65 - C1 ΓÇö Hai y├¬u cß║ºu gß╗¡i ─æß╗ông thß╗¥i cho c├╣ng mß╗Öt buß╗òi tß║¡p: chß╗ë mß╗Öt PENDING
+  ---
+  duration_ms: 209.2625
+  type: 'test'
+  ...
+# Subtest: C2 ΓÇö Hai PT duyß╗çt ─æß╗ông thß╗¥i c├╣ng mß╗Öt y├¬u cß║ºu: chß╗ë mß╗Öt th├ánh c├┤ng, mß╗Öt log
+ok 66 - C2 ΓÇö Hai PT duyß╗çt ─æß╗ông thß╗¥i c├╣ng mß╗Öt y├¬u cß║ºu: chß╗ë mß╗Öt th├ánh c├┤ng, mß╗Öt log
+  ---
+  duration_ms: 113.2939
+  type: 'test'
+  ...
+# Subtest: C3 ΓÇö Ph├¬ duyß╗çt v├á tß╗½ chß╗æi ─æß╗ông thß╗¥i: chß╗ë mß╗Öt thß║»ng, trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+ok 67 - C3 ΓÇö Ph├¬ duyß╗çt v├á tß╗½ chß╗æi ─æß╗ông thß╗¥i: chß╗ë mß╗Öt thß║»ng, trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+  ---
+  duration_ms: 99.9495
+  type: 'test'
+  ...
+# Subtest: C4 ΓÇö Hai y├¬u cß║ºu kh├íc nhau duyß╗çt ─æß╗ông thß╗¥i v├áo c├╣ng khung giß╗¥: chß╗ë mß╗Öt th├ánh c├┤ng, y├¬u cß║ºu thua vß║½n PENDING
+ok 68 - C4 ΓÇö Hai y├¬u cß║ºu kh├íc nhau duyß╗çt ─æß╗ông thß╗¥i v├áo c├╣ng khung giß╗¥: chß╗ë mß╗Öt th├ánh c├┤ng, y├¬u cß║ºu thua vß║½n PENDING
+  ---
+  duration_ms: 148.783
+  type: 'test'
+  ...
+# Subtest: C5 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i tß║ío buß╗òi tß║¡p tß║íi khung mong muß╗æn: dß╗» liß╗çu cuß╗æi nhß║Ñt qu├ín
+ok 69 - C5 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i tß║ío buß╗òi tß║¡p tß║íi khung mong muß╗æn: dß╗» liß╗çu cuß╗æi nhß║Ñt qu├ín
+  ---
+  duration_ms: 136.8167
+  type: 'test'
+  ...
+# Subtest: C6 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i chß║╖n khung giß╗¥: chß╗ë mß╗Öt thao t├íc thß║»ng
+ok 70 - C6 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i chß║╖n khung giß╗¥: chß╗ë mß╗Öt thao t├íc thß║»ng
+  ---
+  duration_ms: 215.8699
+  type: 'test'
+  ...
+# Subtest: C7 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i PT ─æß╗òi lß╗ïch trß╗▒c tiß║┐p buß╗òi gß╗æc: kh├┤ng APPROVED sai lß╗çch
+ok 71 - C7 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i PT ─æß╗òi lß╗ïch trß╗▒c tiß║┐p buß╗òi gß╗æc: kh├┤ng APPROVED sai lß╗çch
+  ---
+  duration_ms: 144.7081
+  type: 'test'
+  ...
+# Subtest: C8 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i hß╗ºy buß╗òi gß╗æc: kh├┤ng APPROVED sai lß╗çch
+ok 72 - C8 ΓÇö Duyß╗çt ─æß╗ông thß╗¥i vß╗¢i hß╗ºy buß╗òi gß╗æc: kh├┤ng APPROVED sai lß╗çch
+  ---
+  duration_ms: 102.7264
+  type: 'test'
+  ...
+# Subtest: UC-05.1 ΓÇö Gß╗¡i y├¬u cß║ºu hß╗úp lß╗ç: l╞░u snapshot, trim l├╜ do, PENDING, kh├┤ng ─æß╗òi buß╗òi/g├│i
+ok 73 - UC-05.1 ΓÇö Gß╗¡i y├¬u cß║ºu hß╗úp lß╗ç: l╞░u snapshot, trim l├╜ do, PENDING, kh├┤ng ─æß╗òi buß╗òi/g├│i
+  ---
+  duration_ms: 267.9312
+  type: 'test'
+  ...
+# Subtest: UC-05.2 ΓÇö L├╜ do l├á t├╣y chß╗ìn: bß╗Å trß╗æng hoß║╖c to├án khoß║úng trß║»ng vß║½n PENDING
+ok 74 - UC-05.2 ΓÇö L├╜ do l├á t├╣y chß╗ìn: bß╗Å trß╗æng hoß║╖c to├án khoß║úng trß║»ng vß║½n PENDING
+  ---
+  duration_ms: 98.891
+  type: 'test'
+  ...
+# Subtest: UC-05.3 ΓÇö CLIENT gß╗¡i cho buß╗òi cß╗ºa ng╞░ß╗¥i kh├íc nhß║¡n 404 v├á kh├┤ng tß║ío y├¬u cß║ºu
+ok 75 - UC-05.3 ΓÇö CLIENT gß╗¡i cho buß╗òi cß╗ºa ng╞░ß╗¥i kh├íc nhß║¡n 404 v├á kh├┤ng tß║ío y├¬u cß║ºu
+  ---
+  duration_ms: 51.3708
+  type: 'test'
+  ...
+# Subtest: UC-05.4 ΓÇö Chß╗ë CLIENT hß╗úp lß╗ç, ─æang tß║¡p v├á ch╞░a l╞░u trß╗» ─æ╞░ß╗úc gß╗¡i y├¬u cß║ºu
+ok 76 - UC-05.4 ΓÇö Chß╗ë CLIENT hß╗úp lß╗ç, ─æang tß║¡p v├á ch╞░a l╞░u trß╗» ─æ╞░ß╗úc gß╗¡i y├¬u cß║ºu
+  ---
+  duration_ms: 174.8734
+  type: 'test'
+  ...
+# Subtest: UC-05.5 ΓÇö Kh├┤ng gß╗¡i y├¬u cß║ºu cho buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c ─æ├ú ─æ├│ng
+ok 77 - UC-05.5 ΓÇö Kh├┤ng gß╗¡i y├¬u cß║ºu cho buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c ─æ├ú ─æ├│ng
+  ---
+  duration_ms: 176.4468
+  type: 'test'
+  ...
+# Subtest: UC-05.6 ΓÇö Ng├áy giß╗¥ mong muß╗æn phß║úi t╞░╞íng lai, kh├íc lß╗ïch gß╗æc v├á khß║ú dß╗Ñng; CLIENT kh├┤ng thß║Ñy dß╗» liß╗çu ng╞░ß╗¥i kh├íc
+ok 78 - UC-05.6 ΓÇö Ng├áy giß╗¥ mong muß╗æn phß║úi t╞░╞íng lai, kh├íc lß╗ïch gß╗æc v├á khß║ú dß╗Ñng; CLIENT kh├┤ng thß║Ñy dß╗» liß╗çu ng╞░ß╗¥i kh├íc
+  ---
+  duration_ms: 316.0171
+  type: 'test'
+  ...
+# Subtest: UC-05.7 ΓÇö Mß╗ùi buß╗òi tß║¡p chß╗ë c├│ tß╗æi ─æa mß╗Öt y├¬u cß║ºu PENDING
+ok 79 - UC-05.7 ΓÇö Mß╗ùi buß╗òi tß║¡p chß╗ë c├│ tß╗æi ─æa mß╗Öt y├¬u cß║ºu PENDING
+  ---
+  duration_ms: 128.0114
+  type: 'test'
+  ...
+# Subtest: UC-05.8 ΓÇö Danh s├ích y├¬u cß║ºu: CLIENT chß╗ë thß║Ñy cß╗ºa m├¼nh, PT thß║Ñy tß║Ñt cß║ú
+ok 80 - UC-05.8 ΓÇö Danh s├ích y├¬u cß║ºu: CLIENT chß╗ë thß║Ñy cß╗ºa m├¼nh, PT thß║Ñy tß║Ñt cß║ú
+  ---
+  duration_ms: 124.2641
+  type: 'test'
+  ...
+# Subtest: UC-06.1 ΓÇö Duyß╗çt hß╗úp lß╗ç: ─æß╗òi buß╗òi, reset nhß║»c, giß╗» g├│i/Zalo/lastWorkoutDate, ghi log
+ok 81 - UC-06.1 ΓÇö Duyß╗çt hß╗úp lß╗ç: ─æß╗òi buß╗òi, reset nhß║»c, giß╗» g├│i/Zalo/lastWorkoutDate, ghi log
+  ---
+  duration_ms: 79.629
+  type: 'test'
+  ...
+# Subtest: UC-06.2 ΓÇö Duyß╗çt khi khung mß╗¢i bß╗ï chiß║┐m: 409, giß╗» PENDING, kh├┤ng ─æß╗òi buß╗òi/g├│i, kh├┤ng log
+ok 82 - UC-06.2 ΓÇö Duyß╗çt khi khung mß╗¢i bß╗ï chiß║┐m: 409, giß╗» PENDING, kh├┤ng ─æß╗òi buß╗òi/g├│i, kh├┤ng log
+  ---
+  duration_ms: 83.1684
+  type: 'test'
+  ...
+# Subtest: UC-06.3 ΓÇö Duyß╗çt khi khung mß╗¢i bß╗ï PT chß║╖n: 409, giß╗» PENDING
+ok 83 - UC-06.3 ΓÇö Duyß╗çt khi khung mß╗¢i bß╗ï PT chß║╖n: 409, giß╗» PENDING
+  ---
+  duration_ms: 85.5932
+  type: 'test'
+  ...
+# Subtest: UC-06.4 ΓÇö Snapshot buß╗òi gß╗æc kh├┤ng c├▓n khß╗¢p: l╞░u INVALIDATED bß╗ün vß╗»ng rß╗ôi trß║ú 409
+ok 84 - UC-06.4 ΓÇö Snapshot buß╗òi gß╗æc kh├┤ng c├▓n khß╗¢p: l╞░u INVALIDATED bß╗ün vß╗»ng rß╗ôi trß║ú 409
+  ---
+  duration_ms: 81.0246
+  type: 'test'
+  ...
+# Subtest: UC-06.5 ΓÇö Y├¬u cß║ºu hß║┐t hiß╗çu lß╗▒c do buß╗òi gß╗æc hoß║╖c ng├áy mong muß╗æn ─æ├ú qua: l╞░u INVALIDATED rß╗ôi trß║ú 409
+ok 85 - UC-06.5 ΓÇö Y├¬u cß║ºu hß║┐t hiß╗çu lß╗▒c do buß╗òi gß╗æc hoß║╖c ng├áy mong muß╗æn ─æ├ú qua: l╞░u INVALIDATED rß╗ôi trß║ú 409
+  ---
+  duration_ms: 71.2854
+  type: 'test'
+  ...
+# Subtest: UC-06.6 ΓÇö ─Éß╗ìc danh s├ích tß╗▒ ─æß╗Öng l╞░u INVALIDATED cho y├¬u cß║ºu hß║┐t hiß╗çu lß╗▒c
+ok 86 - UC-06.6 ΓÇö ─Éß╗ìc danh s├ích tß╗▒ ─æß╗Öng l╞░u INVALIDATED cho y├¬u cß║ºu hß║┐t hiß╗çu lß╗▒c
+  ---
+  duration_ms: 141.3461
+  type: 'test'
+  ...
+# Subtest: UC-06.7 ΓÇö PT ─æß╗òi trß╗▒c tiß║┐p buß╗òi gß╗æc l├ám PENDING INVALIDATED; approve kh├┤ng hß╗ôi sinh
+ok 87 - UC-06.7 ΓÇö PT ─æß╗òi trß╗▒c tiß║┐p buß╗òi gß╗æc l├ám PENDING INVALIDATED; approve kh├┤ng hß╗ôi sinh
+  ---
+  duration_ms: 99.49
+  type: 'test'
+  ...
+# Subtest: UC-06.8 ΓÇö Duyß╗çt y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ / hß║┐t hiß╗çu lß╗▒c bß╗ï chß║╖n, kh├┤ng ─æß╗òi dß╗» liß╗çu
+ok 88 - UC-06.8 ΓÇö Duyß╗çt y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ / hß║┐t hiß╗çu lß╗▒c bß╗ï chß║╖n, kh├┤ng ─æß╗òi dß╗» liß╗çu
+  ---
+  duration_ms: 130.1785
+  type: 'test'
+  ...
+# Subtest: UC-06.9 ΓÇö Rollback to├án bß╗Ö khi ghi log duyß╗çt thß║Ñt bß║íi
+ok 89 - UC-06.9 ΓÇö Rollback to├án bß╗Ö khi ghi log duyß╗çt thß║Ñt bß║íi
+  ---
+  duration_ms: 177.1627
+  type: 'test'
+  ...
+# Subtest: UC-06.10 ΓÇö Tß╗½ chß╗æi hß╗úp lß╗ç: l╞░u l├╜ do bß║»t buß╗Öc, kh├┤ng ─æß╗òi buß╗òi/g├│i/Zalo, ghi log
+ok 90 - UC-06.10 ΓÇö Tß╗½ chß╗æi hß╗úp lß╗ç: l╞░u l├╜ do bß║»t buß╗Öc, kh├┤ng ─æß╗òi buß╗òi/g├│i/Zalo, ghi log
+  ---
+  duration_ms: 70.235
+  type: 'test'
+  ...
+# Subtest: UC-06.11 ΓÇö Tß╗½ chß╗æi l├╜ do rß╗ùng / khoß║úng trß║»ng bß╗ï chß║╖n, giß╗» PENDING
+ok 91 - UC-06.11 ΓÇö Tß╗½ chß╗æi l├╜ do rß╗ùng / khoß║úng trß║»ng bß╗ï chß║╖n, giß╗» PENDING
+  ---
+  duration_ms: 43.3379
+  type: 'test'
+  ...
+# Subtest: UC-06.12 ΓÇö Tß╗½ chß╗æi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n, kh├┤ng ghi ─æ├¿ kß║┐t quß║ú c┼⌐
+ok 92 - UC-06.12 ΓÇö Tß╗½ chß╗æi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n, kh├┤ng ghi ─æ├¿ kß║┐t quß║ú c┼⌐
+  ---
+  duration_ms: 69.8608
+  type: 'test'
+  ...
+# Subtest: UC-06.13 ΓÇö Tß╗½ chß╗æi kh├┤ng cß║ºn khung giß╗¥ mß╗¢i c├▓n trß╗æng
+ok 93 - UC-06.13 ΓÇö Tß╗½ chß╗æi kh├┤ng cß║ºn khung giß╗¥ mß╗¢i c├▓n trß╗æng
+  ---
+  duration_ms: 71.7409
+  type: 'test'
+  ...
+# Subtest: B1 ΓÇö Tß║ío Client + User th├ánh c├┤ng, mß║¡t khß║⌐u khß╗ƒi tß║ío ngß║½u nhi├¬n v├á chß╗ë trß║ú mß╗Öt lß║ºn
+ok 94 - B1 ΓÇö Tß║ío Client + User th├ánh c├┤ng, mß║¡t khß║⌐u khß╗ƒi tß║ío ngß║½u nhi├¬n v├á chß╗ë trß║ú mß╗Öt lß║ºn
+  ---
+  duration_ms: 987.9733
+  type: 'test'
+  ...
+# Subtest: B2 ΓÇö Tß╗½ chß╗æi tr├╣ng sß╗æ ─æiß╗çn thoß║íi sau chuß║⌐n h├│a tr├¬n Client/User, kß╗â cß║ú PT v├á ─æ├ú l╞░u trß╗»
+ok 95 - B2 ΓÇö Tß╗½ chß╗æi tr├╣ng sß╗æ ─æiß╗çn thoß║íi sau chuß║⌐n h├│a tr├¬n Client/User, kß╗â cß║ú PT v├á ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 765.1395
+  type: 'test'
+  ...
+# Subtest: B3 ΓÇö Tß╗½ chß╗æi dß╗» liß╗çu tß║ío hß╗ìc vi├¬n kh├┤ng hß╗úp lß╗ç
+ok 96 - B3 ΓÇö Tß╗½ chß╗æi dß╗» liß╗çu tß║ío hß╗ìc vi├¬n kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 5.7319
+  type: 'test'
+  ...
+# Subtest: B4 ΓÇö Rollback to├án bß╗Ö khi tß║ío User thß║Ñt bß║íi (kh├┤ng ─æß╗â Client mß╗ô c├┤i)
+ok 97 - B4 ΓÇö Rollback to├án bß╗Ö khi tß║ío User thß║Ñt bß║íi (kh├┤ng ─æß╗â Client mß╗ô c├┤i)
+  ---
+  duration_ms: 226.3418
+  type: 'test'
+  ...
+# Subtest: B5 ΓÇö Cß║¡p nhß║¡t hß╗ì t├¬n/sß╗æ ─æiß╗çn thoß║íi ─æß╗ông bß╗Ö Client v├á User trong c├╣ng transaction
+ok 98 - B5 ΓÇö Cß║¡p nhß║¡t hß╗ì t├¬n/sß╗æ ─æiß╗çn thoß║íi ─æß╗ông bß╗Ö Client v├á User trong c├╣ng transaction
+  ---
+  duration_ms: 250.0107
+  type: 'test'
+  ...
+# Subtest: B6 ΓÇö Tß╗½ chß╗æi cß║¡p nhß║¡t sß╗æ ─æiß╗çn thoß║íi tr├╣ng Client/User/PT/hß╗ô s╞í ─æ├ú l╞░u trß╗»
+ok 99 - B6 ΓÇö Tß╗½ chß╗æi cß║¡p nhß║¡t sß╗æ ─æiß╗çn thoß║íi tr├╣ng Client/User/PT/hß╗ô s╞í ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 64.0409
+  type: 'test'
+  ...
+# Subtest: B7 ΓÇö Chß║╖n mass assignment/cß║¡p nhß║¡t trß╗▒c tiß║┐p c├íc tr╞░ß╗¥ng hß╗ç thß╗æng v├á g├│i tß║¡p
+ok 100 - B7 ΓÇö Chß║╖n mass assignment/cß║¡p nhß║¡t trß╗▒c tiß║┐p c├íc tr╞░ß╗¥ng hß╗ç thß╗æng v├á g├│i tß║¡p
+  ---
+  duration_ms: 231.0606
+  type: 'test'
+  ...
+# Subtest: B8 ΓÇö Kh├┤ng cho chuyß╗ân trß║íng th├íi sang ─Éang tß║¡p khi g├│i ─æ├ú hß║┐t buß╗òi; vß║½n cho ─Éang tß║¡p/Tß║ím nghß╗ë hß╗úp lß╗ç
+ok 101 - B8 ΓÇö Kh├┤ng cho chuyß╗ân trß║íng th├íi sang ─Éang tß║¡p khi g├│i ─æ├ú hß║┐t buß╗òi; vß║½n cho ─Éang tß║¡p/Tß║ím nghß╗ë hß╗úp lß╗ç
+  ---
+  duration_ms: 107.3262
+  type: 'test'
+  ...
+# Subtest: B9 ΓÇö Rollback to├án bß╗Ö khi cß║¡p nhß║¡t t├ái khoß║ún li├¬n kß║┐t thß║Ñt bß║íi
+ok 102 - B9 ΓÇö Rollback to├án bß╗Ö khi cß║¡p nhß║¡t t├ái khoß║ún li├¬n kß║┐t thß║Ñt bß║íi
+  ---
+  duration_ms: 258.6668
+  type: 'test'
+  ...
+# Subtest: B10 ΓÇö Kh├┤ng tß╗▒ tß║ío lß║íi t├ái khoß║ún li├¬n kß║┐t khi hß╗ô s╞í c┼⌐ thiß║┐u User
+ok 103 - B10 ΓÇö Kh├┤ng tß╗▒ tß║ío lß║íi t├ái khoß║ún li├¬n kß║┐t khi hß╗ô s╞í c┼⌐ thiß║┐u User
+  ---
+  duration_ms: 38.5939
+  type: 'test'
+  ...
+# Subtest: C1 ΓÇö Gia hß║ín hß╗úp lß╗ç cß╗Öng atomic packageTotal, giß╗» packageUsed/lß╗ïch sß╗¡/Zalo
+ok 104 - C1 ΓÇö Gia hß║ín hß╗úp lß╗ç cß╗Öng atomic packageTotal, giß╗» packageUsed/lß╗ïch sß╗¡/Zalo
+  ---
+  duration_ms: 48.1599
+  type: 'test'
+  ...
+# Subtest: C2 ΓÇö Gia hß║ín hß╗ìc vi├¬n Hß║┐t hß║ín chuyß╗ân sang ─Éang tß║¡p
+ok 105 - C2 ΓÇö Gia hß║ín hß╗ìc vi├¬n Hß║┐t hß║ín chuyß╗ân sang ─Éang tß║¡p
+  ---
+  duration_ms: 16.5254
+  type: 'test'
+  ...
+# Subtest: C3 ΓÇö Gia hß║ín hß╗ìc vi├¬n Tß║ím nghß╗ë giß╗» nguy├¬n Tß║ím nghß╗ë
+ok 106 - C3 ΓÇö Gia hß║ín hß╗ìc vi├¬n Tß║ím nghß╗ë giß╗» nguy├¬n Tß║ím nghß╗ë
+  ---
+  duration_ms: 18.0829
+  type: 'test'
+  ...
+# Subtest: C4 ΓÇö Tß╗½ chß╗æi sß╗æ buß╗òi gia hß║ín ├óm, 0, thß║¡p ph├ón, kh├┤ng hß╗úp lß╗ç
+ok 107 - C4 ΓÇö Tß╗½ chß╗æi sß╗æ buß╗òi gia hß║ín ├óm, 0, thß║¡p ph├ón, kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 16.4783
+  type: 'test'
+  ...
+# Subtest: C5 ΓÇö Tß╗½ chß╗æi gia hß║ín hß╗ô s╞í ─æ├ú l╞░u trß╗» hoß║╖c kh├┤ng tß╗ôn tß║íi
+ok 108 - C5 ΓÇö Tß╗½ chß╗æi gia hß║ín hß╗ô s╞í ─æ├ú l╞░u trß╗» hoß║╖c kh├┤ng tß╗ôn tß║íi
+  ---
+  duration_ms: 37.6988
+  type: 'test'
+  ...
+# Subtest: D1 ΓÇö L╞░u trß╗» hß╗úp lß╗ç: hß╗ºy buß╗òi t╞░╞íng lai, giß║úi ph├│ng khung, ─æ├│ng PENDING, giß╗» lß╗ïch sß╗¡/g├│i
+ok 109 - D1 ΓÇö L╞░u trß╗» hß╗úp lß╗ç: hß╗ºy buß╗òi t╞░╞íng lai, giß║úi ph├│ng khung, ─æ├│ng PENDING, giß╗» lß╗ïch sß╗¡/g├│i
+  ---
+  duration_ms: 145.3078
+  type: 'test'
+  ...
+# Subtest: D2 ΓÇö Chß║╖n l╞░u trß╗» khi c├│ buß╗òi Sß║»p tß╗¢i ─æang diß╗àn ra, trß║ú vß╗ü affectedSessions
+ok 110 - D2 ΓÇö Chß║╖n l╞░u trß╗» khi c├│ buß╗òi Sß║»p tß╗¢i ─æang diß╗àn ra, trß║ú vß╗ü affectedSessions
+  ---
+  duration_ms: 40.5846
+  type: 'test'
+  ...
+# Subtest: D3 ΓÇö Chß║╖n l╞░u trß╗» khi c├│ buß╗òi Sß║»p tß╗¢i qu├í giß╗¥ ch╞░a ghi nhß║¡n kß║┐t quß║ú
+ok 111 - D3 ΓÇö Chß║╖n l╞░u trß╗» khi c├│ buß╗òi Sß║»p tß╗¢i qu├í giß╗¥ ch╞░a ghi nhß║¡n kß║┐t quß║ú
+  ---
+  duration_ms: 32.8224
+  type: 'test'
+  ...
+# Subtest: D4 ΓÇö Kh├┤ng cho l╞░u trß╗» lß║íi hß╗ô s╞í ─æ├ú l╞░u trß╗», kh├┤ng cho sß╗¡a/gia hß║ín
+ok 112 - D4 ΓÇö Kh├┤ng cho l╞░u trß╗» lß║íi hß╗ô s╞í ─æ├ú l╞░u trß╗», kh├┤ng cho sß╗¡a/gia hß║ín
+  ---
+  duration_ms: 48.607
+  type: 'test'
+  ...
+# Subtest: D5 ΓÇö Rollback to├án bß╗Ö khi thao t├íc ─æ├│ng PENDING trong l╞░u trß╗» thß║Ñt bß║íi
+ok 113 - D5 ΓÇö Rollback to├án bß╗Ö khi thao t├íc ─æ├│ng PENDING trong l╞░u trß╗» thß║Ñt bß║íi
+  ---
+  duration_ms: 50.9934
+  type: 'test'
+  ...
+# Subtest: D6 ΓÇö /client-portal/sessions d├╣ng chung logic hiß╗çu lß╗▒c, kh├┤ng trß║ú PENDING ─æ├ú hß║┐t hiß╗çu lß╗▒c
+ok 114 - D6 ΓÇö /client-portal/sessions d├╣ng chung logic hiß╗çu lß╗▒c, kh├┤ng trß║ú PENDING ─æ├ú hß║┐t hiß╗çu lß╗▒c
+  ---
+  duration_ms: 59.24
+  type: 'test'
+  ...
+# Subtest: D7 ΓÇö Client Portal tß╗½ chß╗æi hß╗ô s╞í ─æ├ú l╞░u trß╗» ß╗ƒ mß╗ìi API hß╗ìc vi├¬n
+ok 115 - D7 ΓÇö Client Portal tß╗½ chß╗æi hß╗ô s╞í ─æ├ú l╞░u trß╗» ß╗ƒ mß╗ìi API hß╗ìc vi├¬n
+  ---
+  duration_ms: 99.8835
+  type: 'test'
+  ...
+# Subtest: E1 ΓÇö Hai request tß║ío hß╗ìc vi├¬n c├╣ng sß╗æ ─æiß╗çn thoß║íi: chß╗ë mß╗Öt th├ánh c├┤ng
+ok 116 - E1 ΓÇö Hai request tß║ío hß╗ìc vi├¬n c├╣ng sß╗æ ─æiß╗çn thoß║íi: chß╗ë mß╗Öt th├ánh c├┤ng
+  ---
+  duration_ms: 620.8594
+  type: 'test'
+  ...
+# Subtest: E2 ΓÇö Hai request cß║¡p nhß║¡t sß╗æ ─æiß╗çn thoß║íi vß╗ü c├╣ng mß╗Öt gi├í trß╗ï: chß╗ë mß╗Öt th├ánh c├┤ng
+ok 117 - E2 ΓÇö Hai request cß║¡p nhß║¡t sß╗æ ─æiß╗çn thoß║íi vß╗ü c├╣ng mß╗Öt gi├í trß╗ï: chß╗ë mß╗Öt th├ánh c├┤ng
+  ---
+  duration_ms: 66.1097
+  type: 'test'
+  ...
+# Subtest: E3 ΓÇö Hai request gia hß║ín c├╣ng hß╗ìc vi├¬n: cß╗Öng ─æß╗º cß║ú hai sß╗æ buß╗òi
+ok 118 - E3 ΓÇö Hai request gia hß║ín c├╣ng hß╗ìc vi├¬n: cß╗Öng ─æß╗º cß║ú hai sß╗æ buß╗òi
+  ---
+  duration_ms: 27.4728
+  type: 'test'
+  ...
+# Subtest: E4 ΓÇö Gia hß║ín ─æß╗ông thß╗¥i vß╗¢i ho├án th├ánh buß╗òi tß║¡p: bß║úo to├án cß║ú hai thay ─æß╗òi
+ok 119 - E4 ΓÇö Gia hß║ín ─æß╗ông thß╗¥i vß╗¢i ho├án th├ánh buß╗òi tß║¡p: bß║úo to├án cß║ú hai thay ─æß╗òi
+  ---
+  duration_ms: 60.1836
+  type: 'test'
+  ...
+# Subtest: E5 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i tß║ío buß╗òi tß║¡p: kh├┤ng c├▓n buß╗òi Sß║»p tß╗¢i sau l╞░u trß╗»
+ok 120 - E5 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i tß║ío buß╗òi tß║¡p: kh├┤ng c├▓n buß╗òi Sß║»p tß╗¢i sau l╞░u trß╗»
+  ---
+  duration_ms: 42.8148
+  type: 'test'
+  ...
+# Subtest: E6 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gß╗¡i y├¬u cß║ºu ─æß╗òi lß╗ïch: kh├┤ng c├▓n PENDING
+ok 121 - E6 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gß╗¡i y├¬u cß║ºu ─æß╗òi lß╗ïch: kh├┤ng c├▓n PENDING
+  ---
+  duration_ms: 84.0247
+  type: 'test'
+  ...
+# Subtest: E7 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i ph├¬ duyß╗çt ─æß╗òi lß╗ïch: trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+ok 122 - E7 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i ph├¬ duyß╗çt ─æß╗òi lß╗ïch: trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+  ---
+  duration_ms: 63
+  type: 'test'
+  ...
+# Subtest: E8 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gia hß║ín g├│i: kh├┤ng mß║Ñt sß╗æ buß╗òi ─æ├ú cß╗Öng
+ok 123 - E8 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gia hß║ín g├│i: kh├┤ng mß║Ñt sß╗æ buß╗òi ─æ├ú cß╗Öng
+  ---
+  duration_ms: 31.4019
+  type: 'test'
+  ...
+# Subtest: E9 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i ho├án th├ánh buß╗òi tß║¡p: kß║┐t quß║ú cuß╗æi nhß║Ñt qu├ín
+ok 124 - E9 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i ho├án th├ánh buß╗òi tß║¡p: kß║┐t quß║ú cuß╗æi nhß║Ñt qu├ín
+  ---
+  duration_ms: 49.33
+  type: 'test'
+  ...
+# ─É├ú kß║┐t nß╗æi PostgreSQL th├ánh c├┤ng
+# Subtest: A1 ΓÇö ─É─âng nhß║¡p PT/CLIENT hß╗úp lß╗ç, chuß║⌐n h├│a S─ÉT, JWT hß║ín 7 ng├áy, kh├┤ng trß║ú passwordHash
+ok 125 - A1 ΓÇö ─É─âng nhß║¡p PT/CLIENT hß╗úp lß╗ç, chuß║⌐n h├│a S─ÉT, JWT hß║ín 7 ng├áy, kh├┤ng trß║ú passwordHash
+  ---
+  duration_ms: 2395.5033
+  type: 'test'
+  ...
+# Subtest: A2 ΓÇö Sai mß║¡t khß║⌐u / t├ái khoß║ún kh├┤ng tß╗ôn tß║íi / S─ÉT kh├┤ng hß╗úp lß╗ç c├╣ng th├┤ng b├ío chung 401
+ok 126 - A2 ΓÇö Sai mß║¡t khß║⌐u / t├ái khoß║ún kh├┤ng tß╗ôn tß║íi / S─ÉT kh├┤ng hß╗úp lß╗ç c├╣ng th├┤ng b├ío chung 401
+  ---
+  duration_ms: 45.5705
+  type: 'test'
+  ...
+# Subtest: A3 ΓÇö JWT thiß║┐u / sai / hß║┐t hß║ín bß╗ï tß╗½ chß╗æi 401
+ok 127 - A3 ΓÇö JWT thiß║┐u / sai / hß║┐t hß║ín bß╗ï tß╗½ chß╗æi 401
+  ---
+  duration_ms: 69.5012
+  type: 'test'
+  ...
+# Subtest: A4 ΓÇö CLIENT kh├┤ng c├│ hß╗ô s╞í li├¬n kß║┐t hoß║╖c ─æ├ú l╞░u trß╗» kh├┤ng thß╗â ─æ─âng nhß║¡p
+ok 128 - A4 ΓÇö CLIENT kh├┤ng c├│ hß╗ô s╞í li├¬n kß║┐t hoß║╖c ─æ├ú l╞░u trß╗» kh├┤ng thß╗â ─æ─âng nhß║¡p
+  ---
+  duration_ms: 52.3393
+  type: 'test'
+  ...
+# Subtest: A5 ΓÇö JWT cß║Ñp tr╞░ß╗¢c khi l╞░u trß╗» kh├┤ng thß╗â tiß║┐p tß╗Ñc truy cß║¡p API
+ok 129 - A5 ΓÇö JWT cß║Ñp tr╞░ß╗¢c khi l╞░u trß╗» kh├┤ng thß╗â tiß║┐p tß╗Ñc truy cß║¡p API
+  ---
+  duration_ms: 165.4064
+  type: 'test'
+  ...
+# Subtest: A6 ΓÇö CLIENT bß╗ï chß║╖n 403 khi gß╗ìi API PT, vß║½n d├╣ng ─æ╞░ß╗úc API hß╗ìc vi├¬n
+ok 130 - A6 ΓÇö CLIENT bß╗ï chß║╖n 403 khi gß╗ìi API PT, vß║½n d├╣ng ─æ╞░ß╗úc API hß╗ìc vi├¬n
+  ---
+  duration_ms: 189.5964
+  type: 'test'
+  ...
+# Subtest: A7 ΓÇö CLIENT kh├┤ng ─æß╗ìc ─æ╞░ß╗úc dß╗» liß╗çu hß╗ìc vi├¬n kh├íc, kh├┤ng tin clientId tß╗½ body/query
+not ok 131 - A7 ΓÇö CLIENT kh├┤ng ─æß╗ìc ─æ╞░ß╗úc dß╗» liß╗çu hß╗ìc vi├¬n kh├íc, kh├┤ng tin clientId tß╗½ body/query
+  ---
+  duration_ms: 24.6086
+  type: 'test'
+  location: 'D:\\app\\stuffs\\DATN-K64-SV107-gprs-template\\graduation-project\\tests\\integration\\phase4-http.test.cjs:413:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+    Invalid `prisma.user.create()` invocation in
+    D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:108:36
+    
+      105     ...overrides,
+      106   },
+      107 });
+    ΓåÆ 108 const user = await prisma.user.create(
+    Foreign key constraint violated on the constraint: `User_clientId_fkey`
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ei.handleRequestError (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:7268)
+    ei.handleAndLogRequestError (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:6593)
+    ei.request (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:6300)
+    async a (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:130:9551)
+    async createLinkedClient (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:108:18)
+    async TestContext.<anonymous> (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:414:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B-HTTP1 ΓÇö Tß║ío hß╗ìc vi├¬n trß║ú mß║¡t khß║⌐u khß╗ƒi tß║ío ─æ├║ng mß╗Öt lß║ºn, hß╗ìc vi├¬n ─æ─âng nhß║¡p ─æ╞░ß╗úc
+ok 132 - B-HTTP1 ΓÇö Tß║ío hß╗ìc vi├¬n trß║ú mß║¡t khß║⌐u khß╗ƒi tß║ío ─æ├║ng mß╗Öt lß║ºn, hß╗ìc vi├¬n ─æ─âng nhß║¡p ─æ╞░ß╗úc
+  ---
+  duration_ms: 1367.8256
+  type: 'test'
+  ...
+# Subtest: B-HTTP2 ΓÇö Cß║¡p nhß║¡t hß╗ô s╞í ─æß╗ông bß╗Ö Client/User; chß║╖n mass assignment; tr├╣ng S─ÉT
+ok 133 - B-HTTP2 ΓÇö Cß║¡p nhß║¡t hß╗ô s╞í ─æß╗ông bß╗Ö Client/User; chß║╖n mass assignment; tr├╣ng S─ÉT
+  ---
+  duration_ms: 220.2689
+  type: 'test'
+  ...
+# Subtest: C-HTTP ΓÇö Gia hß║ín g├│i: validate, cß╗Öng ─æ├║ng tß╗òng, trß║íng th├íi Hß║┐t hß║ín mß╗ƒ lß║íi ─Éang tß║¡p
+not ok 134 - C-HTTP ΓÇö Gia hß║ín g├│i: validate, cß╗Öng ─æ├║ng tß╗òng, trß║íng th├íi Hß║┐t hß║ín mß╗ƒ lß║íi ─Éang tß║¡p
+  ---
+  duration_ms: 6.5786
+  type: 'test'
+  location: 'D:\\app\\stuffs\\DATN-K64-SV107-gprs-template\\graduation-project\\tests\\integration\\phase4-http.test.cjs:661:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+    Invalid `prisma.client.create()` invocation in
+    D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:96:40
+    
+      93 async function createLinkedClient(suffix, overrides = {}) {
+      94   const phone = overrides.phone || makeUniquePhone();
+      95   const password = overrides.password || CLIENT_PASSWORD;
+    ΓåÆ 96   const client = await prisma.client.create(
+    Unique constraint failed on the fields: (`phone`)
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ei.handleRequestError (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:7268)
+    ei.handleAndLogRequestError (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:6593)
+    ei.request (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:121:6300)
+    async a (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\src\backend\node_modules\@prisma\client\runtime\library.js:130:9551)
+    async createLinkedClient (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:96:20)
+    async TestContext.<anonymous> (D:\app\stuffs\DATN-K64-SV107-gprs-template\graduation-project\tests\integration\phase4-http.test.cjs:662:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D-HTTP1 ΓÇö L╞░u trß╗» bß╗ï chß║╖n khi c├▓n buß╗òi qu├í giß╗¥ ch╞░a xß╗¡ l├╜, trß║ú affectedSessions
+ok 135 - D-HTTP1 ΓÇö L╞░u trß╗» bß╗ï chß║╖n khi c├▓n buß╗òi qu├í giß╗¥ ch╞░a xß╗¡ l├╜, trß║ú affectedSessions
+  ---
+  duration_ms: 37.8837
+  type: 'test'
+  ...
+# Subtest: D-HTTP2 ΓÇö L╞░u trß╗» th├ánh c├┤ng: hß╗ºy buß╗òi t╞░╞íng lai, ─æ├│ng PENDING, giß╗» g├│i/lß╗ïch sß╗¡
+ok 136 - D-HTTP2 ΓÇö L╞░u trß╗» th├ánh c├┤ng: hß╗ºy buß╗òi t╞░╞íng lai, ─æ├│ng PENDING, giß╗» g├│i/lß╗ïch sß╗¡
+  ---
+  duration_ms: 127.0088
+  type: 'test'
+  ...
+# Subtest: A1 ΓÇö CLIENT gß╗¡i y├¬u cß║ºu hß╗úp lß╗ç: trim, t─âng revision 1, log CONTACT_SENT, kh├┤ng ─æß╗òi g├│i/lß╗ïch tß║¡p
+ok 137 - A1 ΓÇö CLIENT gß╗¡i y├¬u cß║ºu hß╗úp lß╗ç: trim, t─âng revision 1, log CONTACT_SENT, kh├┤ng ─æß╗òi g├│i/lß╗ïch tß║¡p
+  ---
+  duration_ms: 205.9703
+  type: 'test'
+  ...
+# Subtest: A2 ΓÇö Hß╗ìc vi├¬n Tß║ím nghß╗ë / Hß║┐t hß║ín vß║½n gß╗¡i ─æ╞░ß╗úc y├¬u cß║ºu li├¬n hß╗ç
+ok 138 - A2 ΓÇö Hß╗ìc vi├¬n Tß║ím nghß╗ë / Hß║┐t hß║ín vß║½n gß╗¡i ─æ╞░ß╗úc y├¬u cß║ºu li├¬n hß╗ç
+  ---
+  duration_ms: 61.4803
+  type: 'test'
+  ...
+# Subtest: A3 ΓÇö Hß╗ìc vi├¬n ─æ├ú l╞░u trß╗» bß╗ï chß║╖n gß╗¡i y├¬u cß║ºu li├¬n hß╗ç
+ok 139 - A3 ΓÇö Hß╗ìc vi├¬n ─æ├ú l╞░u trß╗» bß╗ï chß║╖n gß╗¡i y├¬u cß║ºu li├¬n hß╗ç
+  ---
+  duration_ms: 28.0977
+  type: 'test'
+  ...
+# Subtest: A4 ΓÇö Nß╗Öi dung rß╗ùng / to├án khoß║úng trß║»ng bß╗ï chß║╖n
+ok 140 - A4 ΓÇö Nß╗Öi dung rß╗ùng / to├án khoß║úng trß║»ng bß╗ï chß║╖n
+  ---
+  duration_ms: 19.6008
+  type: 'test'
+  ...
+# Subtest: A5 ΓÇö Gß╗¡i nhiß╗üu y├¬u cß║ºu t─âng revision ─æ├║ng 1 mß╗ùi lß║ºn, y├¬u cß║ºu mß╗¢i giß╗» hasUnreadZalo=true
+ok 141 - A5 ΓÇö Gß╗¡i nhiß╗üu y├¬u cß║ºu t─âng revision ─æ├║ng 1 mß╗ùi lß║ºn, y├¬u cß║ºu mß╗¢i giß╗» hasUnreadZalo=true
+  ---
+  duration_ms: 39.7497
+  type: 'test'
+  ...
+# Subtest: A6 ΓÇö PT x├íc nhß║¡n ─æ├║ng revision: tß║»t chß╗¥ li├¬n hß╗ç, giß╗» nß╗Öi dung/thß╗¥i ─æiß╗âm/revision, ghi CONTACT_CONFIRMED
+ok 142 - A6 ΓÇö PT x├íc nhß║¡n ─æ├║ng revision: tß║»t chß╗¥ li├¬n hß╗ç, giß╗» nß╗Öi dung/thß╗¥i ─æiß╗âm/revision, ghi CONTACT_CONFIRMED
+  ---
+  duration_ms: 51.0163
+  type: 'test'
+  ...
+# Subtest: A7 ΓÇö PT x├íc nhß║¡n revision c┼⌐ nhß║¡n 409, giß╗» nguy├¬n y├¬u cß║ºu mß╗¢i nhß║Ñt v├á kh├┤ng ghi log
+ok 143 - A7 ΓÇö PT x├íc nhß║¡n revision c┼⌐ nhß║¡n 409, giß╗» nguy├¬n y├¬u cß║ºu mß╗¢i nhß║Ñt v├á kh├┤ng ghi log
+  ---
+  duration_ms: 135.7569
+  type: 'test'
+  ...
+# Subtest: A8 ΓÇö X├íc nhß║¡n lß║╖p c├╣ng revision idempotent, kh├┤ng tß║ío log tr├╣ng; y├¬u cß║ºu mß╗¢i kh├┤ng bß╗ï x├│a
+ok 144 - A8 ΓÇö X├íc nhß║¡n lß║╖p c├╣ng revision idempotent, kh├┤ng tß║ío log tr├╣ng; y├¬u cß║ºu mß╗¢i kh├┤ng bß╗ï x├│a
+  ---
+  duration_ms: 473.8287
+  type: 'test'
+  ...
+# Subtest: A9 ΓÇö X├íc nhß║¡n khi kh├┤ng c├│ y├¬u cß║ºu chß╗¥ bß╗ï chß║╖n
+ok 145 - A9 ΓÇö X├íc nhß║¡n khi kh├┤ng c├│ y├¬u cß║ºu chß╗¥ bß╗ï chß║╖n
+  ---
+  duration_ms: 112.9475
+  type: 'test'
+  ...
+# Subtest: A10 ΓÇö Rollback to├án bß╗Ö khi ghi log CONTACT_SENT thß║Ñt bß║íi
+ok 146 - A10 ΓÇö Rollback to├án bß╗Ö khi ghi log CONTACT_SENT thß║Ñt bß║íi
+  ---
+  duration_ms: 42.5978
+  type: 'test'
+  ...
+# Subtest: A11 ΓÇö Rollback to├án bß╗Ö khi ghi log CONTACT_CONFIRMED thß║Ñt bß║íi
+ok 147 - A11 ΓÇö Rollback to├án bß╗Ö khi ghi log CONTACT_CONFIRMED thß║Ñt bß║íi
+  ---
+  duration_ms: 50.4039
+  type: 'test'
+  ...
+# Subtest: B1 ΓÇö Dashboard chß╗ë t├¡nh hß╗ìc vi├¬n ch╞░a l╞░u trß╗» cho tß╗òng/─æang tß║¡p/trß║íng th├íi
+ok 148 - B1 ΓÇö Dashboard chß╗ë t├¡nh hß╗ìc vi├¬n ch╞░a l╞░u trß╗» cho tß╗òng/─æang tß║¡p/trß║íng th├íi
+  ---
+  duration_ms: 147.9138
+  type: 'test'
+  ...
+# Subtest: B2 ΓÇö Dashboard thß╗æng k├¬ tuß║ºn theo thß╗⌐ HaiΓÇôChß╗º nhß║¡t giß╗¥ VN, kh├┤ng t├¡nh ─É├ú hß╗ºy, kh├┤ng d├╣ng createdAt
+ok 149 - B2 ΓÇö Dashboard thß╗æng k├¬ tuß║ºn theo thß╗⌐ HaiΓÇôChß╗º nhß║¡t giß╗¥ VN, kh├┤ng t├¡nh ─É├ú hß╗ºy, kh├┤ng d├╣ng createdAt
+  ---
+  duration_ms: 55.2624
+  type: 'test'
+  ...
+# Subtest: B3 ΓÇö Dashboard chß╗ë ─æß║┐m y├¬u cß║ºu PENDING c├▓n hiß╗çu lß╗▒c v├á l╞░u INVALIDATED
+ok 150 - B3 ΓÇö Dashboard chß╗ë ─æß║┐m y├¬u cß║ºu PENDING c├▓n hiß╗çu lß╗▒c v├á l╞░u INVALIDATED
+  ---
+  duration_ms: 58.3534
+  type: 'test'
+  ...
+# Subtest: B4 ΓÇö Dashboard cß║únh b├ío ch╞░a tß║¡p mß╗æc 6/7 ng├áy, d├╣ng createdAt nß║┐u ch╞░a tß╗½ng tß║¡p, loß║íi trß║íng th├íi/archived kh├íc
+ok 151 - B4 ΓÇö Dashboard cß║únh b├ío ch╞░a tß║¡p mß╗æc 6/7 ng├áy, d├╣ng createdAt nß║┐u ch╞░a tß╗½ng tß║¡p, loß║íi trß║íng th├íi/archived kh├íc
+  ---
+  duration_ms: 85.9551
+  type: 'test'
+  ...
+# Subtest: B5 ΓÇö Ghi ch├║ nß╗Öi bß╗Ö / x├íc nhß║¡n li├¬n hß╗ç kh├┤ng l├ám mß║Ñt cß║únh b├ío l├óu ch╞░a tß║¡p
+ok 152 - B5 ΓÇö Ghi ch├║ nß╗Öi bß╗Ö / x├íc nhß║¡n li├¬n hß╗ç kh├┤ng l├ám mß║Ñt cß║únh b├ío l├óu ch╞░a tß║¡p
+  ---
+  duration_ms: 91.1649
+  type: 'test'
+  ...
+# Subtest: B6 ΓÇö Dashboard danh s├ích y├¬u cß║ºu li├¬n hß╗ç: chß╗ë ch╞░a l╞░u trß╗», mß╗¢i nhß║Ñt theo lastZaloTime, ─æß╗ông bß╗Ö khi x├íc nhß║¡n
+ok 153 - B6 ΓÇö Dashboard danh s├ích y├¬u cß║ºu li├¬n hß╗ç: chß╗ë ch╞░a l╞░u trß╗», mß╗¢i nhß║Ñt theo lastZaloTime, ─æß╗ông bß╗Ö khi x├íc nhß║¡n
+  ---
+  duration_ms: 74.5184
+  type: 'test'
+  ...
+# Subtest: B7 ΓÇö Dashboard chß╗ë thß╗æng k├¬ InBody cß╗ºa hß╗ìc vi├¬n ch╞░a l╞░u trß╗»
+ok 154 - B7 ΓÇö Dashboard chß╗ë thß╗æng k├¬ InBody cß╗ºa hß╗ìc vi├¬n ch╞░a l╞░u trß╗»
+  ---
+  duration_ms: 99.836
+  type: 'test'
+  ...
+# Subtest: C1 ΓÇö Th├¬m bß║ún ghi InBody hß╗úp lß╗ç, kh├┤ng ─æß╗òi g├│i/lastWorkoutDate
+ok 155 - C1 ΓÇö Th├¬m bß║ún ghi InBody hß╗úp lß╗ç, kh├┤ng ─æß╗òi g├│i/lastWorkoutDate
+  ---
+  duration_ms: 21.0935
+  type: 'test'
+  ...
+# Subtest: C2 ΓÇö Ng├áy ─æo t╞░╞íng lai bß╗ï chß║╖n
+ok 156 - C2 ΓÇö Ng├áy ─æo t╞░╞íng lai bß╗ï chß║╖n
+  ---
+  duration_ms: 11.8756
+  type: 'test'
+  ...
+# Subtest: C3 ΓÇö Dß╗» liß╗çu sß╗æ kh├┤ng hß╗»u hß║ín / phß║ºn tr─âm ngo├ái 0ΓÇô100 bß╗ï chß║╖n
+ok 157 - C3 ΓÇö Dß╗» liß╗çu sß╗æ kh├┤ng hß╗»u hß║ín / phß║ºn tr─âm ngo├ái 0ΓÇô100 bß╗ï chß║╖n
+  ---
+  duration_ms: 12.8214
+  type: 'test'
+  ...
+# Subtest: C4 ΓÇö Kh├┤ng th├¬m/sß╗¡a/x├│a InBody cß╗ºa hß╗ô s╞í ─æ├ú l╞░u trß╗»; PT vß║½n xem ─æ╞░ß╗úc lß╗ïch sß╗¡
+ok 158 - C4 ΓÇö Kh├┤ng th├¬m/sß╗¡a/x├│a InBody cß╗ºa hß╗ô s╞í ─æ├ú l╞░u trß╗»; PT vß║½n xem ─æ╞░ß╗úc lß╗ïch sß╗¡
+  ---
+  duration_ms: 55.9088
+  type: 'test'
+  ...
+# Subtest: C5 ΓÇö CLIENT chß╗ë xem InBody cß╗ºa m├¼nh, sß║»p xß║┐p ─æ├║ng ng├áy ─æo; Tß║ím nghß╗ë/Hß║┐t hß║ín vß║½n xem ─æ╞░ß╗úc
+ok 159 - C5 ΓÇö CLIENT chß╗ë xem InBody cß╗ºa m├¼nh, sß║»p xß║┐p ─æ├║ng ng├áy ─æo; Tß║ím nghß╗ë/Hß║┐t hß║ín vß║½n xem ─æ╞░ß╗úc
+  ---
+  duration_ms: 29.8064
+  type: 'test'
+  ...
+# Subtest: D1 ΓÇö PT th├¬m ghi ch├║ nß╗Öi bß╗Ö hß╗úp lß╗ç, ghi ─æ├║ng kind/eventType/thß╗¥i ─æiß╗âm, kh├┤ng ─æß╗òi ng├áy t╞░╞íng t├íc/ng├áy tß║¡p/g├│i/Zalo
+ok 160 - D1 ΓÇö PT th├¬m ghi ch├║ nß╗Öi bß╗Ö hß╗úp lß╗ç, ghi ─æ├║ng kind/eventType/thß╗¥i ─æiß╗âm, kh├┤ng ─æß╗òi ng├áy t╞░╞íng t├íc/ng├áy tß║¡p/g├│i/Zalo
+  ---
+  duration_ms: 21.4332
+  type: 'test'
+  ...
+# Subtest: D2 ΓÇö Ghi ch├║ rß╗ùng / to├án khoß║úng trß║»ng bß╗ï chß║╖n
+ok 161 - D2 ΓÇö Ghi ch├║ rß╗ùng / to├án khoß║úng trß║»ng bß╗ï chß║╖n
+  ---
+  duration_ms: 14.2073
+  type: 'test'
+  ...
+# Subtest: D3 ΓÇö Hß╗ô s╞í ─æ├ú l╞░u trß╗» kh├┤ng ─æ╞░ß╗úc th├¬m ghi ch├║
+ok 162 - D3 ΓÇö Hß╗ô s╞í ─æ├ú l╞░u trß╗» kh├┤ng ─æ╞░ß╗úc th├¬m ghi ch├║
+  ---
+  duration_ms: 19.3447
+  type: 'test'
+  ...
+# Subtest: D4 ΓÇö CLIENT kh├┤ng ─æß╗ìc ─æ╞░ß╗úc ghi ch├║ nß╗Öi bß╗Ö / ghi ch├║ chung cß╗ºa PT
+ok 163 - D4 ΓÇö CLIENT kh├┤ng ─æß╗ìc ─æ╞░ß╗úc ghi ch├║ nß╗Öi bß╗Ö / ghi ch├║ chung cß╗ºa PT
+  ---
+  duration_ms: 67.2386
+  type: 'test'
+  ...
+# Subtest: D5 ΓÇö Log legacy kind/eventType = null ─æ╞░ß╗úc giß╗» nguy├¬n, kh├┤ng tß╗▒ ph├ón loß║íi
+ok 164 - D5 ΓÇö Log legacy kind/eventType = null ─æ╞░ß╗úc giß╗» nguy├¬n, kh├┤ng tß╗▒ ph├ón loß║íi
+  ---
+  duration_ms: 38.5704
+  type: 'test'
+  ...
+# Subtest: E1 ΓÇö Hß╗ô s╞í Cß╗òng hß╗ìc vi├¬n t├¡nh ─æ├║ng remaining/scheduled/availableToBook
+ok 165 - E1 ΓÇö Hß╗ô s╞í Cß╗òng hß╗ìc vi├¬n t├¡nh ─æ├║ng remaining/scheduled/availableToBook
+  ---
+  duration_ms: 31.4884
+  type: 'test'
+  ...
+# Subtest: E2 ΓÇö Hß╗ìc vi├¬n Tß║ím nghß╗ë / Hß║┐t hß║ín vß║½n tra cß╗⌐u ─æ╞░ß╗úc; ─æ├ú l╞░u trß╗» bß╗ï chß║╖n
+ok 166 - E2 ΓÇö Hß╗ìc vi├¬n Tß║ím nghß╗ë / Hß║┐t hß║ín vß║½n tra cß╗⌐u ─æ╞░ß╗úc; ─æ├ú l╞░u trß╗» bß╗ï chß║╖n
+  ---
+  duration_ms: 79.4351
+  type: 'test'
+  ...
+# Subtest: E3 ΓÇö Lß╗ïch tß║¡p Portal: ─æ├║ng chß╗º sß╗ƒ hß╗»u, bß╗æn trß║íng th├íi, y├¬u cß║ºu ─æß╗òi lß╗ïch nhß║Ñt qu├ín, kh├┤ng lß╗Ö dß╗» liß╗çu
+ok 167 - E3 ΓÇö Lß╗ïch tß║¡p Portal: ─æ├║ng chß╗º sß╗ƒ hß╗»u, bß╗æn trß║íng th├íi, y├¬u cß║ºu ─æß╗òi lß╗ïch nhß║Ñt qu├ín, kh├┤ng lß╗Ö dß╗» liß╗çu
+  ---
+  duration_ms: 65.1382
+  type: 'test'
+  ...
+# Subtest: E4 ΓÇö Response hß╗ìc vi├¬n kh├┤ng lß╗Ö passwordHash, mß║¡t khß║⌐u khß╗ƒi tß║ío hoß║╖c ghi ch├║ nß╗Öi bß╗Ö
+ok 168 - E4 ΓÇö Response hß╗ìc vi├¬n kh├┤ng lß╗Ö passwordHash, mß║¡t khß║⌐u khß╗ƒi tß║ío hoß║╖c ghi ch├║ nß╗Öi bß╗Ö
+  ---
+  duration_ms: 60.3077
+  type: 'test'
+  ...
+# Subtest: F1 ΓÇö Hai y├¬u cß║ºu li├¬n hß╗ç ─æß╗ông thß╗¥i c├╣ng hß╗ìc vi├¬n: kh├┤ng mß║Ñt revision/log
+ok 169 - F1 ΓÇö Hai y├¬u cß║ºu li├¬n hß╗ç ─æß╗ông thß╗¥i c├╣ng hß╗ìc vi├¬n: kh├┤ng mß║Ñt revision/log
+  ---
+  duration_ms: 204.349
+  type: 'test'
+  ...
+# Subtest: F2 ΓÇö Gß╗¡i y├¬u cß║ºu mß╗¢i ─æß╗ông thß╗¥i x├íc nhß║¡n y├¬u cß║ºu c┼⌐: y├¬u cß║ºu mß╗¢i kh├┤ng bß╗ï x├│a
+ok 170 - F2 ΓÇö Gß╗¡i y├¬u cß║ºu mß╗¢i ─æß╗ông thß╗¥i x├íc nhß║¡n y├¬u cß║ºu c┼⌐: y├¬u cß║ºu mß╗¢i kh├┤ng bß╗ï x├│a
+  ---
+  duration_ms: 34.8962
+  type: 'test'
+  ...
+# Subtest: F3 ΓÇö Hai PT x├íc nhß║¡n ─æß╗ông thß╗¥i c├╣ng revision: idempotent, chß╗ë 1 log x├íc nhß║¡n
+ok 171 - F3 ΓÇö Hai PT x├íc nhß║¡n ─æß╗ông thß╗¥i c├╣ng revision: idempotent, chß╗ë 1 log x├íc nhß║¡n
+  ---
+  duration_ms: 45.7571
+  type: 'test'
+  ...
+# Subtest: F4 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gß╗¡i y├¬u cß║ºu li├¬n hß╗ç: kh├┤ng ghi dß╗» liß╗çu sau khi l╞░u trß╗» thß║»ng
+ok 172 - F4 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i gß╗¡i y├¬u cß║ºu li├¬n hß╗ç: kh├┤ng ghi dß╗» liß╗çu sau khi l╞░u trß╗» thß║»ng
+  ---
+  duration_ms: 39.1819
+  type: 'test'
+  ...
+# Subtest: F5 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i x├íc nhß║¡n li├¬n hß╗ç: trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+ok 173 - F5 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i x├íc nhß║¡n li├¬n hß╗ç: trß║íng th├íi cuß╗æi nhß║Ñt qu├ín
+  ---
+  duration_ms: 60.6515
+  type: 'test'
+  ...
+# Subtest: F6 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i th├¬m InBody: kh├┤ng ghi v├áo hß╗ô s╞í ─æ├ú l╞░u trß╗»
+ok 174 - F6 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i th├¬m InBody: kh├┤ng ghi v├áo hß╗ô s╞í ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 47.1156
+  type: 'test'
+  ...
+# Subtest: F7 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i th├¬m ghi ch├║ nß╗Öi bß╗Ö: kh├┤ng ghi v├áo hß╗ô s╞í ─æ├ú l╞░u trß╗»
+ok 175 - F7 ΓÇö L╞░u trß╗» ─æß╗ông thß╗¥i vß╗¢i th├¬m ghi ch├║ nß╗Öi bß╗Ö: kh├┤ng ghi v├áo hß╗ô s╞í ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 53.4181
+  type: 'test'
+  ...
+# ─É├ú kß║┐t nß╗æi PostgreSQL th├ánh c├┤ng
+# Subtest: HTTP-1 ΓÇö CLIENT gß╗¡i y├¬u cß║ºu li├¬n hß╗ç: trim, t─âng revision; nß╗Öi dung rß╗ùng bß╗ï 400
+ok 176 - HTTP-1 ΓÇö CLIENT gß╗¡i y├¬u cß║ºu li├¬n hß╗ç: trim, t─âng revision; nß╗Öi dung rß╗ùng bß╗ï 400
+  ---
+  duration_ms: 2590.7682
+  type: 'test'
+  ...
+# Subtest: HTTP-2 ΓÇö PT x├íc nhß║¡n li├¬n hß╗ç theo revision: ─æ├║ng th├ánh c├┤ng, c┼⌐ 409 c├│ currentZaloRevision, giß╗» y├¬u cß║ºu mß╗¢i
+ok 177 - HTTP-2 ΓÇö PT x├íc nhß║¡n li├¬n hß╗ç theo revision: ─æ├║ng th├ánh c├┤ng, c┼⌐ 409 c├│ currentZaloRevision, giß╗» y├¬u cß║ºu mß╗¢i
+  ---
+  duration_ms: 217.4031
+  type: 'test'
+  ...
+# Subtest: HTTP-3 ΓÇö Ph├ón quyß╗ün InBody: PT CRUD, CLIENT chß╗ë xem cß╗ºa m├¼nh v├á kh├┤ng ghi ─æ╞░ß╗úc
+ok 178 - HTTP-3 ΓÇö Ph├ón quyß╗ün InBody: PT CRUD, CLIENT chß╗ë xem cß╗ºa m├¼nh v├á kh├┤ng ghi ─æ╞░ß╗úc
+  ---
+  duration_ms: 175.6512
+  type: 'test'
+  ...
+# Subtest: HTTP-4 ΓÇö InBody HTTP chß║╖n ng├áy t╞░╞íng lai, sß╗æ/percent kh├┤ng hß╗úp lß╗ç v├á hß╗ô s╞í ─æ├ú l╞░u trß╗»
+ok 179 - HTTP-4 ΓÇö InBody HTTP chß║╖n ng├áy t╞░╞íng lai, sß╗æ/percent kh├┤ng hß╗úp lß╗ç v├á hß╗ô s╞í ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 170.8788
+  type: 'test'
+  ...
+# Subtest: HTTP-5 ΓÇö Ghi ch├║ nß╗Öi bß╗Ö PT: trim/validate, CLIENT kh├┤ng truy cß║¡p API v├á kh├┤ng thß║Ñy trong Portal
+ok 180 - HTTP-5 ΓÇö Ghi ch├║ nß╗Öi bß╗Ö PT: trim/validate, CLIENT kh├┤ng truy cß║¡p API v├á kh├┤ng thß║Ñy trong Portal
+  ---
+  duration_ms: 196.4289
+  type: 'test'
+  ...
+# Subtest: HTTP-6 ΓÇö Dashboard chß╗ë PT truy cß║¡p, trß║ú ─æ├║ng cß║Ñu tr├║c UC-08
+ok 181 - HTTP-6 ΓÇö Dashboard chß╗ë PT truy cß║¡p, trß║ú ─æ├║ng cß║Ñu tr├║c UC-08
+  ---
+  duration_ms: 149.4485
+  type: 'test'
+  ...
+# Subtest: HTTP-7 ΓÇö Client Portal profile trß║ú ─æß╗º remaining/scheduled/availableToBook; Tß║ím nghß╗ë vß║½n xem ─æ╞░ß╗úc
+ok 182 - HTTP-7 ΓÇö Client Portal profile trß║ú ─æß╗º remaining/scheduled/availableToBook; Tß║ím nghß╗ë vß║½n xem ─æ╞░ß╗úc
+  ---
+  duration_ms: 44.3435
+  type: 'test'
+  ...
+# Subtest: HTTP-8 ΓÇö CLIENT kh├┤ng thß╗â gß╗ìi API ghi InBody/Interaction/Contact confirm cß╗ºa PT
+ok 183 - HTTP-8 ΓÇö CLIENT kh├┤ng thß╗â gß╗ìi API ghi InBody/Interaction/Contact confirm cß╗ºa PT
+  ---
+  duration_ms: 87.5398
+  type: 'test'
+  ...
+# Subtest: C-direct ΓÇö Hai PT ─æß╗òi lß╗ïch trß╗▒c tiß║┐p ─æß╗ông thß╗¥i v├áo c├╣ng slot: chß╗ë mß╗Öt thß║»ng, slot c├▓n 1 buß╗òi
+ok 184 - C-direct ΓÇö Hai PT ─æß╗òi lß╗ïch trß╗▒c tiß║┐p ─æß╗ông thß╗¥i v├áo c├╣ng slot: chß╗ë mß╗Öt thß║»ng, slot c├▓n 1 buß╗òi
+  ---
+  duration_ms: 233.0513
+  type: 'test'
+  ...
+# Subtest: C-remind ΓÇö Hai y├¬u cß║ºu nhß║»c lß╗ïch ─æß╗ông thß╗¥i: idempotent, chß╗ë 1 log REMINDER_CONFIRMED
+ok 185 - C-remind ΓÇö Hai y├¬u cß║ºu nhß║»c lß╗ïch ─æß╗ông thß╗¥i: idempotent, chß╗ë 1 log REMINDER_CONFIRMED
+  ---
+  duration_ms: 60.171
+  type: 'test'
+  ...
+# Subtest: MISSING-USER ΓÇö Sessions.create tß╗½ chß╗æi hß╗ìc vi├¬n thiß║┐u t├ái khoß║ún li├¬n kß║┐t
+ok 186 - MISSING-USER ΓÇö Sessions.create tß╗½ chß╗æi hß╗ìc vi├¬n thiß║┐u t├ái khoß║ún li├¬n kß║┐t
+  ---
+  duration_ms: 19.2354
+  type: 'test'
+  ...
+# Subtest: MISSING-USER ΓÇö approve reschedule tß╗½ chß╗æi hß╗ìc vi├¬n thiß║┐u t├ái khoß║ún li├¬n kß║┐t
+ok 187 - MISSING-USER ΓÇö approve reschedule tß╗½ chß╗æi hß╗ìc vi├¬n thiß║┐u t├ái khoß║ún li├¬n kß║┐t
+  ---
+  duration_ms: 40.5096
+  type: 'test'
+  ...
+# Subtest: AUD-04 ΓÇö Chß╗ë INTERNAL_NOTE active ─æ╞░ß╗úc toggle/delete; event/contact/legacy/archived bß╗ï tß╗½ chß╗æi
+ok 188 - AUD-04 ΓÇö Chß╗ë INTERNAL_NOTE active ─æ╞░ß╗úc toggle/delete; event/contact/legacy/archived bß╗ï tß╗½ chß╗æi
+  ---
+  duration_ms: 172.1841
+  type: 'test'
+  ...
+# Subtest: AUD-04 ΓÇö Archive ─æß╗ông thß╗¥i vß╗¢i toggle note: kh├┤ng mutation n├áo sau khi ─æ├ú l╞░u trß╗»
+ok 189 - AUD-04 ΓÇö Archive ─æß╗ông thß╗¥i vß╗¢i toggle note: kh├┤ng mutation n├áo sau khi ─æ├ú l╞░u trß╗»
+  ---
+  duration_ms: 34.711
+  type: 'test'
+  ...
+# Subtest: AUD-11 ΓÇö clientId=0/├óm bß╗ï 400; kh├┤ng truyß╗ün clientId vß║½n trß║ú danh s├ích; InBody PATCH rß╗ùng bß╗ï 400
+ok 190 - AUD-11 ΓÇö clientId=0/├óm bß╗ï 400; kh├┤ng truyß╗ün clientId vß║½n trß║ú danh s├ích; InBody PATCH rß╗ùng bß╗ï 400
+  ---
+  duration_ms: 29.6911
+  type: 'test'
+  ...
+# ─É├ú kß║┐t nß╗æi PostgreSQL th├ánh c├┤ng
+# Subtest: HTTP-AUD05 ΓÇö Work-schedule chß╗ë PT; CLIENT kh├┤ng nhß║¡n reason/ID nß╗Öi bß╗Ö; availability an to├án
+ok 191 - HTTP-AUD05 ΓÇö Work-schedule chß╗ë PT; CLIENT kh├┤ng nhß║¡n reason/ID nß╗Öi bß╗Ö; availability an to├án
+  ---
+  duration_ms: 2940.5719
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD07 ΓÇö Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+ok 192 - HTTP-AUD07 ΓÇö Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+  ---
+  duration_ms: 390.4378
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD07 ΓÇö Reschedule request create/approve/reject qua HTTP (reason t├╣y chß╗ìn, reject bß║»t buß╗Öc)
+ok 193 - HTTP-AUD07 ΓÇö Reschedule request create/approve/reject qua HTTP (reason t├╣y chß╗ìn, reject bß║»t buß╗Öc)
+  ---
+  duration_ms: 250.2091
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD06/04/11 ΓÇö Demo routes bß╗ï v├┤ hiß╗çu h├│a; interaction HTTP policy; validate clientId/PATCH rß╗ùng
+ok 194 - HTTP-AUD06/04/11 ΓÇö Demo routes bß╗ï v├┤ hiß╗çu h├│a; interaction HTTP policy; validate clientId/PATCH rß╗ùng
+  ---
+  duration_ms: 312.9692
+  type: 'test'
+  ...
+# Subtest: Seed fixture tu├ón thß╗º invariant v├á rollback kh├┤ng ─æß╗â lß║íi dß╗» liß╗çu
+ok 195 - Seed fixture tu├ón thß╗º invariant v├á rollback kh├┤ng ─æß╗â lß║íi dß╗» liß╗çu
+  ---
+  duration_ms: 483.1509
+  type: 'test'
+  ...
+# Subtest: Route kh├┤ng khai b├ío @Roles chß╗ë cß║ºn ─æ─âng nhß║¡p
+ok 196 - Route kh├┤ng khai b├ío @Roles chß╗ë cß║ºn ─æ─âng nhß║¡p
+  ---
+  duration_ms: 4.6096
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') cho PT ─æi qua
+ok 197 - @Roles('PT') cho PT ─æi qua
+  ---
+  duration_ms: 1.1223
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') chß║╖n CLIENT bß║▒ng 403
+ok 198 - @Roles('PT') chß║╖n CLIENT bß║▒ng 403
+  ---
+  duration_ms: 2.0509
+  type: 'test'
+  ...
+# Subtest: @Roles('CLIENT') chß║╖n PT bß║▒ng 403
+ok 199 - @Roles('CLIENT') chß║╖n PT bß║▒ng 403
+  ---
+  duration_ms: 0.6981
+  type: 'test'
+  ...
+# Subtest: Thiß║┐u request.user (ch╞░a ─æ─âng nhß║¡p) trß║ú 401
+ok 200 - Thiß║┐u request.user (ch╞░a ─æ─âng nhß║¡p) trß║ú 401
+  ---
+  duration_ms: 0.8789
+  type: 'test'
+  ...
+# Subtest: Route cho cß║ú PT v├á CLIENT chß║Ñp nhß║¡n cß║ú hai vai tr├▓
+ok 201 - Route cho cß║ú PT v├á CLIENT chß║Ñp nhß║¡n cß║ú hai vai tr├▓
+  ---
+  duration_ms: 0.5098
+  type: 'test'
+  ...
+# Subtest: Controller reschedule-requests khai b├ío ─æ├║ng @Roles cho tß╗½ng route
+ok 202 - Controller reschedule-requests khai b├ío ─æ├║ng @Roles cho tß╗½ng route
+  ---
+  duration_ms: 2.4428
+  type: 'test'
+  ...
+# Subtest: CLIENT kh├┤ng gß║»n hß╗ô s╞í bß╗ï chß║╖n 403
+ok 203 - CLIENT kh├┤ng gß║»n hß╗ô s╞í bß╗ï chß║╖n 403
+  ---
+  duration_ms: 2.7659
+  type: 'test'
+  ...
+# Subtest: CLIENT xin ─æß╗òi buß╗òi cß╗ºa ng╞░ß╗¥i kh├íc nhß║¡n 404 (kh├┤ng lß╗Ö dß╗» liß╗çu)
+ok 204 - CLIENT xin ─æß╗òi buß╗òi cß╗ºa ng╞░ß╗¥i kh├íc nhß║¡n 404 (kh├┤ng lß╗Ö dß╗» liß╗çu)
+  ---
+  duration_ms: 5.0986
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng xin ─æß╗òi buß╗òi ─æ├ú ho├án th├ánh/─æ├ú hß╗ºy/vß║»ng mß║╖t
+ok 205 - Kh├┤ng xin ─æß╗òi buß╗òi ─æ├ú ho├án th├ánh/─æ├ú hß╗ºy/vß║»ng mß║╖t
+  ---
+  duration_ms: 3.4146
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng xin ─æß╗òi buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c khung mong muß╗æn qu├í khß╗⌐ / tr├╣ng lß╗ïch gß╗æc
+ok 206 - Kh├┤ng xin ─æß╗òi buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c khung mong muß╗æn qu├í khß╗⌐ / tr├╣ng lß╗ïch gß╗æc
+  ---
+  duration_ms: 2.3457
+  type: 'test'
+  ...
+# Subtest: Tß║ío y├¬u cß║ºu ─æß╗òi lß╗ïch d├╣ng clientId tß╗½ JWT, l╞░u snapshot, trim l├╜ do v├á PENDING
+ok 207 - Tß║ío y├¬u cß║ºu ─æß╗òi lß╗ïch d├╣ng clientId tß╗½ JWT, l╞░u snapshot, trim l├╜ do v├á PENDING
+  ---
+  duration_ms: 3.2033
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng tß║ío th├¬m y├¬u cß║ºu khi buß╗òi tß║¡p ─æ├ú c├│ PENDING
+ok 208 - Kh├┤ng tß║ío th├¬m y├¬u cß║ºu khi buß╗òi tß║¡p ─æ├ú c├│ PENDING
+  ---
+  duration_ms: 1.7569
+  type: 'test'
+  ...
+# Subtest: Danh s├ích y├¬u cß║ºu: CLIENT chß╗ë truy vß║Ñn dß╗» liß╗çu cß╗ºa m├¼nh, PT xem tß║Ñt cß║ú
+ok 209 - Danh s├ích y├¬u cß║ºu: CLIENT chß╗ë truy vß║Ñn dß╗» liß╗çu cß╗ºa m├¼nh, PT xem tß║Ñt cß║ú
+  ---
+  duration_ms: 3.0835
+  type: 'test'
+  ...
+# Subtest: PT duyß╗çt y├¬u cß║ºu: cß║¡p nhß║¡t buß╗òi, y├¬u cß║ºu, giß╗» Zalo/g├│i v├á ghi InteractionLog
+ok 210 - PT duyß╗çt y├¬u cß║ºu: cß║¡p nhß║¡t buß╗òi, y├¬u cß║ºu, giß╗» Zalo/g├│i v├á ghi InteractionLog
+  ---
+  duration_ms: 2.9841
+  type: 'test'
+  ...
+# Subtest: PT duyß╗çt lß║íi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n 400
+ok 211 - PT duyß╗çt lß║íi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n 400
+  ---
+  duration_ms: 0.7053
+  type: 'test'
+  ...
+# Subtest: PT duyß╗çt nh╞░ng khung giß╗¥ vß╗½a bß╗ï chiß║┐m: 409, y├¬u cß║ºu vß║½n PENDING
+ok 212 - PT duyß╗çt nh╞░ng khung giß╗¥ vß╗½a bß╗ï chiß║┐m: 409, y├¬u cß║ºu vß║½n PENDING
+  ---
+  duration_ms: 1.2865
+  type: 'test'
+  ...
+# Subtest: PT duyß╗çt y├¬u cß║ºu ─æ├ú hß║┐t hiß╗çu lß╗▒c: l╞░u INVALIDATED bß╗ün vß╗»ng rß╗ôi trß║ú 409
+ok 213 - PT duyß╗çt y├¬u cß║ºu ─æ├ú hß║┐t hiß╗çu lß╗▒c: l╞░u INVALIDATED bß╗ün vß╗»ng rß╗ôi trß║ú 409
+  ---
+  duration_ms: 1.559
+  type: 'test'
+  ...
+# Subtest: PT tß╗½ chß╗æi hß╗úp lß╗ç: l╞░u l├╜ do bß║»t buß╗Öc, giß╗» buß╗òi/Zalo/g├│i v├á ghi log
+ok 214 - PT tß╗½ chß╗æi hß╗úp lß╗ç: l╞░u l├╜ do bß║»t buß╗Öc, giß╗» buß╗òi/Zalo/g├│i v├á ghi log
+  ---
+  duration_ms: 2.3984
+  type: 'test'
+  ...
+# Subtest: PT tß╗½ chß╗æi vß╗¢i l├╜ do rß╗ùng bß╗ï chß║╖n 400
+ok 215 - PT tß╗½ chß╗æi vß╗¢i l├╜ do rß╗ùng bß╗ï chß║╖n 400
+  ---
+  duration_ms: 1.1598
+  type: 'test'
+  ...
+# Subtest: PT tß╗½ chß╗æi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n 400
+ok 216 - PT tß╗½ chß╗æi y├¬u cß║ºu ─æ├ú xß╗¡ l├╜ bß╗ï chß║╖n 400
+  ---
+  duration_ms: 4.1587
+  type: 'test'
+  ...
+# Subtest: Hß╗ô s╞í Cß╗òng Hß╗ìc vi├¬n kh├┤ng trß║ú ghi ch├║ nß╗Öi bß╗Ö v├á t├¡nh ─æ├║ng sß╗æ buß╗òi c├▓n lß║íi
+ok 217 - Hß╗ô s╞í Cß╗òng Hß╗ìc vi├¬n kh├┤ng trß║ú ghi ch├║ nß╗Öi bß╗Ö v├á t├¡nh ─æ├║ng sß╗æ buß╗òi c├▓n lß║íi
+  ---
+  duration_ms: 2.5974
+  type: 'test'
+  ...
+# Subtest: Sß╗æ buß╗òi c├▓n lß║íi kh├┤ng ├óm khi g├│i ─æ├ú v╞░ß╗út tß╗òng
+ok 218 - Sß╗æ buß╗òi c├▓n lß║íi kh├┤ng ├óm khi g├│i ─æ├ú v╞░ß╗út tß╗òng
+  ---
+  duration_ms: 0.6423
+  type: 'test'
+  ...
+# Subtest: InBody Cß╗òng Hß╗ìc vi├¬n chß╗ë truy vß║Ñn ─æ├║ng clientId trong JWT
+ok 219 - InBody Cß╗òng Hß╗ìc vi├¬n chß╗ë truy vß║Ñn ─æ├║ng clientId trong JWT
+  ---
+  duration_ms: 0.5196
+  type: 'test'
+  ...
+# Subtest: Gß╗¡i Zalo OA d├╣ng clientId tß╗½ JWT, bß╗Å qua clientId trong body
+ok 220 - Gß╗¡i Zalo OA d├╣ng clientId tß╗½ JWT, bß╗Å qua clientId trong body
+  ---
+  duration_ms: 2.1381
+  type: 'test'
+  ...
+# Subtest: ─Éß╗º c├íc endpoint cß╗æt l├╡i cß╗ºa hß╗úp ─æß╗ông API
+ok 221 - ─Éß╗º c├íc endpoint cß╗æt l├╡i cß╗ºa hß╗úp ─æß╗ông API
+  ---
+  duration_ms: 3.9167
+  type: 'test'
+  ...
+# Subtest: Ph├ón quyß╗ün ß╗ƒ mß╗⌐c controller/route ─æ├║ng cho 2 vai tr├▓
+ok 222 - Ph├ón quyß╗ün ß╗ƒ mß╗⌐c controller/route ─æ├║ng cho 2 vai tr├▓
+  ---
+  duration_ms: 3.0316
+  type: 'test'
+  ...
+# Subtest: Prisma d├╣ng PostgreSQL v├á sinh Prisma Client
+ok 223 - Prisma d├╣ng PostgreSQL v├á sinh Prisma Client
+  ---
+  duration_ms: 0.6946
+  type: 'test'
+  ...
+# Subtest: ─Éß╗º 8 model l├╡i cß╗ºa hß╗ç thß╗æng 2 vai tr├▓
+ok 224 - ─Éß╗º 8 model l├╡i cß╗ºa hß╗ç thß╗æng 2 vai tr├▓
+  ---
+  duration_ms: 4.1525
+  type: 'test'
+  ...
+# Subtest: Client c├│ kh├│a tß╗▒ nhi├¬n phone unique, g├│i tß║¡p v├á cß╗¥ x├│a mß╗üm
+ok 225 - Client c├│ kh├│a tß╗▒ nhi├¬n phone unique, g├│i tß║¡p v├á cß╗¥ x├│a mß╗üm
+  ---
+  duration_ms: 1.4899
+  type: 'test'
+  ...
+# Subtest: Session li├¬n kß║┐t Client vß╗¢i onDelete Cascade v├á c├│ dateLabel/time
+ok 226 - Session li├¬n kß║┐t Client vß╗¢i onDelete Cascade v├á c├│ dateLabel/time
+  ---
+  duration_ms: 0.7602
+  type: 'test'
+  ...
+# Subtest: InBodyRecord l╞░u ─æß╗º 4 chß╗ë sß╗æ float
+ok 227 - InBodyRecord l╞░u ─æß╗º 4 chß╗ë sß╗æ float
+  ---
+  duration_ms: 0.7872
+  type: 'test'
+  ...
+# Subtest: InteractionLog c├│ nß╗Öi dung v├á viß╗çc cß║ºn l├ám tiß║┐p theo
+ok 228 - InteractionLog c├│ nß╗Öi dung v├á viß╗çc cß║ºn l├ám tiß║┐p theo
+  ---
+  duration_ms: 0.7277
+  type: 'test'
+  ...
+# Subtest: User l├á bß║úng 2 vai tr├▓: phone unique, passwordHash, clientId 1-1 nullable
+ok 229 - User l├á bß║úng 2 vai tr├▓: phone unique, passwordHash, clientId 1-1 nullable
+  ---
+  duration_ms: 3.0879
+  type: 'test'
+  ...
+# Subtest: RescheduleRequest c├│ v├▓ng ─æß╗¥i PENDING mß║╖c ─æß╗ïnh + ptNote
+ok 230 - RescheduleRequest c├│ v├▓ng ─æß╗¥i PENDING mß║╖c ─æß╗ïnh + ptNote
+  ---
+  duration_ms: 1.6038
+  type: 'test'
+  ...
+# Subtest: WorkSchedule ─æ├║ng 1 cß║Ñu h├¼nh mß╗ùi thß╗⌐, BlockedSlot chß╗æng tr├╣ng ng├áy + giß╗¥
+ok 231 - WorkSchedule ─æ├║ng 1 cß║Ñu h├¼nh mß╗ùi thß╗⌐, BlockedSlot chß╗æng tr├╣ng ng├áy + giß╗¥
+  ---
+  duration_ms: 0.9059
+  type: 'test'
+  ...
+# Subtest: GET /api/health trß║ú ─æ├║ng hß╗úp ─æß╗ông khi database sß╗æng
+ok 232 - GET /api/health trß║ú ─æ├║ng hß╗úp ─æß╗ông khi database sß╗æng
+  ---
+  duration_ms: 733.3999
+  type: 'test'
+  ...
+# Subtest: GET /api/health trß║ú 503 khi database kh├┤ng kß║┐t nß╗æi ─æ╞░ß╗úc
+ok 233 - GET /api/health trß║ú 503 khi database kh├┤ng kß║┐t nß╗æi ─æ╞░ß╗úc
+  ---
+  duration_ms: 3.2777
+  type: 'test'
+  ...
+# Subtest: 7 khung giß╗¥ backend v├á frontend giß╗æng hß╗çt nhau
+ok 234 - 7 khung giß╗¥ backend v├á frontend giß╗æng hß╗çt nhau
+  ---
+  duration_ms: 2.7061
+  type: 'test'
+  ...
+# Subtest: PT nghß╗ë ng├áy ─æ├│: cß║ú 7 khung giß╗¥ ─æß╗üu kh├┤ng ─æß║╖t ─æ╞░ß╗úc
+ok 235 - PT nghß╗ë ng├áy ─æ├│: cß║ú 7 khung giß╗¥ ─æß╗üu kh├┤ng ─æß║╖t ─æ╞░ß╗úc
+  ---
+  duration_ms: 8.2453
+  type: 'test'
+  ...
+# Subtest: isWorking=false c┼⌐ng bß╗ï coi l├á nghß╗ë cß║ú ng├áy
+ok 236 - isWorking=false c┼⌐ng bß╗ï coi l├á nghß╗ë cß║ú ng├áy
+  ---
+  duration_ms: 1.5329
+  type: 'test'
+  ...
+# Subtest: Khung giß╗¥ ngo├ái activeSlots b├ío 'Ngo├ái giß╗¥ l├ám viß╗çc'
+ok 237 - Khung giß╗¥ ngo├ái activeSlots b├ío 'Ngo├ái giß╗¥ l├ám viß╗çc'
+  ---
+  duration_ms: 1.354
+  type: 'test'
+  ...
+# Subtest: Chß║╖n cß║ú ng├áy (ALL) giß╗» nguy├¬n l├╜ do v├á blockedSlotId
+ok 238 - Chß║╖n cß║ú ng├áy (ALL) giß╗» nguy├¬n l├╜ do v├á blockedSlotId
+  ---
+  duration_ms: 4.2743
+  type: 'test'
+  ...
+# Subtest: Chß║╖n 1 khung giß╗¥ chß╗ë ß║únh h╞░ß╗ƒng ─æ├║ng khung ─æ├│
+ok 239 - Chß║╖n 1 khung giß╗¥ chß╗ë ß║únh h╞░ß╗ƒng ─æ├║ng khung ─æ├│
+  ---
+  duration_ms: 1.3279
+  type: 'test'
+  ...
+# Subtest: ╞»u ti├¬n: ng├áy nghß╗ë thß║»ng cß║ú chß║╖n giß╗¥ v├á buß╗òi ─æ├ú ─æß║╖t
+ok 240 - ╞»u ti├¬n: ng├áy nghß╗ë thß║»ng cß║ú chß║╖n giß╗¥ v├á buß╗òi ─æ├ú ─æß║╖t
+  ---
+  duration_ms: 1.2124
+  type: 'test'
+  ...
+# Subtest: ╞»u ti├¬n: chß║╖n giß╗¥ thß║»ng buß╗òi ─æ├ú ─æß║╖t
+ok 241 - ╞»u ti├¬n: chß║╖n giß╗¥ thß║»ng buß╗òi ─æ├ú ─æß║╖t
+  ---
+  duration_ms: 1.2475
+  type: 'test'
+  ...
+# Subtest: PT thß║Ñy t├¬n ng╞░ß╗¥i ─æ├ú ─æß║╖t, CLIENT chß╗ë thß║Ñy '─É├ú c├│ lß╗ïch'
+ok 242 - PT thß║Ñy t├¬n ng╞░ß╗¥i ─æ├ú ─æß║╖t, CLIENT chß╗ë thß║Ñy '─É├ú c├│ lß╗ïch'
+  ---
+  duration_ms: 1.7025
+  type: 'test'
+  ...
+# Subtest: Truy vß║Ñn buß╗òi tß║¡p d├╣ng ng├áy chuß║⌐n, chß╗ë loß║íi buß╗òi ─æ├ú hß╗ºy/vß║»ng v├á buß╗òi ─æang ─æß╗òi
+ok 243 - Truy vß║Ñn buß╗òi tß║¡p d├╣ng ng├áy chuß║⌐n, chß╗ë loß║íi buß╗òi ─æ├ú hß╗ºy/vß║»ng v├á buß╗òi ─æang ─æß╗òi
+  ---
+  duration_ms: 4.2476
+  type: 'test'
+  ...
+# Subtest: Chß║╖n ng├áy 'H├┤m nay' d├╣ng ng├áy chuß║⌐n theo m├║i giß╗¥ Viß╗çt Nam
+ok 244 - Chß║╖n ng├áy 'H├┤m nay' d├╣ng ng├áy chuß║⌐n theo m├║i giß╗¥ Viß╗çt Nam
+  ---
+  duration_ms: 1.3511
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable cho qua khung giß╗¥ trß╗æng
+ok 245 - assertSlotBookable cho qua khung giß╗¥ trß╗æng
+  ---
+  duration_ms: 1.4317
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable n├⌐m 409 ─æ├║ng th├┤ng b├ío khi ─æ├ú c├│ ng╞░ß╗¥i ─æß║╖t
+ok 246 - assertSlotBookable n├⌐m 409 ─æ├║ng th├┤ng b├ío khi ─æ├ú c├│ ng╞░ß╗¥i ─æß║╖t
+  ---
+  duration_ms: 2.2262
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable n├⌐m 409 k├¿m l├╜ do khi PT chß║╖n giß╗¥
+ok 247 - assertSlotBookable n├⌐m 409 k├¿m l├╜ do khi PT chß║╖n giß╗¥
+  ---
+  duration_ms: 0.8588
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable n├⌐m 400 khi khung giß╗¥ kh├┤ng thuß╗Öc 7 khung chuß║⌐n
+ok 248 - assertSlotBookable n├⌐m 400 khi khung giß╗¥ kh├┤ng thuß╗Öc 7 khung chuß║⌐n
+  ---
+  duration_ms: 3.4725
+  type: 'test'
+  ...
+# Subtest: calcInactiveDays l├ám tr├▓n xuß╗æng v├á kh├┤ng trß║ú sß╗æ ├óm
+ok 249 - calcInactiveDays l├ám tr├▓n xuß╗æng v├á kh├┤ng trß║ú sß╗æ ├óm
+  ---
+  duration_ms: 4.1333
+  type: 'test'
+  ...
+# Subtest: Ho├án th├ánh buß╗òi trß╗½ ─æ├║ng 1 buß╗òi, ghi log v├á ─æ├│ng PENDING
+ok 250 - Ho├án th├ánh buß╗òi trß╗½ ─æ├║ng 1 buß╗òi, ghi log v├á ─æ├│ng PENDING
+  ---
+  duration_ms: 5.9317
+  type: 'test'
+  ...
+# Subtest: Ho├án th├ánh buß╗òi lß║ºn 2 bß╗ï chß║╖n 400 v├á kh├┤ng ghi dß╗» liß╗çu
+ok 251 - Ho├án th├ánh buß╗òi lß║ºn 2 bß╗ï chß║╖n 400 v├á kh├┤ng ghi dß╗» liß╗çu
+  ---
+  duration_ms: 3.5983
+  type: 'test'
+  ...
+# Subtest: Ho├án th├ánh buß╗òi kh├┤ng tß╗ôn tß║íi trß║ú 404
+ok 252 - Ho├án th├ánh buß╗òi kh├┤ng tß╗ôn tß║íi trß║ú 404
+  ---
+  duration_ms: 1.16
+  type: 'test'
+  ...
+# Subtest: D├╣ng hß║┐t g├│i th├¼ trß║íng th├íi hß╗ìc vi├¬n tß╗▒ chuyß╗ân 'Hß║┐t hß║ín' v├á lastWorkoutDate theo ng├áy buß╗òi
+ok 253 - D├╣ng hß║┐t g├│i th├¼ trß║íng th├íi hß╗ìc vi├¬n tß╗▒ chuyß╗ân 'Hß║┐t hß║ín' v├á lastWorkoutDate theo ng├áy buß╗òi
+  ---
+  duration_ms: 1.1981
+  type: 'test'
+  ...
+# Subtest: Ho├án th├ánh ─æ╞░ß╗úc ph├⌐p bß║Ñt kß╗│ l├║c n├áo khi buß╗òi c├▓n Sß║»p tß╗¢i
+ok 254 - Ho├án th├ánh ─æ╞░ß╗úc ph├⌐p bß║Ñt kß╗│ l├║c n├áo khi buß╗òi c├▓n Sß║»p tß╗¢i
+  ---
+  duration_ms: 1.2341
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú hß╗ºy hoß║╖c vß║»ng mß║╖t
+ok 255 - Kh├┤ng ho├án th├ánh buß╗òi ─æ├ú hß╗ºy hoß║╖c vß║»ng mß║╖t
+  ---
+  duration_ms: 3.2264
+  type: 'test'
+  ...
+# Subtest: Ho├án th├ánh muß╗Ön buß╗òi c┼⌐ h╞ín kh├┤ng l├╣i lastWorkoutDate
+ok 256 - Ho├án th├ánh muß╗Ön buß╗òi c┼⌐ h╞ín kh├┤ng l├╣i lastWorkoutDate
+  ---
+  duration_ms: 1.6659
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng thß╗â hß╗ºy buß╗òi tß║¡p ─æ├ú ho├án th├ánh
+ok 257 - Kh├┤ng thß╗â hß╗ºy buß╗òi tß║¡p ─æ├ú ho├án th├ánh
+  ---
+  duration_ms: 1.4851
+  type: 'test'
+  ...
+# Subtest: Hß╗ºy hß╗úp lß╗ç tr╞░ß╗¢c khi bß║»t ─æß║ºu v├á ─æ├│ng PENDING
+ok 258 - Hß╗ºy hß╗úp lß╗ç tr╞░ß╗¢c khi bß║»t ─æß║ºu v├á ─æ├│ng PENDING
+  ---
+  duration_ms: 1.338
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng hß╗ºy sau khi bß║»t ─æß║ºu; kh├┤ng ghi vß║»ng tr╞░ß╗¢c khi kß║┐t th├║c
+ok 259 - Kh├┤ng hß╗ºy sau khi bß║»t ─æß║ºu; kh├┤ng ghi vß║»ng tr╞░ß╗¢c khi kß║┐t th├║c
+  ---
+  duration_ms: 1.4215
+  type: 'test'
+  ...
+# Subtest: Dashboard chß╗ë cß║únh b├ío kh├ích '─Éang tß║¡p' ch╞░a tß║¡p tß╗½ 7 ng├áy theo ng├áy tß║¡p/createdAt
+ok 260 - Dashboard chß╗ë cß║únh b├ío kh├ích '─Éang tß║¡p' ch╞░a tß║¡p tß╗½ 7 ng├áy theo ng├áy tß║¡p/createdAt
+  ---
+  duration_ms: 5.8641
+  type: 'test'
+  ...
+# Subtest: Cß║¡p nhß║¡t lß╗ïch l├ám viß╗çc ─æ├▓i ─æ├║ng 7 thß╗⌐, n├⌐m 400 nß║┐u thiß║┐u/tr├╣ng
+ok 261 - Cß║¡p nhß║¡t lß╗ïch l├ám viß╗çc ─æ├▓i ─æ├║ng 7 thß╗⌐, n├⌐m 400 nß║┐u thiß║┐u/tr├╣ng
+  ---
+  duration_ms: 1.9836
+  type: 'test'
+  ...
+# Subtest: Cß║¡p nhß║¡t hß╗úp lß╗ç upsert ─æß╗º 7 d├▓ng trong mß╗Öt transaction
+ok 262 - Cß║¡p nhß║¡t hß╗úp lß╗ç upsert ─æß╗º 7 d├▓ng trong mß╗Öt transaction
+  ---
+  duration_ms: 2.5014
+  type: 'test'
+  ...
+# Subtest: Chß║╖n tr├╣ng ng├áy + giß╗¥ trß║ú 409 vß╗¢i th├┤ng b├ío quen thuß╗Öc
+ok 263 - Chß║╖n tr├╣ng ng├áy + giß╗¥ trß║ú 409 vß╗¢i th├┤ng b├ío quen thuß╗Öc
+  ---
+  duration_ms: 2.3938
+  type: 'test'
+  ...
+# Subtest: Chß║╖n ng├áy d├╣ng l├╜ do mß║╖c ─æß╗ïnh khi l├╜ do rß╗ùng
+ok 264 - Chß║╖n ng├áy d├╣ng l├╜ do mß║╖c ─æß╗ïnh khi l├╜ do rß╗ùng
+  ---
+  duration_ms: 1.5358
+  type: 'test'
+  ...
+# Subtest: DAY_LABELS ├ính xß║í ─æ├║ng quy ╞░ß╗¢c JS: 0=CN, 1=T2 ... 6=T7
+ok 265 - DAY_LABELS ├ính xß║í ─æ├║ng quy ╞░ß╗¢c JS: 0=CN, 1=T2 ... 6=T7
+  ---
+  duration_ms: 4.67
+  type: 'test'
+  ...
+# Subtest: getVietnamToday khß╗¢p ng├áy thß║¡t ß╗ƒ m├║i giß╗¥ Asia/Ho_Chi_Minh
+ok 266 - getVietnamToday khß╗¢p ng├áy thß║¡t ß╗ƒ m├║i giß╗¥ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 4.2957
+  type: 'test'
+  ...
+# Subtest: getVietnamTomorrow khß╗¢p ng├áy mai thß║¡t ß╗ƒ m├║i giß╗¥ Asia/Ho_Chi_Minh
+ok 267 - getVietnamTomorrow khß╗¢p ng├áy mai thß║¡t ß╗ƒ m├║i giß╗¥ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 1.4467
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel t├¡nh ─æ├║ng thß╗⌐ cho c├íc ng├áy ─æ├ú biß║┐t
+ok 268 - resolveDateLabel t├¡nh ─æ├║ng thß╗⌐ cho c├íc ng├áy ─æ├ú biß║┐t
+  ---
+  duration_ms: 1.2908
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chuß║⌐n h├│a ng├áy thiß║┐u sß╗æ 0 th├ánh DD/MM/YYYY
+ok 269 - resolveDateLabel chuß║⌐n h├│a ng├áy thiß║┐u sß╗æ 0 th├ánh DD/MM/YYYY
+  ---
+  duration_ms: 2.3322
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chß║Ñp nhß║¡n n─âm nhuß║¡n thß║¡t 29/02/2028
+ok 270 - resolveDateLabel chß║Ñp nhß║¡n n─âm nhuß║¡n thß║¡t 29/02/2028
+  ---
+  duration_ms: 1.3586
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tß╗½ chß╗æi ng├áy kh├┤ng c├│ thß║¡t 29/02/2027
+ok 271 - resolveDateLabel tß╗½ chß╗æi ng├áy kh├┤ng c├│ thß║¡t 29/02/2027
+  ---
+  duration_ms: 2.1164
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tß╗½ chß╗æi 31/02 v├á 00/01
+ok 272 - resolveDateLabel tß╗½ chß╗æi 31/02 v├á 00/01
+  ---
+  duration_ms: 0.8343
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tß╗½ chß╗æi nh├ún sai ─æß╗ïnh dß║íng
+ok 273 - resolveDateLabel tß╗½ chß╗æi nh├ún sai ─æß╗ïnh dß║íng
+  ---
+  duration_ms: 1.8427
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('H├┤m nay') trß║ú ─æ├║ng ng├áy h├┤m nay v├á nh├ún thß╗⌐
+ok 274 - resolveDateLabel('H├┤m nay') trß║ú ─æ├║ng ng├áy h├┤m nay v├á nh├ún thß╗⌐
+  ---
+  duration_ms: 0.9187
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Ng├áy mai') trß║ú ─æ├║ng ng├áy mai
+ok 275 - resolveDateLabel('Ng├áy mai') trß║ú ─æ├║ng ng├áy mai
+  ---
+  duration_ms: 0.5708
+  type: 'test'
+  ...
+# Subtest: getSameDayLabels gß╗Öp nh├ún t╞░╞íng ─æß╗æi c├╣ng trß╗Å mß╗Öt ng├áy
+ok 276 - getSameDayLabels gß╗Öp nh├ún t╞░╞íng ─æß╗æi c├╣ng trß╗Å mß╗Öt ng├áy
+  ---
+  duration_ms: 1.5301
+  type: 'test'
+  ...
+# Subtest: Frontend kh├┤ng c├▓n ng├áy hardcode 2026-10-15/2026-10-16
+ok 277 - Frontend kh├┤ng c├▓n ng├áy hardcode 2026-10-15/2026-10-16
+  ---
+  duration_ms: 9.5241
+  type: 'test'
+  ...
+# Subtest: Frontend d├╣ng helper ng├áy Viß╗çt Nam v├á kh├┤ng d├╣ng "Cß║ºn nhß║»c lß╗ïch" trong badge/filter/c├┤ng thß╗⌐c
+ok 278 - Frontend d├╣ng helper ng├áy Viß╗çt Nam v├á kh├┤ng d├╣ng "Cß║ºn nhß║»c lß╗ïch" trong badge/filter/c├┤ng thß╗⌐c
+  ---
+  duration_ms: 5.8179
+  type: 'test'
+  ...
+# Subtest: Frontend c├│ trß║íng th├íi nhß║»c ri├¬ng v├á hß╗ù trß╗ú INVALIDATED
+ok 279 - Frontend c├│ trß║íng th├íi nhß║»c ri├¬ng v├á hß╗ù trß╗ú INVALIDATED
+  ---
+  duration_ms: 1.9664
+  type: 'test'
+  ...
+# Subtest: Seed kh├┤ng c├▓n ng├áy mß║½u cß╗æ ─æß╗ïnh hoß║╖c trß║íng th├íi Cß║ºn nhß║»c lß╗ïch l├ám dß╗» liß╗çu seed
+ok 280 - Seed kh├┤ng c├▓n ng├áy mß║½u cß╗æ ─æß╗ïnh hoß║╖c trß║íng th├íi Cß║ºn nhß║»c lß╗ïch l├ám dß╗» liß╗çu seed
+  ---
+  duration_ms: 0.889
+  type: 'test'
+  ...
+# Subtest: Quy ─æß╗òi 'H├┤m nay' th├ánh ng├áy tuyß╗çt ─æß╗æi theo giß╗¥ Viß╗çt Nam
+ok 281 - Quy ─æß╗òi 'H├┤m nay' th├ánh ng├áy tuyß╗çt ─æß╗æi theo giß╗¥ Viß╗çt Nam
+  ---
+  duration_ms: 3.8428
+  type: 'test'
+  ...
+# Subtest: Quy ─æß╗òi 'Ng├áy mai' th├ánh ng├áy tuyß╗çt ─æß╗æi theo giß╗¥ Viß╗çt Nam
+ok 282 - Quy ─æß╗òi 'Ng├áy mai' th├ánh ng├áy tuyß╗çt ─æß╗æi theo giß╗¥ Viß╗çt Nam
+  ---
+  duration_ms: 0.9804
+  type: 'test'
+  ...
+# Subtest: Ng├áy quy ─æß╗òi kh├┤ng ─æß╗òi ├╜ ngh─⌐a khi qua nß╗¡a ─æ├¬m
+ok 283 - Ng├áy quy ─æß╗òi kh├┤ng ─æß╗òi ├╜ ngh─⌐a khi qua nß╗¡a ─æ├¬m
+  ---
+  duration_ms: 0.7107
+  type: 'test'
+  ...
+# Subtest: Chuyß╗ân ─æß╗òi YYYY-MM-DD <-> PostgreSQL DATE kh├┤ng lß╗çch m├║i giß╗¥
+ok 284 - Chuyß╗ân ─æß╗òi YYYY-MM-DD <-> PostgreSQL DATE kh├┤ng lß╗çch m├║i giß╗¥
+  ---
+  duration_ms: 0.8699
+  type: 'test'
+  ...
+# Subtest: T├¡nh thß╗¥i ─æiß╗âm bß║»t ─æß║ºu/kß║┐t th├║c khung giß╗¥ theo giß╗¥ Viß╗çt Nam
+ok 285 - T├¡nh thß╗¥i ─æiß╗âm bß║»t ─æß║ºu/kß║┐t th├║c khung giß╗¥ theo giß╗¥ Viß╗çt Nam
+  ---
+  duration_ms: 0.742
+  type: 'test'
+  ...
+# Subtest: T├¡nh tuß║ºn thß╗⌐ Hai - Chß╗º nhß║¡t theo giß╗¥ Viß╗çt Nam
+ok 286 - T├¡nh tuß║ºn thß╗⌐ Hai - Chß╗º nhß║¡t theo giß╗¥ Viß╗çt Nam
+  ---
+  duration_ms: 0.4771
+  type: 'test'
+  ...
+# Subtest: Tß╗½ chß╗æi ng├áy kh├┤ng hß╗úp lß╗ç
+ok 287 - Tß╗½ chß╗æi ng├áy kh├┤ng hß╗úp lß╗ç
+  ---
+  duration_ms: 2.376
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel t╞░╞íng th├¡ch c┼⌐ vß║½n trß║ú ─æ├║ng shape
+ok 288 - resolveDateLabel t╞░╞íng th├¡ch c┼⌐ vß║½n trß║ú ─æ├║ng shape
+  ---
+  duration_ms: 2.593
+  type: 'test'
+  ...
+# Subtest: Nhß║»c lß╗ïch chß╗ë ─æß╗òi reminderStatus, kh├┤ng ─æß╗òi business status
+ok 289 - Nhß║»c lß╗ïch chß╗ë ─æß╗òi reminderStatus, kh├┤ng ─æß╗òi business status
+  ---
+  duration_ms: 5.4404
+  type: 'test'
+  ...
+# Subtest: Gß╗¡i lß║╖p nhß║»c lß╗ïch kh├┤ng tß║ío th├¬m log x├íc nhß║¡n
+ok 290 - Gß╗¡i lß║╖p nhß║»c lß╗ïch kh├┤ng tß║ío th├¬m log x├íc nhß║¡n
+  ---
+  duration_ms: 0.7651
+  type: 'test'
+  ...
+# Subtest: Kh├┤ng nhß║»c buß╗òi tß║¡p c├│ trß║íng th├íi legacy/kh├┤ng phß║úi Sß║»p tß╗¢i
+ok 291 - Kh├┤ng nhß║»c buß╗òi tß║¡p c├│ trß║íng th├íi legacy/kh├┤ng phß║úi Sß║»p tß╗¢i
+  ---
+  duration_ms: 1.3425
+  type: 'test'
+  ...
+# Subtest: Ghi ch├║ nß╗Öi bß╗Ö ─æ╞░ß╗úc ph├ón loß║íi INTERNAL_NOTE v├á kh├┤ng cß║¡p nhß║¡t lastInteractionAt
+ok 292 - Ghi ch├║ nß╗Öi bß╗Ö ─æ╞░ß╗úc ph├ón loß║íi INTERNAL_NOTE v├á kh├┤ng cß║¡p nhß║¡t lastInteractionAt
+  ---
+  duration_ms: 0.7304
+  type: 'test'
+  ...
+# Subtest: PT hiß╗ân thß╗ï ─æß╗º 4 trß║íng th├íi y├¬u cß║ºu, l├╜ do tß╗½ chß╗æi v├á l├╜ do hß║┐t hiß╗çu lß╗▒c
+ok 293 - PT hiß╗ân thß╗ï ─æß╗º 4 trß║íng th├íi y├¬u cß║ºu, l├╜ do tß╗½ chß╗æi v├á l├╜ do hß║┐t hiß╗çu lß╗▒c
+  ---
+  duration_ms: 4.5652
+  type: 'test'
+  ...
+# Subtest: PT bß║»t buß╗Öc nhß║¡p l├╜ do tß╗½ chß╗æi v├á chß║╖n gß╗¡i lß║╖p
+ok 294 - PT bß║»t buß╗Öc nhß║¡p l├╜ do tß╗½ chß╗æi v├á chß║╖n gß╗¡i lß║╖p
+  ---
+  duration_ms: 1.7195
+  type: 'test'
+  ...
+# Subtest: Hß╗ìc vi├¬n kh├┤ng gß╗¡i y├¬u cß║ºu khi buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c ─æ├ú c├│ PENDING
+ok 295 - Hß╗ìc vi├¬n kh├┤ng gß╗¡i y├¬u cß║ºu khi buß╗òi ─æ├ú bß║»t ─æß║ºu hoß║╖c ─æ├ú c├│ PENDING
+  ---
+  duration_ms: 2.7677
+  type: 'test'
+  ...
+# Subtest: DTO v├á service tß╗½ chß╗æi bß║»t buß╗Öc l├╜ do sau khi trim
+ok 296 - DTO v├á service tß╗½ chß╗æi bß║»t buß╗Öc l├╜ do sau khi trim
+  ---
+  duration_ms: 1.4428
+  type: 'test'
+  ...
+# Subtest: Frontend hiß╗ân thß╗ï mß║¡t khß║⌐u khß╗ƒi tß║ío mß╗Öt lß║ºn, hß╗ù trß╗ú sao ch├⌐p, kh├┤ng l╞░u persistent storage
+ok 297 - Frontend hiß╗ân thß╗ï mß║¡t khß║⌐u khß╗ƒi tß║ío mß╗Öt lß║ºn, hß╗ù trß╗ú sao ch├⌐p, kh├┤ng l╞░u persistent storage
+  ---
+  duration_ms: 3.1347
+  type: 'test'
+  ...
+# Subtest: Frontend gia hß║ín g├│i ri├¬ng v├á kh├┤ng c├▓n sß╗¡a trß╗▒c tiß║┐p packageTotal/packageUsed
+ok 298 - Frontend gia hß║ín g├│i ri├¬ng v├á kh├┤ng c├▓n sß╗¡a trß╗▒c tiß║┐p packageTotal/packageUsed
+  ---
+  duration_ms: 4.5374
+  type: 'test'
+  ...
+# Subtest: Frontend hiß╗ân thß╗ï lß╗ùi buß╗òi cß║ºn xß╗¡ l├╜ tr╞░ß╗¢c khi l╞░u trß╗» v├á chß║╖n submit lß║╖p
+ok 299 - Frontend hiß╗ân thß╗ï lß╗ùi buß╗òi cß║ºn xß╗¡ l├╜ tr╞░ß╗¢c khi l╞░u trß╗» v├á chß║╖n submit lß║╖p
+  ---
+  duration_ms: 1.4692
+  type: 'test'
+  ...
+# Subtest: Backend d├╣ng shared phone helper, mß║¡t khß║⌐u random an to├án v├á guard kiß╗âm tra DB
+ok 300 - Backend d├╣ng shared phone helper, mß║¡t khß║⌐u random an to├án v├á guard kiß╗âm tra DB
+  ---
+  duration_ms: 2.1567
+  type: 'test'
+  ...
+# Subtest: Mß╗ƒ Zalo t├ích khß╗Åi x├íc nhß║¡n li├¬n hß╗ç, x├íc nhß║¡n gß╗¡i ─æ├║ng zaloRevision
+ok 301 - Mß╗ƒ Zalo t├ích khß╗Åi x├íc nhß║¡n li├¬n hß╗ç, x├íc nhß║¡n gß╗¡i ─æ├║ng zaloRevision
+  ---
+  duration_ms: 7.9641
+  type: 'test'
+  ...
+# Subtest: Dashboard frontend d├╣ng sß╗æ liß╗çu backend, kh├┤ng hardcode v├á hiß╗ân thß╗ï cß║únh b├ío/contact ─æ├║ng
+ok 302 - Dashboard frontend d├╣ng sß╗æ liß╗çu backend, kh├┤ng hardcode v├á hiß╗ân thß╗ï cß║únh b├ío/contact ─æ├║ng
+  ---
+  duration_ms: 1.1688
+  type: 'test'
+  ...
+# Subtest: InBody frontend validate 0ΓÇô100, chß║╖n submit lß║╖p v├á kh├┤ng tß║ío dß╗» liß╗çu giß║ú
+ok 303 - InBody frontend validate 0ΓÇô100, chß║╖n submit lß║╖p v├á kh├┤ng tß║ío dß╗» liß╗çu giß║ú
+  ---
+  duration_ms: 1.1264
+  type: 'test'
+  ...
+# Subtest: Ghi ch├║ nß╗Öi bß╗Ö hiß╗ân thß╗ï loß║íi r├╡ r├áng, kh├┤ng tß╗▒ ph├ón loß║íi log legacy
+ok 304 - Ghi ch├║ nß╗Öi bß╗Ö hiß╗ân thß╗ï loß║íi r├╡ r├áng, kh├┤ng tß╗▒ ph├ón loß║íi log legacy
+  ---
+  duration_ms: 1.3929
+  type: 'test'
+  ...
+# Subtest: Client Portal hiß╗ân thß╗ï t├ích biß╗çt c├▓n lß║íi / ─æ├ú ─æß║╖t / c├│ thß╗â ─æß║╖t v├á buß╗òi qu├í giß╗¥
+ok 305 - Client Portal hiß╗ân thß╗ï t├ích biß╗çt c├▓n lß║íi / ─æ├ú ─æß║╖t / c├│ thß╗â ─æß║╖t v├á buß╗òi qu├í giß╗¥
+  ---
+  duration_ms: 3.6974
+  type: 'test'
+  ...
+# Subtest: Lß╗ïch sß╗¡ y├¬u cß║ºu ─æß╗òi lß╗ïch mß║╖c ─æß╗ïnh thu gß╗ìn, ß╗ƒ cuß╗æi trang, n├║t ─æ├║ng nh├ún v├á kh├┤ng tß╗▒ mß╗ƒ khi xß╗¡ l├╜
+ok 306 - Lß╗ïch sß╗¡ y├¬u cß║ºu ─æß╗òi lß╗ïch mß║╖c ─æß╗ïnh thu gß╗ìn, ß╗ƒ cuß╗æi trang, n├║t ─æ├║ng nh├ún v├á kh├┤ng tß╗▒ mß╗ƒ khi xß╗¡ l├╜
+  ---
+  duration_ms: 1.8535
+  type: 'test'
+  ...
+# Subtest: Backend UC-08/UC-09/UC-10/UC-07 d├╣ng chung logic v├á kh├┤ng tß║ío bß║úng/dependency mß╗¢i
+ok 307 - Backend UC-08/UC-09/UC-10/UC-07 d├╣ng chung logic v├á kh├┤ng tß║ío bß║úng/dependency mß╗¢i
+  ---
+  duration_ms: 2.3171
+  type: 'test'
+  ...
+# Subtest: AUD-01: kh├┤ng c├▓n chß╗ënh sß╗¡a/x├│a ghi ch├║ buß╗òi tß║¡p local-only hoß║╖c b├ío l╞░u giß║ú
+ok 308 - AUD-01: kh├┤ng c├▓n chß╗ënh sß╗¡a/x├│a ghi ch├║ buß╗òi tß║¡p local-only hoß║╖c b├ío l╞░u giß║ú
+  ---
+  duration_ms: 7.5388
+  type: 'test'
+  ...
+# Subtest: AUD-02: InBody UI/payload chß╗ë d├╣ng c├íc tr╞░ß╗¥ng ─æ╞░ß╗úc l╞░u, chiß╗üu cao chß╗ë hß╗ù trß╗ú BMI
+ok 309 - AUD-02: InBody UI/payload chß╗ë d├╣ng c├íc tr╞░ß╗¥ng ─æ╞░ß╗úc l╞░u, chiß╗üu cao chß╗ë hß╗ù trß╗ú BMI
+  ---
+  duration_ms: 2.5482
+  type: 'test'
+  ...
+# Subtest: AUD-03/10: ReschedulePanel d├╣ng API availability, kh├┤ng fallback/keywords lß╗ùi; c├│ busy guards
+ok 310 - AUD-03/10: ReschedulePanel d├╣ng API availability, kh├┤ng fallback/keywords lß╗ùi; c├│ busy guards
+  ---
+  duration_ms: 4.3298
+  type: 'test'
+  ...
+# Subtest: AUD-04: interaction mutation bß╗ï giß╗¢i hß║ín theo loß║íi log v├á archived ß╗ƒ cß║ú backend/frontend
+ok 311 - AUD-04: interaction mutation bß╗ï giß╗¢i hß║ín theo loß║íi log v├á archived ß╗ƒ cß║ú backend/frontend
+  ---
+  duration_ms: 1.7557
+  type: 'test'
+  ...
+# Subtest: AUD-05: GET work-schedule chß╗ë PT; client portal kh├┤ng gß╗ìi work-schedule
+ok 312 - AUD-05: GET work-schedule chß╗ë PT; client portal kh├┤ng gß╗ìi work-schedule
+  ---
+  duration_ms: 2.2095
+  type: 'test'
+  ...
+# Subtest: AUD-06: bulk seed/reset ─æ├ú bß╗ï v├┤ hiß╗çu h├│a ß╗ƒ UI/API; seed fixture c├│ ph├ón loß║íi v├á invariant
+ok 313 - AUD-06: bulk seed/reset ─æ├ú bß╗ï v├┤ hiß╗çu h├│a ß╗ƒ UI/API; seed fixture c├│ ph├ón loß║íi v├á invariant
+  ---
+  duration_ms: 2.333
+  type: 'test'
+  ...
+# Subtest: AUD-11: backend validate clientId=0/├óm, reject empty InBody PATCH, API .env.example an to├án
+ok 314 - AUD-11: backend validate clientId=0/├óm, reject empty InBody PATCH, API .env.example an to├án
+  ---
+  duration_ms: 0.9919
+  type: 'test'
+  ...
+# Subtest: Chuß║⌐n h├│a sß╗æ ─æiß╗çn thoß║íi hß╗úp lß╗ç: khoß║úng trß║»ng, dß║Ñu chß║Ñm, gß║ích ngang v├á +84
+ok 315 - Chuß║⌐n h├│a sß╗æ ─æiß╗çn thoß║íi hß╗úp lß╗ç: khoß║úng trß║»ng, dß║Ñu chß║Ñm, gß║ích ngang v├á +84
+  ---
+  duration_ms: 1.8238
+  type: 'test'
+  ...
+# Subtest: Tß╗½ chß╗æi sß╗æ ─æiß╗çn thoß║íi kh├┤ng hß╗úp lß╗ç, kh├┤ng tß╗▒ suy ─æo├ín/sß╗¡a sai
+ok 316 - Tß╗½ chß╗æi sß╗æ ─æiß╗çn thoß║íi kh├┤ng hß╗úp lß╗ç, kh├┤ng tß╗▒ suy ─æo├ín/sß╗¡a sai
+  ---
+  duration_ms: 1.7276
+  type: 'test'
+  ...
+1..316
+# tests 316
+# suites 0
+# pass 314
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18797.1978

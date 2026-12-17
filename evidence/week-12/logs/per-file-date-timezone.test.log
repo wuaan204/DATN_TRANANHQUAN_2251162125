@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+ok 1 - DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+  ---
+  duration_ms: 2.8528
+  type: 'test'
+  ...
+# Subtest: getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+ok 2 - getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 1.9145
+  type: 'test'
+  ...
+# Subtest: getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+ok 3 - getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 0.6194
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tính đúng thứ cho các ngày đã biết
+ok 4 - resolveDateLabel tính đúng thứ cho các ngày đã biết
+  ---
+  duration_ms: 0.8062
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+ok 5 - resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+  ---
+  duration_ms: 0.4046
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+ok 6 - resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+  ---
+  duration_ms: 0.204
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối ngày không có thật 29/02/2027
+ok 7 - resolveDateLabel từ chối ngày không có thật 29/02/2027
+  ---
+  duration_ms: 1.0619
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối 31/02 và 00/01
+ok 8 - resolveDateLabel từ chối 31/02 và 00/01
+  ---
+  duration_ms: 0.3687
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối nhãn sai định dạng
+ok 9 - resolveDateLabel từ chối nhãn sai định dạng
+  ---
+  duration_ms: 0.645
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+ok 10 - resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+  ---
+  duration_ms: 0.4968
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Ngày mai') trả đúng ngày mai
+ok 11 - resolveDateLabel('Ngày mai') trả đúng ngày mai
+  ---
+  duration_ms: 0.2863
+  type: 'test'
+  ...
+# Subtest: getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+ok 12 - getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+  ---
+  duration_ms: 0.8981
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506.8429

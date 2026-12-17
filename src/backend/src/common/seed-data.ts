@@ -20,6 +20,7 @@ import {
   ymdToDisplayDate,
 } from '../sessions/date-utils';
 import {
+  INACTIVE_SESSION_STATUSES,
   REMINDER_STATUS,
   SESSION_STATUS,
   STANDARD_TIME_SLOTS,
@@ -221,12 +222,15 @@ const seedInteractionLogs: SeedInteraction[] = [
 ];
 
 // Tìm ngày làm việc gần nhất (theo lịch mặc định T2-T7, CN nghỉ) có đủ 3 khung giờ
-// còn ở tương lai so với `now`. Ưu tiên hôm nay nếu còn đủ 3 ca; nếu không sang
-// ngày làm việc kế tiếp và dùng 3 khung chuẩn đầu tiên.
-function pickSeedSessionPlan(now: Date): { ymd: string; slots: string[] } {
+// còn ở tương lai và chưa bị buổi tập của học viên khác chiếm.
+async function pickSeedSessionPlan(
+  prisma: SeedPrisma,
+  now: Date,
+): Promise<{ ymd: string; slots: string[] }> {
   const todayYmd = getVietnamTodayYmd(now);
+  const seedPhones = new Set(seedClients.map((client) => client.phone));
 
-  for (let offset = 0; offset < 14; offset += 1) {
+  for (let offset = 0; offset < 60; offset += 1) {
     const ymd = addDaysYmd(todayYmd, offset);
     const business = resolveBusinessDate(ymd, now);
     const schedule = DEFAULT_WORK_SCHEDULES.find(
@@ -242,21 +246,25 @@ function pickSeedSessionPlan(now: Date): { ymd: string; slots: string[] } {
         return false;
       }
     });
+    if (validSlots.length < 3) continue;
 
-    if (offset === 0) {
-      if (validSlots.length >= 3) {
-        return { ymd, slots: validSlots.slice(0, 3) };
-      }
-      continue;
-    }
-
-    if (schedule.activeSlots.length >= 3) {
-      return {
-        ymd,
-        slots: schedule.activeSlots
-          .filter((slot) => STANDARD_TIME_SLOTS.includes(slot))
-          .slice(0, 3),
-      };
+    // Bỏ qua buổi của chính 5 học viên seed (sẽ bị xoá/tạo lại), nhưng tôn trọng
+    // các buổi Sắp tới/Đã hoàn thành của học viên khác để không trùng khung giờ.
+    const occupyingSessions = await prisma.session.findMany({
+      where: {
+        sessionDateCanonical: toPrismaDate(ymd),
+        status: { notIn: [...INACTIVE_SESSION_STATUSES] },
+      },
+      include: { client: { select: { phone: true } } },
+    });
+    const occupiedTimes = new Set(
+      occupyingSessions
+        .filter((session) => !seedPhones.has(session.client.phone))
+        .map((session) => session.time),
+    );
+    const freeSlots = validSlots.filter((slot) => !occupiedTimes.has(slot));
+    if (freeSlots.length >= 3) {
+      return { ymd, slots: freeSlots.slice(0, 3) };
     }
   }
 
@@ -285,7 +293,7 @@ export async function seedDefaultClients(
 ): Promise<number> {
   // Băm mật khẩu demo của tài khoản seed ĐÚNG 1 LẦN cho cả 5 tài khoản mẫu
   const passwordHash = await hash(DEFAULT_PASSWORD, 10);
-  const sessionPlan = pickSeedSessionPlan(now);
+  const sessionPlan = await pickSeedSessionPlan(prisma, now);
 
   for (const client of seedClients) {
     // Tính theo thời điểm seed để inactiveDays giữ đúng ý nghĩa dữ liệu mẫu

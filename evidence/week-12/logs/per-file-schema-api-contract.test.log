@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: Đủ các endpoint cốt lõi của hợp đồng API
+ok 1 - Đủ các endpoint cốt lõi của hợp đồng API
+  ---
+  duration_ms: 1.9582
+  type: 'test'
+  ...
+# Subtest: Phân quyền ở mức controller/route đúng cho 2 vai trò
+ok 2 - Phân quyền ở mức controller/route đúng cho 2 vai trò
+  ---
+  duration_ms: 2.214
+  type: 'test'
+  ...
+# Subtest: Prisma dùng PostgreSQL và sinh Prisma Client
+ok 3 - Prisma dùng PostgreSQL và sinh Prisma Client
+  ---
+  duration_ms: 0.4647
+  type: 'test'
+  ...
+# Subtest: Đủ 8 model lõi của hệ thống 2 vai trò
+ok 4 - Đủ 8 model lõi của hệ thống 2 vai trò
+  ---
+  duration_ms: 1.6439
+  type: 'test'
+  ...
+# Subtest: Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+ok 5 - Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+  ---
+  duration_ms: 0.622
+  type: 'test'
+  ...
+# Subtest: Session liên kết Client với onDelete Cascade và có dateLabel/time
+ok 6 - Session liên kết Client với onDelete Cascade và có dateLabel/time
+  ---
+  duration_ms: 0.4264
+  type: 'test'
+  ...
+# Subtest: InBodyRecord lưu đủ 4 chỉ số float
+ok 7 - InBodyRecord lưu đủ 4 chỉ số float
+  ---
+  duration_ms: 0.497
+  type: 'test'
+  ...
+# Subtest: InteractionLog có nội dung và việc cần làm tiếp theo
+ok 8 - InteractionLog có nội dung và việc cần làm tiếp theo
+  ---
+  duration_ms: 0.454
+  type: 'test'
+  ...
+# Subtest: User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+ok 9 - User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+  ---
+  duration_ms: 0.6086
+  type: 'test'
+  ...
+# Subtest: RescheduleRequest có vòng đời PENDING mặc định + ptNote
+ok 10 - RescheduleRequest có vòng đời PENDING mặc định + ptNote
+  ---
+  duration_ms: 0.866
+  type: 'test'
+  ...
+# Subtest: WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+ok 11 - WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+  ---
+  duration_ms: 0.5481
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả đúng hợp đồng khi database sống
+ok 12 - GET /api/health trả đúng hợp đồng khi database sống
+  ---
+  duration_ms: 389.7781
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả 503 khi database không kết nối được
+ok 13 - GET /api/health trả 503 khi database không kết nối được
+  ---
+  duration_ms: 1.73
+  type: 'test'
+  ...
+# Subtest: 7 khung giờ backend và frontend giống hệt nhau
+ok 14 - 7 khung giờ backend và frontend giống hệt nhau
+  ---
+  duration_ms: 1.7965
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 594.0886

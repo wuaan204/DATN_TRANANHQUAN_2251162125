@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+ok 1 - B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+  ---
+  duration_ms: 884.8978
+  type: 'test'
+  ...
+# Subtest: B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+ok 2 - B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+  ---
+  duration_ms: 907.2362
+  type: 'test'
+  ...
+# Subtest: B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+ok 3 - B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+  ---
+  duration_ms: 4.4361
+  type: 'test'
+  ...
+# Subtest: B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+ok 4 - B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+  ---
+  duration_ms: 169.558
+  type: 'test'
+  ...
+# Subtest: B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+ok 5 - B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+  ---
+  duration_ms: 149.9261
+  type: 'test'
+  ...
+# Subtest: B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+ok 6 - B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+  ---
+  duration_ms: 39.5217
+  type: 'test'
+  ...
+# Subtest: B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+ok 7 - B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+  ---
+  duration_ms: 147.0961
+  type: 'test'
+  ...
+# Subtest: B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+ok 8 - B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+  ---
+  duration_ms: 32.6196
+  type: 'test'
+  ...
+# Subtest: B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+ok 9 - B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+  ---
+  duration_ms: 150.7164
+  type: 'test'
+  ...
+# Subtest: B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+ok 10 - B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+  ---
+  duration_ms: 16.982
+  type: 'test'
+  ...
+# Subtest: C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+ok 11 - C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+  ---
+  duration_ms: 26.1727
+  type: 'test'
+  ...
+# Subtest: C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+ok 12 - C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+  ---
+  duration_ms: 11.54
+  type: 'test'
+  ...
+# Subtest: C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+ok 13 - C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+  ---
+  duration_ms: 11.5906
+  type: 'test'
+  ...
+# Subtest: C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+ok 14 - C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+  ---
+  duration_ms: 6.6386
+  type: 'test'
+  ...
+# Subtest: C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+ok 15 - C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+  ---
+  duration_ms: 12.5348
+  type: 'test'
+  ...
+# Subtest: D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+ok 16 - D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+  ---
+  duration_ms: 119.1694
+  type: 'test'
+  ...
+# Subtest: D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+ok 17 - D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+  ---
+  duration_ms: 30.7577
+  type: 'test'
+  ...
+# Subtest: D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+ok 18 - D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+  ---
+  duration_ms: 15.552
+  type: 'test'
+  ...
+# Subtest: D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+ok 19 - D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+  ---
+  duration_ms: 21.6184
+  type: 'test'
+  ...
+# Subtest: D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+ok 20 - D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+  ---
+  duration_ms: 38.571
+  type: 'test'
+  ...
+# Subtest: D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+ok 21 - D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+  ---
+  duration_ms: 36.1044
+  type: 'test'
+  ...
+# Subtest: D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+ok 22 - D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+  ---
+  duration_ms: 13.5413
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4069.7469

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+ok 1 - C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+  ---
+  duration_ms: 265.2534
+  type: 'test'
+  ...
+# Subtest: C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+ok 2 - C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+  ---
+  duration_ms: 50.3169
+  type: 'test'
+  ...
+# Subtest: MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+ok 3 - MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+  ---
+  duration_ms: 11.9565
+  type: 'test'
+  ...
+# Subtest: MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+ok 4 - MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+  ---
+  duration_ms: 24.8398
+  type: 'test'
+  ...
+# Subtest: AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+ok 5 - AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+  ---
+  duration_ms: 98.3649
+  type: 'test'
+  ...
+# Subtest: AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+ok 6 - AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+  ---
+  duration_ms: 22.2385
+  type: 'test'
+  ...
+# Subtest: AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+ok 7 - AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+  ---
+  duration_ms: 20.6322
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1084.6879

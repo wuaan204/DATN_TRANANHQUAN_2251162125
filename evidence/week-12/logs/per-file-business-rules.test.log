@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: calcInactiveDays làm tròn xuống và không trả số âm
+ok 1 - calcInactiveDays làm tròn xuống và không trả số âm
+  ---
+  duration_ms: 2.4228
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+ok 2 - Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+  ---
+  duration_ms: 3.5828
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+ok 3 - Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+  ---
+  duration_ms: 1.37
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi không tồn tại trả 404
+ok 4 - Hoàn thành buổi không tồn tại trả 404
+  ---
+  duration_ms: 0.6264
+  type: 'test'
+  ...
+# Subtest: Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+ok 5 - Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+  ---
+  duration_ms: 0.5807
+  type: 'test'
+  ...
+# Subtest: Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+ok 6 - Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+  ---
+  duration_ms: 0.8074
+  type: 'test'
+  ...
+# Subtest: Không hoàn thành buổi đã hủy hoặc vắng mặt
+ok 7 - Không hoàn thành buổi đã hủy hoặc vắng mặt
+  ---
+  duration_ms: 0.8198
+  type: 'test'
+  ...
+# Subtest: Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+ok 8 - Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+  ---
+  duration_ms: 1.1778
+  type: 'test'
+  ...
+# Subtest: Không thể hủy buổi tập đã hoàn thành
+ok 9 - Không thể hủy buổi tập đã hoàn thành
+  ---
+  duration_ms: 1.3581
+  type: 'test'
+  ...
+# Subtest: Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+ok 10 - Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+  ---
+  duration_ms: 0.9487
+  type: 'test'
+  ...
+# Subtest: Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+ok 11 - Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+  ---
+  duration_ms: 0.6975
+  type: 'test'
+  ...
+# Subtest: Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+ok 12 - Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+  ---
+  duration_ms: 2.6544
+  type: 'test'
+  ...
+# Subtest: Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+ok 13 - Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+  ---
+  duration_ms: 0.8324
+  type: 'test'
+  ...
+# Subtest: Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+ok 14 - Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+  ---
+  duration_ms: 1.1211
+  type: 'test'
+  ...
+# Subtest: Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+ok 15 - Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+  ---
+  duration_ms: 1.6228
+  type: 'test'
+  ...
+# Subtest: Chặn ngày dùng lý do mặc định khi lý do rỗng
+ok 16 - Chặn ngày dùng lý do mặc định khi lý do rỗng
+  ---
+  duration_ms: 0.6646
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 586.8257

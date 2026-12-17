@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+ok 1 - Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+  ---
+  duration_ms: 141.0969
+  type: 'test'
+  ...
+# Subtest: Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+ok 2 - Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+  ---
+  duration_ms: 59.1509
+  type: 'test'
+  ...
+# Subtest: Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+ok 3 - Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+  ---
+  duration_ms: 29.0861
+  type: 'test'
+  ...
+# Subtest: Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+ok 4 - Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+  ---
+  duration_ms: 37.5832
+  type: 'test'
+  ...
+# Subtest: Availability Engine và BlockedSlot dùng ngày chuẩn
+ok 5 - Availability Engine và BlockedSlot dùng ngày chuẩn
+  ---
+  duration_ms: 84.1048
+  type: 'test'
+  ...
+# Subtest: Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+ok 6 - Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+  ---
+  duration_ms: 84.3588
+  type: 'test'
+  ...
+# Subtest: Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+ok 7 - Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+  ---
+  duration_ms: 15.0033
+  type: 'test'
+  ...
+# Subtest: CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+ok 8 - CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+  ---
+  duration_ms: 37.2426
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1303.8207

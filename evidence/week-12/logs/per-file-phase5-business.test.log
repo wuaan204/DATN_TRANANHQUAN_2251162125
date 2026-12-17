@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+ok 1 - A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+  ---
+  duration_ms: 213.5326
+  type: 'test'
+  ...
+# Subtest: A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+ok 2 - A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+  ---
+  duration_ms: 174.4945
+  type: 'test'
+  ...
+# Subtest: A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+ok 3 - A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+  ---
+  duration_ms: 16.9578
+  type: 'test'
+  ...
+# Subtest: A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+ok 4 - A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+  ---
+  duration_ms: 11.5877
+  type: 'test'
+  ...
+# Subtest: A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+ok 5 - A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+  ---
+  duration_ms: 25.6342
+  type: 'test'
+  ...
+# Subtest: A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+ok 6 - A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+  ---
+  duration_ms: 27.4377
+  type: 'test'
+  ...
+# Subtest: A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+ok 7 - A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+  ---
+  duration_ms: 27.4437
+  type: 'test'
+  ...
+# Subtest: A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+ok 8 - A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+  ---
+  duration_ms: 50.302
+  type: 'test'
+  ...
+# Subtest: A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+ok 9 - A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+  ---
+  duration_ms: 11.775
+  type: 'test'
+  ...
+# Subtest: A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+ok 10 - A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+  ---
+  duration_ms: 30.7159
+  type: 'test'
+  ...
+# Subtest: A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+ok 11 - A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+  ---
+  duration_ms: 34.2907
+  type: 'test'
+  ...
+# Subtest: B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+ok 12 - B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+  ---
+  duration_ms: 185.0419
+  type: 'test'
+  ...
+# Subtest: B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+ok 13 - B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+  ---
+  duration_ms: 36.9284
+  type: 'test'
+  ...
+# Subtest: B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+ok 14 - B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+  ---
+  duration_ms: 40.0727
+  type: 'test'
+  ...
+# Subtest: B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+ok 15 - B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+  ---
+  duration_ms: 59.0637
+  type: 'test'
+  ...
+# Subtest: B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+ok 16 - B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+  ---
+  duration_ms: 63.22
+  type: 'test'
+  ...
+# Subtest: B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+ok 17 - B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+  ---
+  duration_ms: 116.5964
+  type: 'test'
+  ...
+# Subtest: B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+ok 18 - B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+  ---
+  duration_ms: 36.4008
+  type: 'test'
+  ...
+# Subtest: C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+ok 19 - C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+  ---
+  duration_ms: 16.8432
+  type: 'test'
+  ...
+# Subtest: C2 — Ngày đo tương lai bị chặn
+ok 20 - C2 — Ngày đo tương lai bị chặn
+  ---
+  duration_ms: 8.5381
+  type: 'test'
+  ...
+# Subtest: C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+ok 21 - C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+  ---
+  duration_ms: 8.8489
+  type: 'test'
+  ...
+# Subtest: C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+ok 22 - C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+  ---
+  duration_ms: 32.4255
+  type: 'test'
+  ...
+# Subtest: C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+ok 23 - C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+  ---
+  duration_ms: 120.2765
+  type: 'test'
+  ...
+# Subtest: D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+ok 24 - D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+  ---
+  duration_ms: 81.1409
+  type: 'test'
+  ...
+# Subtest: D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+ok 25 - D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+  ---
+  duration_ms: 10.0136
+  type: 'test'
+  ...
+# Subtest: D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+ok 26 - D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+  ---
+  duration_ms: 13.6683
+  type: 'test'
+  ...
+# Subtest: D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+ok 27 - D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+  ---
+  duration_ms: 31.8052
+  type: 'test'
+  ...
+# Subtest: D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+ok 28 - D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+  ---
+  duration_ms: 14.8324
+  type: 'test'
+  ...
+# Subtest: E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+ok 29 - E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+  ---
+  duration_ms: 18.9593
+  type: 'test'
+  ...
+# Subtest: E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+ok 30 - E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+  ---
+  duration_ms: 51.29
+  type: 'test'
+  ...
+# Subtest: E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+ok 31 - E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+  ---
+  duration_ms: 35.7543
+  type: 'test'
+  ...
+# Subtest: E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+ok 32 - E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+  ---
+  duration_ms: 20.2572
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2578.9561

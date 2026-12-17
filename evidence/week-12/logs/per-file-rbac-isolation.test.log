@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: Route không khai báo @Roles chỉ cần đăng nhập
+ok 1 - Route không khai báo @Roles chỉ cần đăng nhập
+  ---
+  duration_ms: 2.2091
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') cho PT đi qua
+ok 2 - @Roles('PT') cho PT đi qua
+  ---
+  duration_ms: 0.3485
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') chặn CLIENT bằng 403
+ok 3 - @Roles('PT') chặn CLIENT bằng 403
+  ---
+  duration_ms: 1.5075
+  type: 'test'
+  ...
+# Subtest: @Roles('CLIENT') chặn PT bằng 403
+ok 4 - @Roles('CLIENT') chặn PT bằng 403
+  ---
+  duration_ms: 0.3765
+  type: 'test'
+  ...
+# Subtest: Thiếu request.user (chưa đăng nhập) trả 401
+ok 5 - Thiếu request.user (chưa đăng nhập) trả 401
+  ---
+  duration_ms: 0.5094
+  type: 'test'
+  ...
+# Subtest: Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+ok 6 - Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+  ---
+  duration_ms: 0.2375
+  type: 'test'
+  ...
+# Subtest: Controller reschedule-requests khai báo đúng @Roles cho từng route
+ok 7 - Controller reschedule-requests khai báo đúng @Roles cho từng route
+  ---
+  duration_ms: 1.6866
+  type: 'test'
+  ...
+# Subtest: CLIENT không gắn hồ sơ bị chặn 403
+ok 8 - CLIENT không gắn hồ sơ bị chặn 403
+  ---
+  duration_ms: 1.3659
+  type: 'test'
+  ...
+# Subtest: CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+ok 9 - CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+  ---
+  duration_ms: 2.1488
+  type: 'test'
+  ...
+# Subtest: Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+ok 10 - Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+  ---
+  duration_ms: 1.9636
+  type: 'test'
+  ...
+# Subtest: Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+ok 11 - Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+  ---
+  duration_ms: 1.4995
+  type: 'test'
+  ...
+# Subtest: Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+ok 12 - Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+  ---
+  duration_ms: 2.2146
+  type: 'test'
+  ...
+# Subtest: Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+ok 13 - Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+  ---
+  duration_ms: 0.9132
+  type: 'test'
+  ...
+# Subtest: Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+ok 14 - Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+  ---
+  duration_ms: 1.5017
+  type: 'test'
+  ...
+# Subtest: PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+ok 15 - PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+  ---
+  duration_ms: 1.4534
+  type: 'test'
+  ...
+# Subtest: PT duyệt lại yêu cầu đã xử lý bị chặn 400
+ok 16 - PT duyệt lại yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 0.4944
+  type: 'test'
+  ...
+# Subtest: PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+ok 17 - PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+  ---
+  duration_ms: 0.7319
+  type: 'test'
+  ...
+# Subtest: PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+ok 18 - PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+  ---
+  duration_ms: 1.2975
+  type: 'test'
+  ...
+# Subtest: PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+ok 19 - PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+  ---
+  duration_ms: 1.0872
+  type: 'test'
+  ...
+# Subtest: PT từ chối với lý do rỗng bị chặn 400
+ok 20 - PT từ chối với lý do rỗng bị chặn 400
+  ---
+  duration_ms: 0.6127
+  type: 'test'
+  ...
+# Subtest: PT từ chối yêu cầu đã xử lý bị chặn 400
+ok 21 - PT từ chối yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 0.505
+  type: 'test'
+  ...
+# Subtest: Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+ok 22 - Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+  ---
+  duration_ms: 1.3695
+  type: 'test'
+  ...
+# Subtest: Số buổi còn lại không âm khi gói đã vượt tổng
+ok 23 - Số buổi còn lại không âm khi gói đã vượt tổng
+  ---
+  duration_ms: 0.3622
+  type: 'test'
+  ...
+# Subtest: InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+ok 24 - InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+  ---
+  duration_ms: 0.3019
+  type: 'test'
+  ...
+# Subtest: Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+ok 25 - Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+  ---
+  duration_ms: 0.8629
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1316.2836

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+ok 1 - E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+  ---
+  duration_ms: 473.8222
+  type: 'test'
+  ...
+# Subtest: E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+ok 2 - E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+  ---
+  duration_ms: 41.9708
+  type: 'test'
+  ...
+# Subtest: E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+ok 3 - E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+  ---
+  duration_ms: 20.8975
+  type: 'test'
+  ...
+# Subtest: E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+ok 4 - E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+  ---
+  duration_ms: 45.251
+  type: 'test'
+  ...
+# Subtest: E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+ok 5 - E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+  ---
+  duration_ms: 45.4294
+  type: 'test'
+  ...
+# Subtest: E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+ok 6 - E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+  ---
+  duration_ms: 70.3353
+  type: 'test'
+  ...
+# Subtest: E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+ok 7 - E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+  ---
+  duration_ms: 62.8065
+  type: 'test'
+  ...
+# Subtest: E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+ok 8 - E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+  ---
+  duration_ms: 19.736
+  type: 'test'
+  ...
+# Subtest: E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+ok 9 - E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+  ---
+  duration_ms: 32.2355
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1399.4138

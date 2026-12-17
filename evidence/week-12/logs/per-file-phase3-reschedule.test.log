@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+ok 1 - UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+  ---
+  duration_ms: 145.8868
+  type: 'test'
+  ...
+# Subtest: UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+ok 2 - UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+  ---
+  duration_ms: 58.0398
+  type: 'test'
+  ...
+# Subtest: UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+ok 3 - UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+  ---
+  duration_ms: 27.0191
+  type: 'test'
+  ...
+# Subtest: UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+ok 4 - UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+  ---
+  duration_ms: 76.7924
+  type: 'test'
+  ...
+# Subtest: UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+ok 5 - UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+  ---
+  duration_ms: 58.9238
+  type: 'test'
+  ...
+# Subtest: UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+ok 6 - UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+  ---
+  duration_ms: 164.9253
+  type: 'test'
+  ...
+# Subtest: UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+ok 7 - UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+  ---
+  duration_ms: 59.8332
+  type: 'test'
+  ...
+# Subtest: UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+ok 8 - UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+  ---
+  duration_ms: 82.4978
+  type: 'test'
+  ...
+# Subtest: UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+ok 9 - UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+  ---
+  duration_ms: 78.1166
+  type: 'test'
+  ...
+# Subtest: UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+ok 10 - UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+  ---
+  duration_ms: 86.7488
+  type: 'test'
+  ...
+# Subtest: UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+ok 11 - UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+  ---
+  duration_ms: 131.1567
+  type: 'test'
+  ...
+# Subtest: UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+ok 12 - UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+  ---
+  duration_ms: 61.2795
+  type: 'test'
+  ...
+# Subtest: UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+ok 13 - UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+  ---
+  duration_ms: 67.7638
+  type: 'test'
+  ...
+# Subtest: UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+ok 14 - UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+  ---
+  duration_ms: 95.6775
+  type: 'test'
+  ...
+# Subtest: UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+ok 15 - UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+  ---
+  duration_ms: 61.5196
+  type: 'test'
+  ...
+# Subtest: UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+ok 16 - UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+  ---
+  duration_ms: 88.3528
+  type: 'test'
+  ...
+# Subtest: UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+ok 17 - UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+  ---
+  duration_ms: 137.8746
+  type: 'test'
+  ...
+# Subtest: UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+ok 18 - UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+  ---
+  duration_ms: 87.76
+  type: 'test'
+  ...
+# Subtest: UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+ok 19 - UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+  ---
+  duration_ms: 29.9125
+  type: 'test'
+  ...
+# Subtest: UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+ok 20 - UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+  ---
+  duration_ms: 53.373
+  type: 'test'
+  ...
+# Subtest: UC-06.13 — Từ chối không cần khung giờ mới còn trống
+ok 21 - UC-06.13 — Từ chối không cần khung giờ mới còn trống
+  ---
+  duration_ms: 64.2385
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2558.7422

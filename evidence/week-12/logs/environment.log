@@ -1,0 +1,59 @@
+﻿Test environment evidence - PT Manager CRM
+Generated: 2026-12-17T22:17:40.9230751+07:00
+Commit tested (HEAD): a5ebc7b100b3394d84a8967664549a7f4a0cdd00
+Branch: main
+Working tree changes included in this run:
+   M .github/workflows/run-tests.yml
+   M src/backend/src/common/seed-data.ts
+   M src/my-app/package-lock.json
+  ?? evidence/week-12/logs/backend-build.log
+  ?? evidence/week-12/logs/backend-npm-ci.log
+  ?? evidence/week-12/logs/ci-frontend-install-after-fix.log
+  ?? evidence/week-12/logs/ci-frontend-install-before-fix.log
+  ?? evidence/week-12/logs/frontend-build.log
+  ?? evidence/week-12/logs/frontend-npm-ci.log
+  ?? evidence/week-12/logs/per-file-availability.test.log
+  ?? evidence/week-12/logs/per-file-business-rules.test.log
+  ?? evidence/week-12/logs/per-file-date-timezone.test.log
+  ?? evidence/week-12/logs/per-file-frontend-compat.test.log
+  ?? evidence/week-12/logs/per-file-phase1c-date.test.log
+  ?? evidence/week-12/logs/per-file-phase1c-db.test.log
+  ?? evidence/week-12/logs/per-file-phase1c-status-crm.test.log
+  ?? evidence/week-12/logs/per-file-phase1d-concurrency.test.log
+  ?? evidence/week-12/logs/per-file-phase1d-constraints.test.log
+  ?? evidence/week-12/logs/per-file-phase2-business.test.log
+  ?? evidence/week-12/logs/per-file-phase3-concurrency.test.log
+  ?? evidence/week-12/logs/per-file-phase3-frontend.test.log
+  ?? evidence/week-12/logs/per-file-phase3-reschedule.test.log
+  ?? evidence/week-12/logs/per-file-phase4-business.test.log
+  ?? evidence/week-12/logs/per-file-phase4-concurrency.test.log
+  ?? evidence/week-12/logs/per-file-phase4-frontend.test.log
+  ?? evidence/week-12/logs/per-file-phase4-http.test.log
+  ?? evidence/week-12/logs/per-file-phase5-business.test.log
+  ?? evidence/week-12/logs/per-file-phase5-concurrency.test.log
+  ?? evidence/week-12/logs/per-file-phase5-frontend.test.log
+  ?? evidence/week-12/logs/per-file-phase5-http.test.log
+  ?? evidence/week-12/logs/per-file-phase6b-business.test.log
+  ?? evidence/week-12/logs/per-file-phase6b-frontend.test.log
+  ?? evidence/week-12/logs/per-file-phase6b-http.test.log
+  ?? evidence/week-12/logs/per-file-phase6b-seed.test.log
+  ?? evidence/week-12/logs/per-file-phone.test.log
+  ?? evidence/week-12/logs/per-file-rbac-isolation.test.log
+  ?? evidence/week-12/logs/per-file-schema-api-contract.test.log
+  ?? evidence/week-12/logs/per-file-summary.csv
+  ?? evidence/week-12/logs/per-file-summary.json
+  ?? evidence/week-12/logs/prisma-generate.log
+  ?? evidence/week-12/logs/prisma-migrate-deploy-fresh.log
+  ?? evidence/week-12/logs/prisma-migrate-deploy.log
+  ?? evidence/week-12/logs/test-run-parallel-failed.log
+  ?? evidence/week-12/logs/test-run.log
+OS: Microsoft Windows 11 Pro version 10.0.22621 64-bit
+Timezone: SE Asia Standard Time
+Node.js: v24.22.1
+npm: 11.19.1
+CI reproduction npm: 10.9.2 (matches Node 22 setup-node in GitHub Actions)
+PostgreSQL: 17.6 local isolated instance, 127.0.0.1:55432, database pt_manager_test, user pt_test, schema public
+Migrations applied: 20261217000000_baseline_schema, 20261217000100_phase1b_additive, 20261217000200_phase1d_constraints
+Test DB env overrides: TEST_DATABASE_URL/TEST_DATABASE_NAME/TEST_DB_CONFIRM pointed to local pt_manager_test; production .env and audit DB were not used.
+Test command: node --test --test-concurrency=1 --test-reporter=tap <28 test files>
+Test result: 316 tests, 316 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=33007.8397; wall=33.124s; exit=0

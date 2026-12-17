@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+ok 1 - Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+  ---
+  duration_ms: 219.2271
+  type: 'test'
+  ...
+# Subtest: Advisory lock giải phóng sau rollback
+ok 2 - Advisory lock giải phóng sau rollback
+  ---
+  duration_ms: 7.5432
+  type: 'test'
+  ...
+# Subtest: Client row lock chặn connection khác và giải phóng sau commit
+ok 3 - Client row lock chặn connection khác và giải phóng sau commit
+  ---
+  duration_ms: 228.0291
+  type: 'test'
+  ...
+# Subtest: Conditional update chỉ thắng đúng một lần
+ok 4 - Conditional update chỉ thắng đúng một lần
+  ---
+  duration_ms: 13.8824
+  type: 'test'
+  ...
+# Subtest: Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+ok 5 - Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+  ---
+  duration_ms: 10.2037
+  type: 'test'
+  ...
+# Subtest: Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+ok 6 - Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+  ---
+  duration_ms: 11.3189
+  type: 'test'
+  ...
+# Subtest: Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+ok 7 - Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+  ---
+  duration_ms: 9.6237
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1322.0549

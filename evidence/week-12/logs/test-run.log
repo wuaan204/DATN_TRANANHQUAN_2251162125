@@ -1,0 +1,1909 @@
+TAP version 13
+# Subtest: Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+ok 1 - Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+  ---
+  duration_ms: 129.2984
+  type: 'test'
+  ...
+# Subtest: Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+ok 2 - Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+  ---
+  duration_ms: 46.0023
+  type: 'test'
+  ...
+# Subtest: Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+ok 3 - Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+  ---
+  duration_ms: 22.5336
+  type: 'test'
+  ...
+# Subtest: Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+ok 4 - Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+  ---
+  duration_ms: 29.8862
+  type: 'test'
+  ...
+# Subtest: Availability Engine và BlockedSlot dùng ngày chuẩn
+ok 5 - Availability Engine và BlockedSlot dùng ngày chuẩn
+  ---
+  duration_ms: 188.0886
+  type: 'test'
+  ...
+# Subtest: Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+ok 6 - Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+  ---
+  duration_ms: 65.065
+  type: 'test'
+  ...
+# Subtest: Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+ok 7 - Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+  ---
+  duration_ms: 11.2326
+  type: 'test'
+  ...
+# Subtest: CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+ok 8 - CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+  ---
+  duration_ms: 66.7735
+  type: 'test'
+  ...
+# Subtest: Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+ok 9 - Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+  ---
+  duration_ms: 109.4889
+  type: 'test'
+  ...
+# Subtest: Advisory lock giải phóng sau rollback
+ok 10 - Advisory lock giải phóng sau rollback
+  ---
+  duration_ms: 6.6791
+  type: 'test'
+  ...
+# Subtest: Client row lock chặn connection khác và giải phóng sau commit
+ok 11 - Client row lock chặn connection khác và giải phóng sau commit
+  ---
+  duration_ms: 219.9293
+  type: 'test'
+  ...
+# Subtest: Conditional update chỉ thắng đúng một lần
+ok 12 - Conditional update chỉ thắng đúng một lần
+  ---
+  duration_ms: 15.0385
+  type: 'test'
+  ...
+# Subtest: Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+ok 13 - Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+  ---
+  duration_ms: 10.7921
+  type: 'test'
+  ...
+# Subtest: Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+ok 14 - Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+  ---
+  duration_ms: 10.8758
+  type: 'test'
+  ...
+# Subtest: Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+ok 15 - Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+  ---
+  duration_ms: 9.4422
+  type: 'test'
+  ...
+# Subtest: Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+ok 16 - Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+  ---
+  duration_ms: 85.2875
+  type: 'test'
+  ...
+# Subtest: Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+ok 17 - Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+  ---
+  duration_ms: 19.5743
+  type: 'test'
+  ...
+# Subtest: Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+ok 18 - Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+  ---
+  duration_ms: 7.1396
+  type: 'test'
+  ...
+# Subtest: Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+ok 19 - Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+  ---
+  duration_ms: 8.4373
+  type: 'test'
+  ...
+# Subtest: Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+ok 20 - Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+  ---
+  duration_ms: 11.8066
+  type: 'test'
+  ...
+# Subtest: Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+ok 21 - Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+  ---
+  duration_ms: 11.4748
+  type: 'test'
+  ...
+# Subtest: CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+ok 22 - CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+  ---
+  duration_ms: 17.2079
+  type: 'test'
+  ...
+# Subtest: CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+ok 23 - CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+  ---
+  duration_ms: 11.5117
+  type: 'test'
+  ...
+# Subtest: BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+ok 24 - BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+  ---
+  duration_ms: 7.7091
+  type: 'test'
+  ...
+# Subtest: Trường canonical NOT NULL từ chối NULL ở mức database
+ok 25 - Trường canonical NOT NULL từ chối NULL ở mức database
+  ---
+  duration_ms: 9.2406
+  type: 'test'
+  ...
+# Subtest: InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+ok 26 - InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+  ---
+  duration_ms: 10.6145
+  type: 'test'
+  ...
+# Subtest: A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+ok 27 - A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+  ---
+  duration_ms: 115.6022
+  type: 'test'
+  ...
+# Subtest: A2 — Không tạo lịch vào quá khứ
+ok 28 - A2 — Không tạo lịch vào quá khứ
+  ---
+  duration_ms: 7.8883
+  type: 'test'
+  ...
+# Subtest: A3 — Không tạo lịch cho học viên Tạm nghỉ
+ok 29 - A3 — Không tạo lịch cho học viên Tạm nghỉ
+  ---
+  duration_ms: 11.5457
+  type: 'test'
+  ...
+# Subtest: A4 — Không tạo lịch cho học viên Hết hạn
+ok 30 - A4 — Không tạo lịch cho học viên Hết hạn
+  ---
+  duration_ms: 13.1834
+  type: 'test'
+  ...
+# Subtest: A5 — Không tạo lịch cho học viên đã lưu trữ
+ok 31 - A5 — Không tạo lịch cho học viên đã lưu trữ
+  ---
+  duration_ms: 10.9333
+  type: 'test'
+  ...
+# Subtest: A6 — Không đặt vượt availableToBook
+ok 32 - A6 — Không đặt vượt availableToBook
+  ---
+  duration_ms: 25.9951
+  type: 'test'
+  ...
+# Subtest: A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+ok 33 - A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+  ---
+  duration_ms: 62.7624
+  type: 'test'
+  ...
+# Subtest: A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+ok 34 - A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+  ---
+  duration_ms: 25.6202
+  type: 'test'
+  ...
+# Subtest: B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+ok 35 - B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+  ---
+  duration_ms: 39.0578
+  type: 'test'
+  ...
+# Subtest: B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+ok 36 - B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+  ---
+  duration_ms: 36.2742
+  type: 'test'
+  ...
+# Subtest: B3 — Hoàn thành đúng thời điểm kết thúc được phép
+ok 37 - B3 — Hoàn thành đúng thời điểm kết thúc được phép
+  ---
+  duration_ms: 23.0621
+  type: 'test'
+  ...
+# Subtest: B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+ok 38 - B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+  ---
+  duration_ms: 22.6593
+  type: 'test'
+  ...
+# Subtest: B5 — Không hoàn thành buổi đã hoàn thành lần hai
+ok 39 - B5 — Không hoàn thành buổi đã hoàn thành lần hai
+  ---
+  duration_ms: 30.3056
+  type: 'test'
+  ...
+# Subtest: B6 — Không hoàn thành khi gói hết buổi
+ok 40 - B6 — Không hoàn thành khi gói hết buổi
+  ---
+  duration_ms: 14.3117
+  type: 'test'
+  ...
+# Subtest: B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+ok 41 - B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+  ---
+  duration_ms: 37.1024
+  type: 'test'
+  ...
+# Subtest: B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+ok 42 - B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+  ---
+  duration_ms: 104.1355
+  type: 'test'
+  ...
+# Subtest: B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+ok 43 - B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+  ---
+  duration_ms: 35.3293
+  type: 'test'
+  ...
+# Subtest: B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+ok 44 - B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+  ---
+  duration_ms: 43.7891
+  type: 'test'
+  ...
+# Subtest: B10 — Rollback toàn bộ khi bước ghi log thất bại
+ok 45 - B10 — Rollback toàn bộ khi bước ghi log thất bại
+  ---
+  duration_ms: 46.0225
+  type: 'test'
+  ...
+# Subtest: B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+ok 46 - B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+  ---
+  duration_ms: 93.0009
+  type: 'test'
+  ...
+# Subtest: C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+ok 47 - C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+  ---
+  duration_ms: 39.3322
+  type: 'test'
+  ...
+# Subtest: C2 — Không hủy sau thời điểm bắt đầu
+ok 48 - C2 — Không hủy sau thời điểm bắt đầu
+  ---
+  duration_ms: 13.1799
+  type: 'test'
+  ...
+# Subtest: C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+ok 49 - C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+  ---
+  duration_ms: 37.3672
+  type: 'test'
+  ...
+# Subtest: C4 — Không đổi lịch sang chính khung giờ cũ
+ok 50 - C4 — Không đổi lịch sang chính khung giờ cũ
+  ---
+  duration_ms: 23.8472
+  type: 'test'
+  ...
+# Subtest: C5 — Không đổi lịch sang khung giờ quá khứ
+ok 51 - C5 — Không đổi lịch sang khung giờ quá khứ
+  ---
+  duration_ms: 23.6154
+  type: 'test'
+  ...
+# Subtest: C6 — Không đổi lịch sang khung đã có buổi tập khác
+ok 52 - C6 — Không đổi lịch sang khung đã có buổi tập khác
+  ---
+  duration_ms: 32.2061
+  type: 'test'
+  ...
+# Subtest: C7 — Không đổi lịch buổi đã kết thúc
+ok 53 - C7 — Không đổi lịch buổi đã kết thúc
+  ---
+  duration_ms: 28.0373
+  type: 'test'
+  ...
+# Subtest: C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+ok 54 - C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+  ---
+  duration_ms: 53.9911
+  type: 'test'
+  ...
+# Subtest: C9 — Nhắc lịch không đổi business status và không tạo log trùng
+ok 55 - C9 — Nhắc lịch không đổi business status và không tạo log trùng
+  ---
+  duration_ms: 46.2687
+  type: 'test'
+  ...
+# Subtest: D1 — Cập nhật đủ 7 ngày hợp lệ
+ok 56 - D1 — Cập nhật đủ 7 ngày hợp lệ
+  ---
+  duration_ms: 27.3714
+  type: 'test'
+  ...
+# Subtest: D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+ok 57 - D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+  ---
+  duration_ms: 0.8632
+  type: 'test'
+  ...
+# Subtest: D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+ok 58 - D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+  ---
+  duration_ms: 28.9102
+  type: 'test'
+  ...
+# Subtest: D4 — Xung đột ALL với khung riêng theo cả hai chiều
+ok 59 - D4 — Xung đột ALL với khung riêng theo cả hai chiều
+  ---
+  duration_ms: 18.8547
+  type: 'test'
+  ...
+# Subtest: D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+ok 60 - D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+  ---
+  duration_ms: 24.636
+  type: 'test'
+  ...
+# Subtest: D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+ok 61 - D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+  ---
+  duration_ms: 22.4645
+  type: 'test'
+  ...
+# Subtest: D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+ok 62 - D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+  ---
+  duration_ms: 44.728
+  type: 'test'
+  ...
+# Subtest: D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+ok 63 - D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+  ---
+  duration_ms: 44.7664
+  type: 'test'
+  ...
+# Subtest: D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+ok 64 - D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+  ---
+  duration_ms: 26.559
+  type: 'test'
+  ...
+# Subtest: C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+ok 65 - C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+  ---
+  duration_ms: 159.7597
+  type: 'test'
+  ...
+# Subtest: C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+ok 66 - C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+  ---
+  duration_ms: 60.9987
+  type: 'test'
+  ...
+# Subtest: C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+ok 67 - C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+  ---
+  duration_ms: 46.7482
+  type: 'test'
+  ...
+# Subtest: C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+ok 68 - C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+  ---
+  duration_ms: 93.7389
+  type: 'test'
+  ...
+# Subtest: C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+ok 69 - C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+  ---
+  duration_ms: 55.9905
+  type: 'test'
+  ...
+# Subtest: C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+ok 70 - C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+  ---
+  duration_ms: 64.0781
+  type: 'test'
+  ...
+# Subtest: C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+ok 71 - C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+  ---
+  duration_ms: 45.5188
+  type: 'test'
+  ...
+# Subtest: C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+ok 72 - C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+  ---
+  duration_ms: 40.6409
+  type: 'test'
+  ...
+# Subtest: UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+ok 73 - UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+  ---
+  duration_ms: 110.2777
+  type: 'test'
+  ...
+# Subtest: UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+ok 74 - UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+  ---
+  duration_ms: 42.3513
+  type: 'test'
+  ...
+# Subtest: UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+ok 75 - UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+  ---
+  duration_ms: 20.5393
+  type: 'test'
+  ...
+# Subtest: UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+ok 76 - UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+  ---
+  duration_ms: 53.3044
+  type: 'test'
+  ...
+# Subtest: UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+ok 77 - UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+  ---
+  duration_ms: 43.7126
+  type: 'test'
+  ...
+# Subtest: UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+ok 78 - UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+  ---
+  duration_ms: 108.6991
+  type: 'test'
+  ...
+# Subtest: UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+ok 79 - UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+  ---
+  duration_ms: 43.0074
+  type: 'test'
+  ...
+# Subtest: UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+ok 80 - UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+  ---
+  duration_ms: 59.0105
+  type: 'test'
+  ...
+# Subtest: UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+ok 81 - UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+  ---
+  duration_ms: 58.6218
+  type: 'test'
+  ...
+# Subtest: UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+ok 82 - UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+  ---
+  duration_ms: 58.175
+  type: 'test'
+  ...
+# Subtest: UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+ok 83 - UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+  ---
+  duration_ms: 55.3381
+  type: 'test'
+  ...
+# Subtest: UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+ok 84 - UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+  ---
+  duration_ms: 43.9498
+  type: 'test'
+  ...
+# Subtest: UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+ok 85 - UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+  ---
+  duration_ms: 52.3456
+  type: 'test'
+  ...
+# Subtest: UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+ok 86 - UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+  ---
+  duration_ms: 74.2219
+  type: 'test'
+  ...
+# Subtest: UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+ok 87 - UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+  ---
+  duration_ms: 46.506
+  type: 'test'
+  ...
+# Subtest: UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+ok 88 - UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+  ---
+  duration_ms: 68.6645
+  type: 'test'
+  ...
+# Subtest: UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+ok 89 - UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+  ---
+  duration_ms: 76.0885
+  type: 'test'
+  ...
+# Subtest: UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+ok 90 - UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+  ---
+  duration_ms: 44.1547
+  type: 'test'
+  ...
+# Subtest: UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+ok 91 - UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+  ---
+  duration_ms: 24.18
+  type: 'test'
+  ...
+# Subtest: UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+ok 92 - UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+  ---
+  duration_ms: 40.9155
+  type: 'test'
+  ...
+# Subtest: UC-06.13 — Từ chối không cần khung giờ mới còn trống
+ok 93 - UC-06.13 — Từ chối không cần khung giờ mới còn trống
+  ---
+  duration_ms: 45.0364
+  type: 'test'
+  ...
+# Subtest: B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+ok 94 - B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+  ---
+  duration_ms: 644.0484
+  type: 'test'
+  ...
+# Subtest: B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+ok 95 - B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+  ---
+  duration_ms: 539.1125
+  type: 'test'
+  ...
+# Subtest: B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+ok 96 - B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+  ---
+  duration_ms: 3.975
+  type: 'test'
+  ...
+# Subtest: B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+ok 97 - B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+  ---
+  duration_ms: 151.1146
+  type: 'test'
+  ...
+# Subtest: B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+ok 98 - B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+  ---
+  duration_ms: 149.5414
+  type: 'test'
+  ...
+# Subtest: B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+ok 99 - B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+  ---
+  duration_ms: 38.022
+  type: 'test'
+  ...
+# Subtest: B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+ok 100 - B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+  ---
+  duration_ms: 136.432
+  type: 'test'
+  ...
+# Subtest: B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+ok 101 - B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+  ---
+  duration_ms: 33.7663
+  type: 'test'
+  ...
+# Subtest: B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+ok 102 - B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+  ---
+  duration_ms: 149.802
+  type: 'test'
+  ...
+# Subtest: B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+ok 103 - B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+  ---
+  duration_ms: 15.4585
+  type: 'test'
+  ...
+# Subtest: C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+ok 104 - C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+  ---
+  duration_ms: 27.3542
+  type: 'test'
+  ...
+# Subtest: C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+ok 105 - C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+  ---
+  duration_ms: 19.0812
+  type: 'test'
+  ...
+# Subtest: C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+ok 106 - C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+  ---
+  duration_ms: 13.9952
+  type: 'test'
+  ...
+# Subtest: C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+ok 107 - C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+  ---
+  duration_ms: 6.5205
+  type: 'test'
+  ...
+# Subtest: C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+ok 108 - C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+  ---
+  duration_ms: 11.0792
+  type: 'test'
+  ...
+# Subtest: D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+ok 109 - D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+  ---
+  duration_ms: 237.2321
+  type: 'test'
+  ...
+# Subtest: D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+ok 110 - D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+  ---
+  duration_ms: 27.2039
+  type: 'test'
+  ...
+# Subtest: D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+ok 111 - D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+  ---
+  duration_ms: 17.6739
+  type: 'test'
+  ...
+# Subtest: D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+ok 112 - D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+  ---
+  duration_ms: 25.9188
+  type: 'test'
+  ...
+# Subtest: D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+ok 113 - D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+  ---
+  duration_ms: 38.6169
+  type: 'test'
+  ...
+# Subtest: D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+ok 114 - D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+  ---
+  duration_ms: 42.5766
+  type: 'test'
+  ...
+# Subtest: D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+ok 115 - D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+  ---
+  duration_ms: 14.4276
+  type: 'test'
+  ...
+# Subtest: E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+ok 116 - E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+  ---
+  duration_ms: 484.6718
+  type: 'test'
+  ...
+# Subtest: E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+ok 117 - E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+  ---
+  duration_ms: 38.4206
+  type: 'test'
+  ...
+# Subtest: E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+ok 118 - E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+  ---
+  duration_ms: 20.3541
+  type: 'test'
+  ...
+# Subtest: E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+ok 119 - E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+  ---
+  duration_ms: 45.5885
+  type: 'test'
+  ...
+# Subtest: E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+ok 120 - E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+  ---
+  duration_ms: 42.7112
+  type: 'test'
+  ...
+# Subtest: E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+ok 121 - E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+  ---
+  duration_ms: 52.533
+  type: 'test'
+  ...
+# Subtest: E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+ok 122 - E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+  ---
+  duration_ms: 48.5719
+  type: 'test'
+  ...
+# Subtest: E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+ok 123 - E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+  ---
+  duration_ms: 18.647
+  type: 'test'
+  ...
+# Subtest: E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+ok 124 - E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+  ---
+  duration_ms: 34.1253
+  type: 'test'
+  ...
+# Đã kết nối PostgreSQL thành công
+# Subtest: A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+ok 125 - A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+  ---
+  duration_ms: 2192.5712
+  type: 'test'
+  ...
+# Subtest: A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+ok 126 - A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+  ---
+  duration_ms: 22.986
+  type: 'test'
+  ...
+# Subtest: A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+ok 127 - A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+  ---
+  duration_ms: 22.5756
+  type: 'test'
+  ...
+# Subtest: A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+ok 128 - A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+  ---
+  duration_ms: 27.8504
+  type: 'test'
+  ...
+# Subtest: A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+ok 129 - A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+  ---
+  duration_ms: 101.1113
+  type: 'test'
+  ...
+# Subtest: A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+ok 130 - A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+  ---
+  duration_ms: 146.4768
+  type: 'test'
+  ...
+# Subtest: A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+ok 131 - A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+  ---
+  duration_ms: 101.0142
+  type: 'test'
+  ...
+# Subtest: B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+ok 132 - B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+  ---
+  duration_ms: 729.6059
+  type: 'test'
+  ...
+# Subtest: B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+ok 133 - B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+  ---
+  duration_ms: 141.6777
+  type: 'test'
+  ...
+# Subtest: C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+ok 134 - C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+  ---
+  duration_ms: 83.8962
+  type: 'test'
+  ...
+# Subtest: D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+ok 135 - D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+  ---
+  duration_ms: 24.7999
+  type: 'test'
+  ...
+# Subtest: D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+ok 136 - D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+  ---
+  duration_ms: 76.6101
+  type: 'test'
+  ...
+# Subtest: A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+ok 137 - A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+  ---
+  duration_ms: 111.9568
+  type: 'test'
+  ...
+# Subtest: A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+ok 138 - A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+  ---
+  duration_ms: 32.4941
+  type: 'test'
+  ...
+# Subtest: A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+ok 139 - A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+  ---
+  duration_ms: 21.8863
+  type: 'test'
+  ...
+# Subtest: A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+ok 140 - A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+  ---
+  duration_ms: 10.46
+  type: 'test'
+  ...
+# Subtest: A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+ok 141 - A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+  ---
+  duration_ms: 26.1815
+  type: 'test'
+  ...
+# Subtest: A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+ok 142 - A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+  ---
+  duration_ms: 29.3366
+  type: 'test'
+  ...
+# Subtest: A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+ok 143 - A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+  ---
+  duration_ms: 28.7857
+  type: 'test'
+  ...
+# Subtest: A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+ok 144 - A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+  ---
+  duration_ms: 49.9815
+  type: 'test'
+  ...
+# Subtest: A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+ok 145 - A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+  ---
+  duration_ms: 12.8954
+  type: 'test'
+  ...
+# Subtest: A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+ok 146 - A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+  ---
+  duration_ms: 44.3084
+  type: 'test'
+  ...
+# Subtest: A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+ok 147 - A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+  ---
+  duration_ms: 34.8064
+  type: 'test'
+  ...
+# Subtest: B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+ok 148 - B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+  ---
+  duration_ms: 93.5625
+  type: 'test'
+  ...
+# Subtest: B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+ok 149 - B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+  ---
+  duration_ms: 38.919
+  type: 'test'
+  ...
+# Subtest: B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+ok 150 - B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+  ---
+  duration_ms: 38.9972
+  type: 'test'
+  ...
+# Subtest: B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+ok 151 - B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+  ---
+  duration_ms: 59.682
+  type: 'test'
+  ...
+# Subtest: B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+ok 152 - B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+  ---
+  duration_ms: 63.7658
+  type: 'test'
+  ...
+# Subtest: B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+ok 153 - B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+  ---
+  duration_ms: 50.2803
+  type: 'test'
+  ...
+# Subtest: B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+ok 154 - B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+  ---
+  duration_ms: 34.8675
+  type: 'test'
+  ...
+# Subtest: C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+ok 155 - C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+  ---
+  duration_ms: 20.0833
+  type: 'test'
+  ...
+# Subtest: C2 — Ngày đo tương lai bị chặn
+ok 156 - C2 — Ngày đo tương lai bị chặn
+  ---
+  duration_ms: 9.6882
+  type: 'test'
+  ...
+# Subtest: C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+ok 157 - C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+  ---
+  duration_ms: 25.9138
+  type: 'test'
+  ...
+# Subtest: C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+ok 158 - C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+  ---
+  duration_ms: 40.2049
+  type: 'test'
+  ...
+# Subtest: C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+ok 159 - C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+  ---
+  duration_ms: 33.3477
+  type: 'test'
+  ...
+# Subtest: D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+ok 160 - D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+  ---
+  duration_ms: 21.8801
+  type: 'test'
+  ...
+# Subtest: D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+ok 161 - D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+  ---
+  duration_ms: 8.7664
+  type: 'test'
+  ...
+# Subtest: D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+ok 162 - D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+  ---
+  duration_ms: 16.7987
+  type: 'test'
+  ...
+# Subtest: D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+ok 163 - D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+  ---
+  duration_ms: 27.9333
+  type: 'test'
+  ...
+# Subtest: D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+ok 164 - D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+  ---
+  duration_ms: 21.9458
+  type: 'test'
+  ...
+# Subtest: E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+ok 165 - E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+  ---
+  duration_ms: 21.2115
+  type: 'test'
+  ...
+# Subtest: E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+ok 166 - E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+  ---
+  duration_ms: 48.5345
+  type: 'test'
+  ...
+# Subtest: E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+ok 167 - E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+  ---
+  duration_ms: 69.8869
+  type: 'test'
+  ...
+# Subtest: E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+ok 168 - E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+  ---
+  duration_ms: 20.9143
+  type: 'test'
+  ...
+# Subtest: F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+ok 169 - F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+  ---
+  duration_ms: 205.9833
+  type: 'test'
+  ...
+# Subtest: F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+ok 170 - F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+  ---
+  duration_ms: 35.231
+  type: 'test'
+  ...
+# Subtest: F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+ok 171 - F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+  ---
+  duration_ms: 38.6186
+  type: 'test'
+  ...
+# Subtest: F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+ok 172 - F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+  ---
+  duration_ms: 40.7534
+  type: 'test'
+  ...
+# Subtest: F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+ok 173 - F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+  ---
+  duration_ms: 41.3507
+  type: 'test'
+  ...
+# Subtest: F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+ok 174 - F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+  ---
+  duration_ms: 66.4498
+  type: 'test'
+  ...
+# Subtest: F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+ok 175 - F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+  ---
+  duration_ms: 42.1606
+  type: 'test'
+  ...
+# Đã kết nối PostgreSQL thành công
+# Subtest: HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+ok 176 - HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+  ---
+  duration_ms: 1492.3958
+  type: 'test'
+  ...
+# Subtest: HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+ok 177 - HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+  ---
+  duration_ms: 105.9309
+  type: 'test'
+  ...
+# Subtest: HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+ok 178 - HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+  ---
+  duration_ms: 80.854
+  type: 'test'
+  ...
+# Subtest: HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+ok 179 - HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+  ---
+  duration_ms: 89.9352
+  type: 'test'
+  ...
+# Subtest: HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+ok 180 - HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+  ---
+  duration_ms: 220.7692
+  type: 'test'
+  ...
+# Subtest: HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+ok 181 - HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+  ---
+  duration_ms: 90.1674
+  type: 'test'
+  ...
+# Subtest: HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+ok 182 - HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+  ---
+  duration_ms: 55.3569
+  type: 'test'
+  ...
+# Subtest: HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+ok 183 - HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+  ---
+  duration_ms: 59.4756
+  type: 'test'
+  ...
+# Subtest: C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+ok 184 - C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+  ---
+  duration_ms: 157.551
+  type: 'test'
+  ...
+# Subtest: C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+ok 185 - C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+  ---
+  duration_ms: 33.7636
+  type: 'test'
+  ...
+# Subtest: MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+ok 186 - MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+  ---
+  duration_ms: 11.1505
+  type: 'test'
+  ...
+# Subtest: MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+ok 187 - MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+  ---
+  duration_ms: 25.9854
+  type: 'test'
+  ...
+# Subtest: AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+ok 188 - AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+  ---
+  duration_ms: 122.7822
+  type: 'test'
+  ...
+# Subtest: AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+ok 189 - AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+  ---
+  duration_ms: 23.8813
+  type: 'test'
+  ...
+# Subtest: AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+ok 190 - AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+  ---
+  duration_ms: 20.3233
+  type: 'test'
+  ...
+# Đã kết nối PostgreSQL thành công
+# Subtest: HTTP-AUD05 — Work-schedule chỉ PT; CLIENT không nhận reason/ID nội bộ; availability an toàn
+ok 191 - HTTP-AUD05 — Work-schedule chỉ PT; CLIENT không nhận reason/ID nội bộ; availability an toàn
+  ---
+  duration_ms: 1597.3286
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD07 — Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+ok 192 - HTTP-AUD07 — Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+  ---
+  duration_ms: 231.8673
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD07 — Reschedule request create/approve/reject qua HTTP (reason tùy chọn, reject bắt buộc)
+ok 193 - HTTP-AUD07 — Reschedule request create/approve/reject qua HTTP (reason tùy chọn, reject bắt buộc)
+  ---
+  duration_ms: 125.3208
+  type: 'test'
+  ...
+# Subtest: HTTP-AUD06/04/11 — Demo routes bị vô hiệu hóa; interaction HTTP policy; validate clientId/PATCH rỗng
+ok 194 - HTTP-AUD06/04/11 — Demo routes bị vô hiệu hóa; interaction HTTP policy; validate clientId/PATCH rỗng
+  ---
+  duration_ms: 175.8837
+  type: 'test'
+  ...
+# Subtest: Seed fixture tuân thủ invariant và rollback không để lại dữ liệu
+ok 195 - Seed fixture tuân thủ invariant và rollback không để lại dữ liệu
+  ---
+  duration_ms: 430.4166
+  type: 'test'
+  ...
+# Subtest: Route không khai báo @Roles chỉ cần đăng nhập
+ok 196 - Route không khai báo @Roles chỉ cần đăng nhập
+  ---
+  duration_ms: 2.2279
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') cho PT đi qua
+ok 197 - @Roles('PT') cho PT đi qua
+  ---
+  duration_ms: 0.3397
+  type: 'test'
+  ...
+# Subtest: @Roles('PT') chặn CLIENT bằng 403
+ok 198 - @Roles('PT') chặn CLIENT bằng 403
+  ---
+  duration_ms: 1.0357
+  type: 'test'
+  ...
+# Subtest: @Roles('CLIENT') chặn PT bằng 403
+ok 199 - @Roles('CLIENT') chặn PT bằng 403
+  ---
+  duration_ms: 0.2926
+  type: 'test'
+  ...
+# Subtest: Thiếu request.user (chưa đăng nhập) trả 401
+ok 200 - Thiếu request.user (chưa đăng nhập) trả 401
+  ---
+  duration_ms: 0.4833
+  type: 'test'
+  ...
+# Subtest: Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+ok 201 - Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+  ---
+  duration_ms: 0.2298
+  type: 'test'
+  ...
+# Subtest: Controller reschedule-requests khai báo đúng @Roles cho từng route
+ok 202 - Controller reschedule-requests khai báo đúng @Roles cho từng route
+  ---
+  duration_ms: 1.3385
+  type: 'test'
+  ...
+# Subtest: CLIENT không gắn hồ sơ bị chặn 403
+ok 203 - CLIENT không gắn hồ sơ bị chặn 403
+  ---
+  duration_ms: 1.2498
+  type: 'test'
+  ...
+# Subtest: CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+ok 204 - CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+  ---
+  duration_ms: 2.0385
+  type: 'test'
+  ...
+# Subtest: Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+ok 205 - Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+  ---
+  duration_ms: 1.8899
+  type: 'test'
+  ...
+# Subtest: Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+ok 206 - Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+  ---
+  duration_ms: 1.6993
+  type: 'test'
+  ...
+# Subtest: Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+ok 207 - Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+  ---
+  duration_ms: 1.9858
+  type: 'test'
+  ...
+# Subtest: Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+ok 208 - Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+  ---
+  duration_ms: 0.9845
+  type: 'test'
+  ...
+# Subtest: Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+ok 209 - Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+  ---
+  duration_ms: 1.6646
+  type: 'test'
+  ...
+# Subtest: PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+ok 210 - PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+  ---
+  duration_ms: 1.4609
+  type: 'test'
+  ...
+# Subtest: PT duyệt lại yêu cầu đã xử lý bị chặn 400
+ok 211 - PT duyệt lại yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 0.3852
+  type: 'test'
+  ...
+# Subtest: PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+ok 212 - PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+  ---
+  duration_ms: 0.7028
+  type: 'test'
+  ...
+# Subtest: PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+ok 213 - PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+  ---
+  duration_ms: 0.8943
+  type: 'test'
+  ...
+# Subtest: PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+ok 214 - PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+  ---
+  duration_ms: 0.925
+  type: 'test'
+  ...
+# Subtest: PT từ chối với lý do rỗng bị chặn 400
+ok 215 - PT từ chối với lý do rỗng bị chặn 400
+  ---
+  duration_ms: 0.5839
+  type: 'test'
+  ...
+# Subtest: PT từ chối yêu cầu đã xử lý bị chặn 400
+ok 216 - PT từ chối yêu cầu đã xử lý bị chặn 400
+  ---
+  duration_ms: 0.3696
+  type: 'test'
+  ...
+# Subtest: Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+ok 217 - Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+  ---
+  duration_ms: 1.361
+  type: 'test'
+  ...
+# Subtest: Số buổi còn lại không âm khi gói đã vượt tổng
+ok 218 - Số buổi còn lại không âm khi gói đã vượt tổng
+  ---
+  duration_ms: 0.3235
+  type: 'test'
+  ...
+# Subtest: InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+ok 219 - InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+  ---
+  duration_ms: 0.2665
+  type: 'test'
+  ...
+# Subtest: Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+ok 220 - Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+  ---
+  duration_ms: 0.8323
+  type: 'test'
+  ...
+# Subtest: Đủ các endpoint cốt lõi của hợp đồng API
+ok 221 - Đủ các endpoint cốt lõi của hợp đồng API
+  ---
+  duration_ms: 1.7894
+  type: 'test'
+  ...
+# Subtest: Phân quyền ở mức controller/route đúng cho 2 vai trò
+ok 222 - Phân quyền ở mức controller/route đúng cho 2 vai trò
+  ---
+  duration_ms: 2.0134
+  type: 'test'
+  ...
+# Subtest: Prisma dùng PostgreSQL và sinh Prisma Client
+ok 223 - Prisma dùng PostgreSQL và sinh Prisma Client
+  ---
+  duration_ms: 0.3664
+  type: 'test'
+  ...
+# Subtest: Đủ 8 model lõi của hệ thống 2 vai trò
+ok 224 - Đủ 8 model lõi của hệ thống 2 vai trò
+  ---
+  duration_ms: 1.8634
+  type: 'test'
+  ...
+# Subtest: Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+ok 225 - Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+  ---
+  duration_ms: 0.6905
+  type: 'test'
+  ...
+# Subtest: Session liên kết Client với onDelete Cascade và có dateLabel/time
+ok 226 - Session liên kết Client với onDelete Cascade và có dateLabel/time
+  ---
+  duration_ms: 0.4394
+  type: 'test'
+  ...
+# Subtest: InBodyRecord lưu đủ 4 chỉ số float
+ok 227 - InBodyRecord lưu đủ 4 chỉ số float
+  ---
+  duration_ms: 0.4798
+  type: 'test'
+  ...
+# Subtest: InteractionLog có nội dung và việc cần làm tiếp theo
+ok 228 - InteractionLog có nội dung và việc cần làm tiếp theo
+  ---
+  duration_ms: 0.417
+  type: 'test'
+  ...
+# Subtest: User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+ok 229 - User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+  ---
+  duration_ms: 0.6124
+  type: 'test'
+  ...
+# Subtest: RescheduleRequest có vòng đời PENDING mặc định + ptNote
+ok 230 - RescheduleRequest có vòng đời PENDING mặc định + ptNote
+  ---
+  duration_ms: 0.5938
+  type: 'test'
+  ...
+# Subtest: WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+ok 231 - WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+  ---
+  duration_ms: 0.5108
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả đúng hợp đồng khi database sống
+ok 232 - GET /api/health trả đúng hợp đồng khi database sống
+  ---
+  duration_ms: 391.5961
+  type: 'test'
+  ...
+# Subtest: GET /api/health trả 503 khi database không kết nối được
+ok 233 - GET /api/health trả 503 khi database không kết nối được
+  ---
+  duration_ms: 1.7623
+  type: 'test'
+  ...
+# Subtest: 7 khung giờ backend và frontend giống hệt nhau
+ok 234 - 7 khung giờ backend và frontend giống hệt nhau
+  ---
+  duration_ms: 2.2926
+  type: 'test'
+  ...
+# Subtest: PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+ok 235 - PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+  ---
+  duration_ms: 4.5333
+  type: 'test'
+  ...
+# Subtest: isWorking=false cũng bị coi là nghỉ cả ngày
+ok 236 - isWorking=false cũng bị coi là nghỉ cả ngày
+  ---
+  duration_ms: 0.7993
+  type: 'test'
+  ...
+# Subtest: Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+ok 237 - Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+  ---
+  duration_ms: 0.6054
+  type: 'test'
+  ...
+# Subtest: Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+ok 238 - Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+  ---
+  duration_ms: 0.6229
+  type: 'test'
+  ...
+# Subtest: Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+ok 239 - Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+  ---
+  duration_ms: 0.9236
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+ok 240 - Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+  ---
+  duration_ms: 0.5229
+  type: 'test'
+  ...
+# Subtest: Ưu tiên: chặn giờ thắng buổi đã đặt
+ok 241 - Ưu tiên: chặn giờ thắng buổi đã đặt
+  ---
+  duration_ms: 0.4867
+  type: 'test'
+  ...
+# Subtest: PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+ok 242 - PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+  ---
+  duration_ms: 0.7671
+  type: 'test'
+  ...
+# Subtest: Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+ok 243 - Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+  ---
+  duration_ms: 2.6525
+  type: 'test'
+  ...
+# Subtest: Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+ok 244 - Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+  ---
+  duration_ms: 0.8363
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable cho qua khung giờ trống
+ok 245 - assertSlotBookable cho qua khung giờ trống
+  ---
+  duration_ms: 0.8568
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+ok 246 - assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+  ---
+  duration_ms: 1.3048
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+ok 247 - assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+  ---
+  duration_ms: 1.6809
+  type: 'test'
+  ...
+# Subtest: assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+ok 248 - assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+  ---
+  duration_ms: 0.5184
+  type: 'test'
+  ...
+# Subtest: calcInactiveDays làm tròn xuống và không trả số âm
+ok 249 - calcInactiveDays làm tròn xuống và không trả số âm
+  ---
+  duration_ms: 2.0606
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+ok 250 - Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+  ---
+  duration_ms: 3.6253
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+ok 251 - Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+  ---
+  duration_ms: 1.3235
+  type: 'test'
+  ...
+# Subtest: Hoàn thành buổi không tồn tại trả 404
+ok 252 - Hoàn thành buổi không tồn tại trả 404
+  ---
+  duration_ms: 0.5799
+  type: 'test'
+  ...
+# Subtest: Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+ok 253 - Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+  ---
+  duration_ms: 0.5765
+  type: 'test'
+  ...
+# Subtest: Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+ok 254 - Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+  ---
+  duration_ms: 0.6595
+  type: 'test'
+  ...
+# Subtest: Không hoàn thành buổi đã hủy hoặc vắng mặt
+ok 255 - Không hoàn thành buổi đã hủy hoặc vắng mặt
+  ---
+  duration_ms: 0.8613
+  type: 'test'
+  ...
+# Subtest: Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+ok 256 - Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+  ---
+  duration_ms: 0.9677
+  type: 'test'
+  ...
+# Subtest: Không thể hủy buổi tập đã hoàn thành
+ok 257 - Không thể hủy buổi tập đã hoàn thành
+  ---
+  duration_ms: 1.1611
+  type: 'test'
+  ...
+# Subtest: Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+ok 258 - Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+  ---
+  duration_ms: 1.0719
+  type: 'test'
+  ...
+# Subtest: Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+ok 259 - Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+  ---
+  duration_ms: 0.7261
+  type: 'test'
+  ...
+# Subtest: Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+ok 260 - Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+  ---
+  duration_ms: 2.9551
+  type: 'test'
+  ...
+# Subtest: Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+ok 261 - Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+  ---
+  duration_ms: 1.0069
+  type: 'test'
+  ...
+# Subtest: Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+ok 262 - Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+  ---
+  duration_ms: 1.3949
+  type: 'test'
+  ...
+# Subtest: Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+ok 263 - Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+  ---
+  duration_ms: 1.2222
+  type: 'test'
+  ...
+# Subtest: Chặn ngày dùng lý do mặc định khi lý do rỗng
+ok 264 - Chặn ngày dùng lý do mặc định khi lý do rỗng
+  ---
+  duration_ms: 0.666
+  type: 'test'
+  ...
+# Subtest: DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+ok 265 - DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+  ---
+  duration_ms: 3.1993
+  type: 'test'
+  ...
+# Subtest: getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+ok 266 - getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 2.1512
+  type: 'test'
+  ...
+# Subtest: getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+ok 267 - getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+  ---
+  duration_ms: 0.6951
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tính đúng thứ cho các ngày đã biết
+ok 268 - resolveDateLabel tính đúng thứ cho các ngày đã biết
+  ---
+  duration_ms: 0.7192
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+ok 269 - resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+  ---
+  duration_ms: 0.3017
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+ok 270 - resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+  ---
+  duration_ms: 0.2031
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối ngày không có thật 29/02/2027
+ok 271 - resolveDateLabel từ chối ngày không có thật 29/02/2027
+  ---
+  duration_ms: 1.0379
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối 31/02 và 00/01
+ok 272 - resolveDateLabel từ chối 31/02 và 00/01
+  ---
+  duration_ms: 0.3751
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel từ chối nhãn sai định dạng
+ok 273 - resolveDateLabel từ chối nhãn sai định dạng
+  ---
+  duration_ms: 0.9233
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+ok 274 - resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+  ---
+  duration_ms: 0.6068
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel('Ngày mai') trả đúng ngày mai
+ok 275 - resolveDateLabel('Ngày mai') trả đúng ngày mai
+  ---
+  duration_ms: 0.3098
+  type: 'test'
+  ...
+# Subtest: getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+ok 276 - getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+  ---
+  duration_ms: 0.8365
+  type: 'test'
+  ...
+# Subtest: Frontend không còn ngày hardcode 2026-10-15/2026-10-16
+ok 277 - Frontend không còn ngày hardcode 2026-10-15/2026-10-16
+  ---
+  duration_ms: 6.7192
+  type: 'test'
+  ...
+# Subtest: Frontend dùng helper ngày Việt Nam và không dùng "Cần nhắc lịch" trong badge/filter/công thức
+ok 278 - Frontend dùng helper ngày Việt Nam và không dùng "Cần nhắc lịch" trong badge/filter/công thức
+  ---
+  duration_ms: 3.9135
+  type: 'test'
+  ...
+# Subtest: Frontend có trạng thái nhắc riêng và hỗ trợ INVALIDATED
+ok 279 - Frontend có trạng thái nhắc riêng và hỗ trợ INVALIDATED
+  ---
+  duration_ms: 1.4075
+  type: 'test'
+  ...
+# Subtest: Seed không còn ngày mẫu cố định hoặc trạng thái Cần nhắc lịch làm dữ liệu seed
+ok 280 - Seed không còn ngày mẫu cố định hoặc trạng thái Cần nhắc lịch làm dữ liệu seed
+  ---
+  duration_ms: 0.5779
+  type: 'test'
+  ...
+# Subtest: Quy đổi 'Hôm nay' thành ngày tuyệt đối theo giờ Việt Nam
+ok 281 - Quy đổi 'Hôm nay' thành ngày tuyệt đối theo giờ Việt Nam
+  ---
+  duration_ms: 2.0045
+  type: 'test'
+  ...
+# Subtest: Quy đổi 'Ngày mai' thành ngày tuyệt đối theo giờ Việt Nam
+ok 282 - Quy đổi 'Ngày mai' thành ngày tuyệt đối theo giờ Việt Nam
+  ---
+  duration_ms: 0.568
+  type: 'test'
+  ...
+# Subtest: Ngày quy đổi không đổi ý nghĩa khi qua nửa đêm
+ok 283 - Ngày quy đổi không đổi ý nghĩa khi qua nửa đêm
+  ---
+  duration_ms: 0.41
+  type: 'test'
+  ...
+# Subtest: Chuyển đổi YYYY-MM-DD <-> PostgreSQL DATE không lệch múi giờ
+ok 284 - Chuyển đổi YYYY-MM-DD <-> PostgreSQL DATE không lệch múi giờ
+  ---
+  duration_ms: 0.6597
+  type: 'test'
+  ...
+# Subtest: Tính thời điểm bắt đầu/kết thúc khung giờ theo giờ Việt Nam
+ok 285 - Tính thời điểm bắt đầu/kết thúc khung giờ theo giờ Việt Nam
+  ---
+  duration_ms: 0.4423
+  type: 'test'
+  ...
+# Subtest: Tính tuần thứ Hai - Chủ nhật theo giờ Việt Nam
+ok 286 - Tính tuần thứ Hai - Chủ nhật theo giờ Việt Nam
+  ---
+  duration_ms: 3.5924
+  type: 'test'
+  ...
+# Subtest: Từ chối ngày không hợp lệ
+ok 287 - Từ chối ngày không hợp lệ
+  ---
+  duration_ms: 1.589
+  type: 'test'
+  ...
+# Subtest: resolveDateLabel tương thích cũ vẫn trả đúng shape
+ok 288 - resolveDateLabel tương thích cũ vẫn trả đúng shape
+  ---
+  duration_ms: 1.9939
+  type: 'test'
+  ...
+# Subtest: Nhắc lịch chỉ đổi reminderStatus, không đổi business status
+ok 289 - Nhắc lịch chỉ đổi reminderStatus, không đổi business status
+  ---
+  duration_ms: 4.1355
+  type: 'test'
+  ...
+# Subtest: Gửi lặp nhắc lịch không tạo thêm log xác nhận
+ok 290 - Gửi lặp nhắc lịch không tạo thêm log xác nhận
+  ---
+  duration_ms: 0.8805
+  type: 'test'
+  ...
+# Subtest: Không nhắc buổi tập có trạng thái legacy/không phải Sắp tới
+ok 291 - Không nhắc buổi tập có trạng thái legacy/không phải Sắp tới
+  ---
+  duration_ms: 1.3594
+  type: 'test'
+  ...
+# Subtest: Ghi chú nội bộ được phân loại INTERNAL_NOTE và không cập nhật lastInteractionAt
+ok 292 - Ghi chú nội bộ được phân loại INTERNAL_NOTE và không cập nhật lastInteractionAt
+  ---
+  duration_ms: 1.1181
+  type: 'test'
+  ...
+# Subtest: PT hiển thị đủ 4 trạng thái yêu cầu, lý do từ chối và lý do hết hiệu lực
+ok 293 - PT hiển thị đủ 4 trạng thái yêu cầu, lý do từ chối và lý do hết hiệu lực
+  ---
+  duration_ms: 2.716
+  type: 'test'
+  ...
+# Subtest: PT bắt buộc nhập lý do từ chối và chặn gửi lặp
+ok 294 - PT bắt buộc nhập lý do từ chối và chặn gửi lặp
+  ---
+  duration_ms: 1.2188
+  type: 'test'
+  ...
+# Subtest: Học viên không gửi yêu cầu khi buổi đã bắt đầu hoặc đã có PENDING
+ok 295 - Học viên không gửi yêu cầu khi buổi đã bắt đầu hoặc đã có PENDING
+  ---
+  duration_ms: 1.6138
+  type: 'test'
+  ...
+# Subtest: DTO và service từ chối bắt buộc lý do sau khi trim
+ok 296 - DTO và service từ chối bắt buộc lý do sau khi trim
+  ---
+  duration_ms: 0.8737
+  type: 'test'
+  ...
+# Subtest: Frontend hiển thị mật khẩu khởi tạo một lần, hỗ trợ sao chép, không lưu persistent storage
+ok 297 - Frontend hiển thị mật khẩu khởi tạo một lần, hỗ trợ sao chép, không lưu persistent storage
+  ---
+  duration_ms: 2.8517
+  type: 'test'
+  ...
+# Subtest: Frontend gia hạn gói riêng và không còn sửa trực tiếp packageTotal/packageUsed
+ok 298 - Frontend gia hạn gói riêng và không còn sửa trực tiếp packageTotal/packageUsed
+  ---
+  duration_ms: 3.2624
+  type: 'test'
+  ...
+# Subtest: Frontend hiển thị lỗi buổi cần xử lý trước khi lưu trữ và chặn submit lặp
+ok 299 - Frontend hiển thị lỗi buổi cần xử lý trước khi lưu trữ và chặn submit lặp
+  ---
+  duration_ms: 0.9693
+  type: 'test'
+  ...
+# Subtest: Backend dùng shared phone helper, mật khẩu random an toàn và guard kiểm tra DB
+ok 300 - Backend dùng shared phone helper, mật khẩu random an toàn và guard kiểm tra DB
+  ---
+  duration_ms: 1.47
+  type: 'test'
+  ...
+# Subtest: Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+ok 301 - Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+  ---
+  duration_ms: 4.9053
+  type: 'test'
+  ...
+# Subtest: Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+ok 302 - Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+  ---
+  duration_ms: 0.8172
+  type: 'test'
+  ...
+# Subtest: InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+ok 303 - InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+  ---
+  duration_ms: 0.7528
+  type: 'test'
+  ...
+# Subtest: Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+ok 304 - Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+  ---
+  duration_ms: 1.1354
+  type: 'test'
+  ...
+# Subtest: Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+ok 305 - Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+  ---
+  duration_ms: 2.042
+  type: 'test'
+  ...
+# Subtest: Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+ok 306 - Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+  ---
+  duration_ms: 1.2344
+  type: 'test'
+  ...
+# Subtest: Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+ok 307 - Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+  ---
+  duration_ms: 1.144
+  type: 'test'
+  ...
+# Subtest: AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+ok 308 - AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+  ---
+  duration_ms: 4.7606
+  type: 'test'
+  ...
+# Subtest: AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+ok 309 - AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+  ---
+  duration_ms: 2.0685
+  type: 'test'
+  ...
+# Subtest: AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+ok 310 - AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+  ---
+  duration_ms: 4.1442
+  type: 'test'
+  ...
+# Subtest: AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+ok 311 - AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+  ---
+  duration_ms: 1.2699
+  type: 'test'
+  ...
+# Subtest: AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+ok 312 - AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+  ---
+  duration_ms: 0.966
+  type: 'test'
+  ...
+# Subtest: AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+ok 313 - AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+  ---
+  duration_ms: 2.273
+  type: 'test'
+  ...
+# Subtest: AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+ok 314 - AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+  ---
+  duration_ms: 0.8194
+  type: 'test'
+  ...
+# Subtest: Chuẩn hóa số điện thoại hợp lệ: khoảng trắng, dấu chấm, gạch ngang và +84
+ok 315 - Chuẩn hóa số điện thoại hợp lệ: khoảng trắng, dấu chấm, gạch ngang và +84
+  ---
+  duration_ms: 2.096
+  type: 'test'
+  ...
+# Subtest: Từ chối số điện thoại không hợp lệ, không tự suy đoán/sửa sai
+ok 316 - Từ chối số điện thoại không hợp lệ, không tự suy đoán/sửa sai
+  ---
+  duration_ms: 1.8484
+  type: 'test'
+  ...
+1..316
+# tests 316
+# suites 0
+# pass 316
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33007.8397

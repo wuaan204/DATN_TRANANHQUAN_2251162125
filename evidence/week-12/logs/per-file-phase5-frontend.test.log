@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+ok 1 - Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+  ---
+  duration_ms: 4.8444
+  type: 'test'
+  ...
+# Subtest: Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+ok 2 - Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+  ---
+  duration_ms: 0.7972
+  type: 'test'
+  ...
+# Subtest: InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+ok 3 - InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+  ---
+  duration_ms: 0.8598
+  type: 'test'
+  ...
+# Subtest: Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+ok 4 - Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+  ---
+  duration_ms: 1.0626
+  type: 'test'
+  ...
+# Subtest: Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+ok 5 - Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+  ---
+  duration_ms: 2.059
+  type: 'test'
+  ...
+# Subtest: Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+ok 6 - Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+  ---
+  duration_ms: 1.446
+  type: 'test'
+  ...
+# Subtest: Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+ok 7 - Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+  ---
+  duration_ms: 1.2247
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153.5118

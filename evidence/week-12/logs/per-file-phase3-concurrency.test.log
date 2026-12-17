@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+ok 1 - C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+  ---
+  duration_ms: 439.5833
+  type: 'test'
+  ...
+# Subtest: C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+ok 2 - C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+  ---
+  duration_ms: 128.8089
+  type: 'test'
+  ...
+# Subtest: C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+ok 3 - C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+  ---
+  duration_ms: 76.0351
+  type: 'test'
+  ...
+# Subtest: C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+ok 4 - C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+  ---
+  duration_ms: 140.8037
+  type: 'test'
+  ...
+# Subtest: C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+ok 5 - C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+  ---
+  duration_ms: 81.3145
+  type: 'test'
+  ...
+# Subtest: C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+ok 6 - C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+  ---
+  duration_ms: 61.8179
+  type: 'test'
+  ...
+# Subtest: C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+ok 7 - C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+  ---
+  duration_ms: 138.5929
+  type: 'test'
+  ...
+# Subtest: C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+ok 8 - C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+  ---
+  duration_ms: 74.3149
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3805.149

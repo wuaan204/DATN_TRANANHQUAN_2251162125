@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+ok 1 - A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+  ---
+  duration_ms: 176.4545
+  type: 'test'
+  ...
+# Subtest: A2 — Không tạo lịch vào quá khứ
+ok 2 - A2 — Không tạo lịch vào quá khứ
+  ---
+  duration_ms: 9.8807
+  type: 'test'
+  ...
+# Subtest: A3 — Không tạo lịch cho học viên Tạm nghỉ
+ok 3 - A3 — Không tạo lịch cho học viên Tạm nghỉ
+  ---
+  duration_ms: 15.149
+  type: 'test'
+  ...
+# Subtest: A4 — Không tạo lịch cho học viên Hết hạn
+ok 4 - A4 — Không tạo lịch cho học viên Hết hạn
+  ---
+  duration_ms: 15.217
+  type: 'test'
+  ...
+# Subtest: A5 — Không tạo lịch cho học viên đã lưu trữ
+ok 5 - A5 — Không tạo lịch cho học viên đã lưu trữ
+  ---
+  duration_ms: 13.6845
+  type: 'test'
+  ...
+# Subtest: A6 — Không đặt vượt availableToBook
+ok 6 - A6 — Không đặt vượt availableToBook
+  ---
+  duration_ms: 64.9445
+  type: 'test'
+  ...
+# Subtest: A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+ok 7 - A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+  ---
+  duration_ms: 378.8285
+  type: 'test'
+  ...
+# Subtest: A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+ok 8 - A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+  ---
+  duration_ms: 74.8143
+  type: 'test'
+  ...
+# Subtest: B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+ok 9 - B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+  ---
+  duration_ms: 89.8158
+  type: 'test'
+  ...
+# Subtest: B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+ok 10 - B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+  ---
+  duration_ms: 74.8452
+  type: 'test'
+  ...
+# Subtest: B3 — Hoàn thành đúng thời điểm kết thúc được phép
+ok 11 - B3 — Hoàn thành đúng thời điểm kết thúc được phép
+  ---
+  duration_ms: 48.4837
+  type: 'test'
+  ...
+# Subtest: B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+ok 12 - B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+  ---
+  duration_ms: 53.8178
+  type: 'test'
+  ...
+# Subtest: B5 — Không hoàn thành buổi đã hoàn thành lần hai
+ok 13 - B5 — Không hoàn thành buổi đã hoàn thành lần hai
+  ---
+  duration_ms: 75.4007
+  type: 'test'
+  ...
+# Subtest: B6 — Không hoàn thành khi gói hết buổi
+ok 14 - B6 — Không hoàn thành khi gói hết buổi
+  ---
+  duration_ms: 40.4362
+  type: 'test'
+  ...
+# Subtest: B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+ok 15 - B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+  ---
+  duration_ms: 81.9866
+  type: 'test'
+  ...
+# Subtest: B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+ok 16 - B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+  ---
+  duration_ms: 103.4017
+  type: 'test'
+  ...
+# Subtest: B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+ok 17 - B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+  ---
+  duration_ms: 435.2591
+  type: 'test'
+  ...
+# Subtest: B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+ok 18 - B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+  ---
+  duration_ms: 144.9414
+  type: 'test'
+  ...
+# Subtest: B10 — Rollback toàn bộ khi bước ghi log thất bại
+ok 19 - B10 — Rollback toàn bộ khi bước ghi log thất bại
+  ---
+  duration_ms: 91.6556
+  type: 'test'
+  ...
+# Subtest: B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+ok 20 - B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+  ---
+  duration_ms: 210.3625
+  type: 'test'
+  ...
+# Subtest: C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+ok 21 - C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+  ---
+  duration_ms: 304.1941
+  type: 'test'
+  ...
+# Subtest: C2 — Không hủy sau thời điểm bắt đầu
+ok 22 - C2 — Không hủy sau thời điểm bắt đầu
+  ---
+  duration_ms: 43.1078
+  type: 'test'
+  ...
+# Subtest: C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+ok 23 - C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+  ---
+  duration_ms: 151.9643
+  type: 'test'
+  ...
+# Subtest: C4 — Không đổi lịch sang chính khung giờ cũ
+ok 24 - C4 — Không đổi lịch sang chính khung giờ cũ
+  ---
+  duration_ms: 143.3425
+  type: 'test'
+  ...
+# Subtest: C5 — Không đổi lịch sang khung giờ quá khứ
+ok 25 - C5 — Không đổi lịch sang khung giờ quá khứ
+  ---
+  duration_ms: 48.911
+  type: 'test'
+  ...
+# Subtest: C6 — Không đổi lịch sang khung đã có buổi tập khác
+ok 26 - C6 — Không đổi lịch sang khung đã có buổi tập khác
+  ---
+  duration_ms: 73.2089
+  type: 'test'
+  ...
+# Subtest: C7 — Không đổi lịch buổi đã kết thúc
+ok 27 - C7 — Không đổi lịch buổi đã kết thúc
+  ---
+  duration_ms: 60.5209
+  type: 'test'
+  ...
+# Subtest: C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+ok 28 - C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+  ---
+  duration_ms: 68.2261
+  type: 'test'
+  ...
+# Subtest: C9 — Nhắc lịch không đổi business status và không tạo log trùng
+ok 29 - C9 — Nhắc lịch không đổi business status và không tạo log trùng
+  ---
+  duration_ms: 57.4821
+  type: 'test'
+  ...
+# Subtest: D1 — Cập nhật đủ 7 ngày hợp lệ
+ok 30 - D1 — Cập nhật đủ 7 ngày hợp lệ
+  ---
+  duration_ms: 35.3126
+  type: 'test'
+  ...
+# Subtest: D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+ok 31 - D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+  ---
+  duration_ms: 1.0916
+  type: 'test'
+  ...
+# Subtest: D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+ok 32 - D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+  ---
+  duration_ms: 45.8431
+  type: 'test'
+  ...
+# Subtest: D4 — Xung đột ALL với khung riêng theo cả hai chiều
+ok 33 - D4 — Xung đột ALL với khung riêng theo cả hai chiều
+  ---
+  duration_ms: 51.9722
+  type: 'test'
+  ...
+# Subtest: D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+ok 34 - D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+  ---
+  duration_ms: 118.5705
+  type: 'test'
+  ...
+# Subtest: D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+ok 35 - D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+  ---
+  duration_ms: 112.0327
+  type: 'test'
+  ...
+# Subtest: D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+ok 36 - D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+  ---
+  duration_ms: 126.8473
+  type: 'test'
+  ...
+# Subtest: D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+ok 37 - D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+  ---
+  duration_ms: 159.9729
+  type: 'test'
+  ...
+# Subtest: D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+ok 38 - D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+  ---
+  duration_ms: 64.2815
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4838.6377
