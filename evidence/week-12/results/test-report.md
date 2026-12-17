@@ -66,8 +66,8 @@ npm error Missing: yaml@2.9.1 from lock file
 | Prisma Client | `npx prisma generate` | Thành công, exit 0 | 36,76 s | `evidence/week-12/logs/prisma-generate.log` |
 | Migration test DB | `npx prisma migrate deploy` | Thành công, áp dụng 3 migration, exit 0 | 5,06 s | `evidence/week-12/logs/prisma-migrate-deploy.log` |
 | **Build backend** | `npm run build` (NestJS `nest build`) | **Thành công, exit 0**; sinh 204 file trong `src/backend/dist`, có `dist/main.js` | 20,00 s | `evidence/week-12/logs/backend-build.log` |
-| Frontend dependencies | `npm ci` (trong `src/my-app`) | Thành công, exit 0 | 61,11 s | `evidence/week-12/logs/frontend-npm-ci.log` |
-| **Build frontend** | `npm run build` (`zmp build`) | **Thành công, exit 0**; `www/index.html` + assets (JS 568,51 kB, CSS 151,67 kB), 5 file | 11,49 s | `evidence/week-12/logs/frontend-build.log` |
+| Frontend dependencies | `npm ci` (trong `src/my-app`) | Thành công, exit 0 | 208,02 s | `evidence/week-12/logs/frontend-npm-ci.log` |
+| **Build frontend** | `npm run build` (`zmp build`) | **Thành công, exit 0**; `www/index.html` + assets (JS 568,51 kB, CSS 151,67 kB), 5 file | 33,52 s (Vite 17,74 s) | `evidence/week-12/logs/frontend-build.log` |
 
 Ghi chú: build chỉ có cảnh báo không chặn build (Prisma báo `package.json#prisma` deprecated; Vite/Tailwind/Sass cảnh báo deprecated và chunk JS > 500 kB). Không có lỗi biên dịch.
 
@@ -153,3 +153,14 @@ Lần chạy đầu tiên bằng lệnh mặc định `node --test` (chạy song
 | `logs/test-run-parallel-failed.log` | Log lần chạy song song 314/316 (2 ca không đạt do tranh chấp test DB) |
 | `logs/per-file-*.log` | 28 log TAP chạy riêng từng file |
 | `logs/per-file-summary.csv`, `logs/per-file-summary.json` | Bảng tổng hợp số ca và thời gian từng file |
+
+## 7. Bổ sung sau khi push CI (commit `dd61a52`)
+
+Sau khi push commit `dd61a52`, workflow `Run tests` (run `50086928922`) đã qua được bước `Install frontend dependencies`, nhưng bước `Build frontend` thất bại ngay lập tức vì môi trường CI (Ubuntu) không có lệnh `zmp` toàn cục: `src/my-app/package.json` có script `zmp build` nhưng chưa khai báo `zmp-cli` trong dependencies/devDependencies.
+
+Đã khắc phục bằng cách bổ sung `zmp-cli@4.0.5` vào `devDependencies` của `src/my-app/package.json` và cập nhật `src/my-app/package-lock.json` bằng npm 10.9.2. Kiểm tra lại:
+
+- `npm ci` trong `src/my-app`: exit 0 (`evidence/week-12/logs/frontend-npm-ci.log`)
+- `npm run build` sử dụng `zmp` cài cục bộ trong `node_modules/.bin`: exit 0 (`evidence/week-12/logs/frontend-build.log`)
+- `npx npm@10.9.2 ci --dry-run`: exit 0
+- Kết quả test 316/316 giữ nguyên vì thay đổi chỉ bổ sung CLI build frontend, không sửa mã nghiệp vụ hay test.
