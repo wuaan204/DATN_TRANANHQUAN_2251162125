@@ -144,6 +144,7 @@ Lần chạy đầu tiên bằng lệnh mặc định `node --test` (chạy song
 | `logs/ci-frontend-install-before-fix.log` | Tái hiện lỗi npm 10 thiếu `yaml@2.9.1` trước khi sửa |
 | `logs/ci-frontend-install-after-fix.log` | Kiểm tra npm 10 sau khi sinh lại lockfile (exit 0) |
 | `logs/ci-run-50088729608-job.log` | Log job GitHub Actions cho thấy lỗi `zmp build` yêu cầu đăng nhập |
+| `logs/ci-run-50090009067-success.log` | Log job GitHub Actions lần chạy thành công cuối cùng trên commit `5da8fdf` |
 | `logs/backend-npm-ci.log` | Cài dependency backend |
 | `logs/prisma-generate.log` | Sinh Prisma Client |
 | `logs/prisma-migrate-deploy.log`, `logs/prisma-migrate-deploy-fresh.log` | Áp dụng 3 migration lên PostgreSQL test cục bộ |
@@ -173,3 +174,5 @@ Nguyên nhân: lệnh `zmp build` của Zalo Mini App CLI gọi API `app/get-inf
 - Bỏ thử nghiệm `zmp-cli` khỏi `devDependencies` để tránh kéo thêm hơn 1.000 gói không cần thiết; cập nhật `src/my-app/package-lock.json` bằng npm 10.9.2.
 - Kiểm tra lại: `npm ci` exit 0; `npm run build` chạy khi tạm ẩn `.env` (mô phỏng đúng môi trường CI không có token) exit 0; `npx npm@10.9.2 ci --dry-run` exit 0.
 - Kết quả test 316/316 giữ nguyên vì thay đổi chỉ ở pipeline build frontend, không sửa mã nghiệp vụ hay test.
+
+Sau khi push commit `5da8fdf`, workflow `Run tests` trên GitHub Actions (run `50090009067`) đã **thành công toàn bộ**: `Install frontend dependencies`, `Build frontend`, `Run full automated tests (real PostgreSQL + HTTP)` đều `success`; log test trên CI ghi nhận `# tests 316`, `# pass 316`, `# fail 0`, `# skipped 0` (log: `evidence/week-12/logs/ci-run-50090009067-success.log`).

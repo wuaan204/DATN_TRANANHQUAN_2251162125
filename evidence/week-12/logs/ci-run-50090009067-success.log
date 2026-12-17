@@ -1,0 +1,2534 @@
+﻿2026-12-17T15:34:26.6123287Z Current runner version: '2.338.2'
+2026-12-17T15:34:26.6141338Z ##[group]Runner Image Provisioner
+2026-12-17T15:34:26.6141971Z Hosted Compute Agent
+2026-12-17T15:34:26.6142640Z Version: 20261111.635
+2026-12-17T15:34:26.6143110Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-17T15:34:26.6143638Z Build Date: 2026-11-11T01:49:01Z
+2026-12-17T15:34:26.6144122Z Worker ID: {1c482197-f273-4607-935f-ec8f5e07b33e}
+2026-12-17T15:34:26.6144631Z Region: us-west-2
+2026-12-17T15:34:26.6145033Z Cloud: AWS
+2026-12-17T15:34:26.6145426Z ##[endgroup]
+2026-12-17T15:34:26.6146392Z ##[group]Operating System
+2026-12-17T15:34:26.6146849Z Ubuntu
+2026-12-17T15:34:26.6147243Z 26.04.1
+2026-12-17T15:34:26.6147623Z LTS
+2026-12-17T15:34:26.6148006Z ##[endgroup]
+2026-12-17T15:34:26.6148380Z ##[group]Runner Image
+2026-12-17T15:34:26.6148827Z Image: ubuntu-26.04
+2026-12-17T15:34:26.6149279Z Version: 20261129.15.1
+2026-12-17T15:34:26.6150446Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-17T15:34:26.6151544Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-17T15:34:26.6152254Z ##[endgroup]
+2026-12-17T15:34:26.6153110Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T15:34:26.6154814Z Contents: read
+2026-12-17T15:34:26.6155228Z Metadata: read
+2026-12-17T15:34:26.6155635Z Packages: read
+2026-12-17T15:34:26.6156038Z ##[endgroup]
+2026-12-17T15:34:26.6157756Z Secret source: Actions
+2026-12-17T15:34:26.6158463Z Cache mode: write
+2026-12-17T15:34:26.6159039Z Prepare workflow directory
+2026-12-17T15:34:26.6461637Z Prepare all required actions
+2026-12-17T15:34:26.6511883Z Getting action download info
+2026-12-17T15:34:27.1123890Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-17T15:34:28.7469274Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-17T15:34:29.0893740Z Complete job name: test
+2026-12-17T15:34:29.1350401Z ##[group]Checking docker version
+2026-12-17T15:34:29.1360572Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-17T15:34:31.3089157Z '1.54'
+2026-12-17T15:34:31.3096974Z Docker daemon API version: '1.54'
+2026-12-17T15:34:31.3097456Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-17T15:34:31.3223679Z '1.54'
+2026-12-17T15:34:31.3229813Z Docker client API version: '1.54'
+2026-12-17T15:34:31.3234211Z ##[endgroup]
+2026-12-17T15:34:31.3235860Z ##[group]Clean up resources from previous jobs
+2026-12-17T15:34:31.3239853Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=51bd9e"
+2026-12-17T15:34:31.3343339Z ##[command]/usr/bin/docker network prune --force --filter "label=51bd9e"
+2026-12-17T15:34:31.3449916Z ##[endgroup]
+2026-12-17T15:34:31.3450551Z ##[group]Create local container network
+2026-12-17T15:34:31.3457305Z ##[command]/usr/bin/docker network create --label 51bd9e github_network_926123fef745439086a87844a58d1d53
+2026-12-17T15:34:31.3753345Z 2a7732ce1044fc751c4583c6a1456c7b90d092e0bc98390c7e85419be05eaae3
+2026-12-17T15:34:31.3764567Z ##[endgroup]
+2026-12-17T15:34:31.3784351Z ##[group]Starting postgres service container
+2026-12-17T15:34:31.3800824Z ##[command]/usr/bin/docker pull postgres:16
+2026-12-17T15:34:32.1081101Z 16: Pulling from library/postgres
+2026-12-17T15:34:32.3289118Z 40748add9f4f: Pulling fs layer
+2026-12-17T15:34:32.3290528Z 0db06145b6a5: Pulling fs layer
+2026-12-17T15:34:32.3290997Z 1873dc196d86: Pulling fs layer
+2026-12-17T15:34:32.3291257Z 1c50fdadfc41: Pulling fs layer
+2026-12-17T15:34:32.3291561Z 675277a66854: Pulling fs layer
+2026-12-17T15:34:32.3291946Z 8b9edd50d105: Pulling fs layer
+2026-12-17T15:34:32.3292245Z a7263c26aee2: Pulling fs layer
+2026-12-17T15:34:32.3292533Z d4a7a0674683: Pulling fs layer
+2026-12-17T15:34:32.3292839Z 1a564f044627: Pulling fs layer
+2026-12-17T15:34:32.3293164Z 8cdb35e48808: Pulling fs layer
+2026-12-17T15:34:32.3293758Z f1455b3e5767: Pulling fs layer
+2026-12-17T15:34:32.3294108Z f4be63d1704d: Pulling fs layer
+2026-12-17T15:34:32.3294656Z 327c2b405d52: Pulling fs layer
+2026-12-17T15:34:32.4919112Z d4a7a0674683: Download complete
+2026-12-17T15:34:32.4919869Z 1873dc196d86: Download complete
+2026-12-17T15:34:32.5958193Z f4be63d1704d: Download complete
+2026-12-17T15:34:32.5962417Z 327c2b405d52: Download complete
+2026-12-17T15:34:32.5978352Z 1c50fdadfc41: Download complete
+2026-12-17T15:34:32.6008907Z f1455b3e5767: Download complete
+2026-12-17T15:34:32.6010230Z 8b9edd50d105: Download complete
+2026-12-17T15:34:32.6017562Z 675277a66854: Download complete
+2026-12-17T15:34:32.6909367Z a7263c26aee2: Download complete
+2026-12-17T15:34:32.6913790Z 1a564f044627: Download complete
+2026-12-17T15:34:32.6918120Z 8cdb35e48808: Download complete
+2026-12-17T15:34:32.6918679Z 40748add9f4f: Download complete
+2026-12-17T15:34:32.7944133Z 19dfb194e289: Download complete
+2026-12-17T15:34:32.8910274Z 9cab9658c2be: Download complete
+2026-12-17T15:34:33.0915651Z 0db06145b6a5: Download complete
+2026-12-17T15:34:33.1977779Z 675277a66854: Pull complete
+2026-12-17T15:34:33.2008680Z 40748add9f4f: Pull complete
+2026-12-17T15:34:33.2974253Z a7263c26aee2: Pull complete
+2026-12-17T15:34:33.3954705Z 1c50fdadfc41: Pull complete
+2026-12-17T15:34:33.4962832Z 1a564f044627: Pull complete
+2026-12-17T15:34:33.5916829Z d4a7a0674683: Pull complete
+2026-12-17T15:34:33.5970860Z f1455b3e5767: Pull complete
+2026-12-17T15:34:33.5985643Z 8cdb35e48808: Pull complete
+2026-12-17T15:34:34.8393637Z 1873dc196d86: Pull complete
+2026-12-17T15:34:34.8404203Z f4be63d1704d: Pull complete
+2026-12-17T15:34:34.8408371Z 327c2b405d52: Pull complete
+2026-12-17T15:34:34.8414842Z 8b9edd50d105: Pull complete
+2026-12-17T15:34:34.8423890Z 0db06145b6a5: Pull complete
+2026-12-17T15:34:34.8425055Z Digest: sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
+2026-12-17T15:34:34.8425935Z Status: Downloaded newer image for postgres:16
+2026-12-17T15:34:34.8426653Z docker.io/library/postgres:16
+2026-12-17T15:34:34.8491936Z ##[command]/usr/bin/docker create --name d273e4e05663401eba36ca4e928997da_postgres16_96a3d5 --label 51bd9e --network github_network_926123fef745439086a87844a58d1d53 --network-alias postgres -p 5432:5432 --health-cmd="pg_isready -U pt_test -d pt_manager_test" --health-interval=5s --health-timeout=5s --health-retries=10 -e "POSTGRES_USER=pt_test" -e "POSTGRES_PASSWORD=pt_test" -e "POSTGRES_DB=pt_manager_test" -e GITHUB_ACTIONS=true -e CI=true postgres:16
+2026-12-17T15:34:35.8136647Z ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:35.8153920Z ##[command]/usr/bin/docker start ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:36.7632526Z ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:36.7649087Z ##[command]/usr/bin/docker ps --all --filter id=ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-17T15:34:36.7840328Z ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b Up Less than a second (health: starting)
+2026-12-17T15:34:36.7855480Z ##[command]/usr/bin/docker port ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:36.7967851Z 5432/tcp -> 0.0.0.0:5432
+2026-12-17T15:34:36.7968322Z 5432/tcp -> [::]:5432
+2026-12-17T15:34:36.8002769Z ##[endgroup]
+2026-12-17T15:34:36.8009454Z ##[group]Waiting for all services to be ready
+2026-12-17T15:34:36.8019625Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:36.8118077Z starting
+2026-12-17T15:34:36.8132756Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-17T15:34:38.8139772Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:38.8250374Z starting
+2026-12-17T15:34:38.8257628Z postgres service is starting, waiting 4 seconds before checking again.
+2026-12-17T15:34:43.1642490Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:34:43.1752885Z healthy
+2026-12-17T15:34:43.1766362Z postgres service is healthy.
+2026-12-17T15:34:43.1766976Z ##[endgroup]
+2026-12-17T15:34:43.1989351Z ##[group]Run actions/checkout@v4
+2026-12-17T15:34:43.1989749Z with:
+2026-12-17T15:34:43.1990349Z   repository: wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:43.1992453Z   token: ***
+2026-12-17T15:34:43.1992672Z   ssh-strict: true
+2026-12-17T15:34:43.1992895Z   ssh-user: git
+2026-12-17T15:34:43.1993136Z   persist-credentials: true
+2026-12-17T15:34:43.1993380Z   clean: true
+2026-12-17T15:34:43.1993665Z   sparse-checkout-cone-mode: true
+2026-12-17T15:34:43.1993917Z   fetch-depth: 1
+2026-12-17T15:34:43.1994134Z   fetch-tags: false
+2026-12-17T15:34:43.1994361Z   show-progress: true
+2026-12-17T15:34:43.1994603Z   lfs: false
+2026-12-17T15:34:43.1994834Z   submodules: false
+2026-12-17T15:34:43.1995062Z   set-safe-directory: true
+2026-12-17T15:34:43.1995302Z   allow-unsafe-pr-checkout: false
+2026-12-17T15:34:43.1995751Z env:
+2026-12-17T15:34:43.1996183Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:43.1996924Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:43.1997251Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:34:43.1997550Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:34:43.1997873Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:34:43.1998205Z ##[endgroup]
+2026-12-17T15:34:45.9925422Z Syncing repository: wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:45.9927224Z ##[group]Getting Git version info
+2026-12-17T15:34:45.9927905Z Working directory is '/home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125'
+2026-12-17T15:34:45.9928821Z [command]/usr/bin/git version
+2026-12-17T15:34:45.9929220Z git version 2.56.1
+2026-12-17T15:34:45.9941736Z ##[endgroup]
+2026-12-17T15:34:45.9951400Z Temporarily overriding HOME='/home/runner/work/_temp/45df3b81-d8c8-4e37-ba06-4c70f9c27d4f' before making global git config changes
+2026-12-17T15:34:45.9952130Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T15:34:45.9954893Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:46.0460736Z Deleting the contents of '/home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125'
+2026-12-17T15:34:46.0468957Z ##[group]Initializing the repository
+2026-12-17T15:34:46.0478917Z [command]/usr/bin/git init /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:46.0991939Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T15:34:46.0992522Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T15:34:46.0992998Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T15:34:46.0993332Z hint: call:
+2026-12-17T15:34:46.0993558Z hint:
+2026-12-17T15:34:46.0993835Z hint: 	git config --global init.defaultBranch <name>
+2026-12-17T15:34:46.0994110Z hint:
+2026-12-17T15:34:46.0994423Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T15:34:46.0995209Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T15:34:46.0995529Z hint:
+2026-12-17T15:34:46.0995735Z hint: 	git branch -m <name>
+2026-12-17T15:34:46.0995961Z hint:
+2026-12-17T15:34:46.0996251Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T15:34:46.1012967Z Initialized empty Git repository in /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125/.git/
+2026-12-17T15:34:46.1020862Z [command]/usr/bin/git remote add origin https://github.com/wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:46.1078019Z ##[endgroup]
+2026-12-17T15:34:46.1078645Z ##[group]Disabling automatic garbage collection
+2026-12-17T15:34:46.1081611Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T15:34:46.1101813Z ##[endgroup]
+2026-12-17T15:34:46.1102241Z ##[group]Setting up auth
+2026-12-17T15:34:46.1107174Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T15:34:46.1128124Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T15:34:46.3820417Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T15:34:46.3864632Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T15:34:46.4044458Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T15:34:46.4066366Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T15:34:46.4235381Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T15:34:46.4258800Z ##[endgroup]
+2026-12-17T15:34:46.4259553Z ##[group]Fetching the repository
+2026-12-17T15:34:46.4265281Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5da8fdf48a3fa1e018f526f4cccdbc3399043eb3:refs/remotes/origin/main
+2026-12-17T15:34:47.0728143Z From https://github.com/wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:34:47.0728725Z  * [new ref]         5da8fdf48a3fa1e018f526f4cccdbc3399043eb3 -> origin/main
+2026-12-17T15:34:47.0731896Z ##[endgroup]
+2026-12-17T15:34:47.0732477Z ##[group]Determining the checkout info
+2026-12-17T15:34:47.0735071Z ##[endgroup]
+2026-12-17T15:34:47.0739579Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T15:34:47.0788491Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T15:34:47.0808975Z ##[group]Checking out the ref
+2026-12-17T15:34:47.0811993Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-17T15:34:47.1085060Z Switched to a new branch 'main'
+2026-12-17T15:34:47.1094874Z branch 'main' set up to track 'origin/main'.
+2026-12-17T15:34:47.1100634Z ##[endgroup]
+2026-12-17T15:34:47.1138952Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T15:34:47.1155676Z 5da8fdf48a3fa1e018f526f4cccdbc3399043eb3
+2026-12-17T15:34:47.1347887Z ##[group]Run actions/setup-node@v4
+2026-12-17T15:34:47.1348163Z with:
+2026-12-17T15:34:47.1348385Z   node-version: 22
+2026-12-17T15:34:47.1348597Z   cache: npm
+2026-12-17T15:34:47.1348837Z   cache-dependency-path: src/backend/package-lock.json
+2026-12-17T15:34:47.1349155Z   always-auth: false
+2026-12-17T15:34:47.1349402Z   check-latest: false
+2026-12-17T15:34:47.1351538Z   token: ***
+2026-12-17T15:34:47.1351745Z env:
+2026-12-17T15:34:47.1352166Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:47.1352640Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:47.1352981Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:34:47.1353281Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:34:47.1353627Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:34:47.1353939Z ##[endgroup]
+2026-12-17T15:34:47.4253455Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-17T15:34:47.4257929Z (node:2704) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:34:47.4258530Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:34:47.4261159Z ##[group]Environment details
+2026-12-17T15:34:51.3463228Z node: v22.23.5
+2026-12-17T15:34:51.3463773Z npm: 10.9.9
+2026-12-17T15:34:51.3464049Z yarn: 1.22.22
+2026-12-17T15:34:51.3464831Z ##[endgroup]
+2026-12-17T15:34:51.3478492Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+2026-12-17T15:34:51.6756826Z /home/runner/.npm
+2026-12-17T15:34:52.0708573Z Cache hit for: node-cache-Linux-x64-npm-d4b77608ef4b65fae5311932b124e8602b2138f08c56c38f8b18b2c254644fd4
+2026-12-17T15:34:52.0789120Z (node:2704) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-17T15:34:53.4058212Z Received 0 of 81717274 (0.0%), 0.0 MBs/sec
+2026-12-17T15:34:54.4059285Z Received 69134362 of 81717274 (84.6%), 32.9 MBs/sec
+2026-12-17T15:34:54.5347910Z Received 81717274 of 81717274 (100.0%), 36.6 MBs/sec
+2026-12-17T15:34:54.5348406Z Cache Size: ~78 MB (81717274 B)
+2026-12-17T15:34:54.5366026Z [command]/usr/bin/tar -xf /home/runner/work/_temp/1c674173-07ba-4a0d-8e53-61452ffa9f37/cache.tzst -P -C /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125 --use-compress-program unzstd
+2026-12-17T15:34:54.6314180Z Cache restored successfully
+2026-12-17T15:34:54.6342320Z Cache restored from key: node-cache-Linux-x64-npm-d4b77608ef4b65fae5311932b124e8602b2138f08c56c38f8b18b2c254644fd4
+2026-12-17T15:34:54.6499182Z ##[group]Run npm ci
+2026-12-17T15:34:54.6499540Z [36;1mnpm ci[0m
+2026-12-17T15:34:54.6538365Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:34:54.6538754Z env:
+2026-12-17T15:34:54.6539313Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:54.6539842Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:34:54.6540399Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:34:54.6540713Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:34:54.6541042Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:34:54.6541388Z ##[endgroup]
+2026-12-17T15:34:57.4400393Z npm warn deprecated node-abort-controller@3.1.1: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
+2026-12-17T15:35:02.2596452Z 
+2026-12-17T15:35:02.2597840Z added 389 packages, and audited 390 packages in 8s
+2026-12-17T15:35:02.2598206Z 
+2026-12-17T15:35:02.2598592Z 87 packages are looking for funding
+2026-12-17T15:35:02.2598982Z   run `npm fund` for details
+2026-12-17T15:35:02.3208298Z 
+2026-12-17T15:35:02.3209357Z 7 vulnerabilities (3 moderate, 4 high)
+2026-12-17T15:35:02.3209907Z 
+2026-12-17T15:35:02.3210435Z To address all issues (including breaking changes), run:
+2026-12-17T15:35:02.3210972Z   npm audit fix --force
+2026-12-17T15:35:02.3211151Z 
+2026-12-17T15:35:02.3211440Z Run `npm audit` for details.
+2026-12-17T15:35:02.3579272Z ##[group]Run npx prisma generate
+2026-12-17T15:35:02.3579613Z [36;1mnpx prisma generate[0m
+2026-12-17T15:35:02.3597502Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:02.3597782Z env:
+2026-12-17T15:35:02.3598533Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:02.3599074Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:02.3599403Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:02.3599696Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:02.3600175Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:02.3600567Z ##[endgroup]
+2026-12-17T15:35:02.9865319Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-17T15:35:02.9866659Z For more information, see: https://pris.ly/prisma-config
+2026-12-17T15:35:02.9867012Z 
+2026-12-17T15:35:03.0804802Z Prisma schema loaded from prisma/schema.prisma
+2026-12-17T15:35:03.2393357Z ┌─────────────────────────────────────────────────────────┐
+2026-12-17T15:35:03.2394281Z 
+2026-12-17T15:35:03.2395073Z ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 77ms
+2026-12-17T15:35:03.2395410Z 
+2026-12-17T15:35:03.2395800Z Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-12-17T15:35:03.2396148Z 
+2026-12-17T15:35:03.2396672Z Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+2026-12-17T15:35:03.2396991Z 
+2026-12-17T15:35:03.2397427Z │  Update available 6.19.3 -> 8.0.0-rc.43                 │
+2026-12-17T15:35:03.2398144Z │                                                         │
+2026-12-17T15:35:03.2398831Z │  This is a major update - please follow the guide at    │
+2026-12-17T15:35:03.2399551Z │  https://pris.ly/d/major-version-upgrade                │
+2026-12-17T15:35:03.2400422Z │                                                         │
+2026-12-17T15:35:03.2401182Z │  Run the following to update                            │
+2026-12-17T15:35:03.2401857Z │    npm i --save-dev prisma@latest                       │
+2026-12-17T15:35:03.2402532Z │    npm i @prisma/client@latest                          │
+2026-12-17T15:35:03.2403144Z └─────────────────────────────────────────────────────────┘
+2026-12-17T15:35:03.2592018Z ##[group]Run npx prisma migrate deploy
+2026-12-17T15:35:03.2592473Z [36;1mnpx prisma migrate deploy[0m
+2026-12-17T15:35:03.2618250Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:03.2618778Z env:
+2026-12-17T15:35:03.2619507Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:03.2620598Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:03.2621049Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:03.2621467Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:03.2621933Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:03.2622402Z ##[endgroup]
+2026-12-17T15:35:03.8776170Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-17T15:35:03.8777518Z For more information, see: https://pris.ly/prisma-config
+2026-12-17T15:35:03.8778091Z 
+2026-12-17T15:35:03.9774483Z Prisma schema loaded from prisma/schema.prisma
+2026-12-17T15:35:03.9792698Z Datasource "db": PostgreSQL database "pt_manager_test", schema "public" at "localhost:5432"
+2026-12-17T15:35:04.0054149Z 
+2026-12-17T15:35:04.0054874Z 3 migrations found in prisma/migrations
+2026-12-17T15:35:04.0055359Z 
+2026-12-17T15:35:04.0465956Z Applying migration `20261217000000_baseline_schema`
+2026-12-17T15:35:04.0635857Z Applying migration `20261217000100_phase1b_additive`
+2026-12-17T15:35:04.0673185Z Applying migration `20261217000200_phase1d_constraints`
+2026-12-17T15:35:04.0727335Z 
+2026-12-17T15:35:04.0731075Z The following migration(s) have been applied:
+2026-12-17T15:35:04.0731520Z 
+2026-12-17T15:35:04.0731648Z migrations/
+2026-12-17T15:35:04.0732286Z   └─ 20261217000000_baseline_schema/
+2026-12-17T15:35:04.0732729Z     └─ migration.sql
+2026-12-17T15:35:04.0733088Z   └─ 20261217000100_phase1b_additive/
+2026-12-17T15:35:04.0733498Z     └─ migration.sql
+2026-12-17T15:35:04.0733837Z   └─ 20261217000200_phase1d_constraints/
+2026-12-17T15:35:04.0734209Z     └─ migration.sql
+2026-12-17T15:35:04.0734531Z       
+2026-12-17T15:35:04.0734921Z All migrations have been successfully applied.
+2026-12-17T15:35:04.0906220Z ##[group]Run npm run build
+2026-12-17T15:35:04.0906504Z [36;1mnpm run build[0m
+2026-12-17T15:35:04.0923696Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:04.0923963Z env:
+2026-12-17T15:35:04.0924578Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:04.0925051Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:04.0925405Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:04.0925682Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:04.0925998Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:04.0926432Z ##[endgroup]
+2026-12-17T15:35:04.1623743Z 
+2026-12-17T15:35:04.1624376Z > backend@1.0.0 build
+2026-12-17T15:35:04.1624788Z > nest build
+2026-12-17T15:35:04.1625064Z 
+2026-12-17T15:35:07.1497646Z ##[group]Run actions/setup-node@v4
+2026-12-17T15:35:07.1497947Z with:
+2026-12-17T15:35:07.1498183Z   node-version: 22
+2026-12-17T15:35:07.1498405Z   cache: npm
+2026-12-17T15:35:07.1498745Z   cache-dependency-path: src/my-app/package-lock.json
+2026-12-17T15:35:07.1499056Z   always-auth: false
+2026-12-17T15:35:07.1499309Z   check-latest: false
+2026-12-17T15:35:07.1501443Z   token: ***
+2026-12-17T15:35:07.1501668Z env:
+2026-12-17T15:35:07.1502071Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:07.1502582Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:07.1502916Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:07.1503202Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:07.1503530Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:07.1503903Z ##[endgroup]
+2026-12-17T15:35:07.2542397Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-17T15:35:07.2545470Z (node:3044) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:35:07.2546424Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:35:07.2547703Z ##[group]Environment details
+2026-12-17T15:35:07.3984920Z node: v22.23.5
+2026-12-17T15:35:07.3985308Z npm: 10.9.9
+2026-12-17T15:35:07.3985585Z yarn: 1.22.22
+2026-12-17T15:35:07.3986293Z ##[endgroup]
+2026-12-17T15:35:07.3998382Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+2026-12-17T15:35:07.4705464Z /home/runner/.npm
+2026-12-17T15:35:07.7396409Z npm cache is not found
+2026-12-17T15:35:07.7489155Z ##[group]Run npm ci
+2026-12-17T15:35:07.7489439Z [36;1mnpm ci[0m
+2026-12-17T15:35:07.7506857Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:07.7507186Z env:
+2026-12-17T15:35:07.7507717Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:07.7508224Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:07.7508551Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:07.7508850Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:07.7509178Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:07.7509547Z ##[endgroup]
+2026-12-17T15:35:08.7032920Z npm warn deprecated flatten@1.0.3: flatten is deprecated in favor of utility frameworks such as lodash.
+2026-12-17T15:35:11.1581810Z 
+2026-12-17T15:35:11.1582791Z added 357 packages, and audited 358 packages in 3s
+2026-12-17T15:35:11.1583127Z 
+2026-12-17T15:35:11.1583492Z 43 packages are looking for funding
+2026-12-17T15:35:11.1583905Z   run `npm fund` for details
+2026-12-17T15:35:11.1944367Z 
+2026-12-17T15:35:11.1945521Z 43 vulnerabilities (38 moderate, 3 high, 2 critical)
+2026-12-17T15:35:11.1945888Z 
+2026-12-17T15:35:11.1946214Z To address issues that do not require attention, run:
+2026-12-17T15:35:11.1946786Z   npm audit fix
+2026-12-17T15:35:11.1946987Z 
+2026-12-17T15:35:11.1947283Z To address all issues possible (including breaking changes), run:
+2026-12-17T15:35:11.1948046Z   npm audit fix --force
+2026-12-17T15:35:11.1948238Z 
+2026-12-17T15:35:11.1948495Z Some issues need review, and may require choosing
+2026-12-17T15:35:11.1948918Z a different dependency.
+2026-12-17T15:35:11.1949148Z 
+2026-12-17T15:35:11.1949329Z Run `npm audit` for details.
+2026-12-17T15:35:11.2121904Z ##[group]Run npm run build
+2026-12-17T15:35:11.2122254Z [36;1mnpm run build[0m
+2026-12-17T15:35:11.2140769Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:11.2141061Z env:
+2026-12-17T15:35:11.2141583Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:11.2142112Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:11.2142504Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:11.2142833Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:11.2143296Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:11.2143612Z ##[endgroup]
+2026-12-17T15:35:11.2835018Z 
+2026-12-17T15:35:11.2835455Z > my-app@1.0.0 build
+2026-12-17T15:35:11.2835918Z > vite build .
+2026-12-17T15:35:11.2836041Z 
+2026-12-17T15:35:11.4057458Z [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+2026-12-17T15:35:11.4261875Z [36mvite v5.4.21 [32mbuilding for production...[36m[39m
+2026-12-17T15:35:11.4729738Z transforming...
+2026-12-17T15:35:11.7899514Z DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+2026-12-17T15:35:11.7900133Z 
+2026-12-17T15:35:11.7900452Z More info: https://sass-lang.com/d/legacy-js-api
+2026-12-17T15:35:11.7900694Z 
+2026-12-17T15:35:11.8107986Z DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+2026-12-17T15:35:11.8110518Z 
+2026-12-17T15:35:11.8111702Z More info: https://sass-lang.com/d/legacy-js-api
+2026-12-17T15:35:11.8112098Z 
+2026-12-17T15:35:11.8751269Z 
+2026-12-17T15:35:11.8753349Z [1m[33mwarn[39m[22m - The `purge`/`content` options have changed in Tailwind CSS v3.0.
+2026-12-17T15:35:11.8754484Z [1m[33mwarn[39m[22m - Update your configuration file to eliminate this warning.
+2026-12-17T15:35:11.8755712Z [1m[33mwarn[39m[22m - https://tailwindcss.com/docs/upgrade-guide#configure-content-sources
+2026-12-17T15:35:13.6857665Z [32m✓[39m 539 modules transformed.
+2026-12-17T15:35:13.8859126Z rendering chunks...
+2026-12-17T15:35:13.8928200Z computing gzip size...
+2026-12-17T15:35:13.9055530Z [2mwww/[22m[32mindex.html                       [39m[1m[2m  1.32 kB[22m[1m[22m[2m │ gzip:   0.74 kB[22m
+2026-12-17T15:35:13.9056167Z [33m
+2026-12-17T15:35:13.9056539Z (!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-17T15:35:13.9057026Z - Using dynamic import() to code-split the application
+2026-12-17T15:35:13.9057787Z - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+2026-12-17T15:35:13.9058466Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+2026-12-17T15:35:13.9059366Z [2mwww/[22m[2massets/[22m[35mindex-Co3W5JPx.css        [39m[1m[2m151.67 kB[22m[1m[22m[2m │ gzip:  22.70 kB[22m
+2026-12-17T15:35:13.9060238Z [2mwww/[22m[2massets/[22m[36mindex.6xbu31CY.module.js  [39m[1m[33m568.50 kB[39m[22m[2m │ gzip: 154.70 kB[22m
+2026-12-17T15:35:13.9060848Z [32m✓ built in 2.46s[39m
+2026-12-17T15:35:13.9363313Z ##[group]Run # Các suite dùng chung một test DB và dọn dữ liệu theo prefix tên;
+2026-12-17T15:35:13.9364001Z [36;1m# Các suite dùng chung một test DB và dọn dữ liệu theo prefix tên;[0m
+2026-12-17T15:35:13.9364617Z [36;1m# chạy tuần tự để tránh tranh chấp dữ liệu giữa các file test.[0m
+2026-12-17T15:35:13.9365308Z [36;1mnode --test --test-concurrency=1 --test-reporter=tap $(find tests -name '*.test.cjs' -print)[0m
+2026-12-17T15:35:13.9390461Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:35:13.9390831Z env:
+2026-12-17T15:35:13.9391614Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:13.9392265Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:35:13.9392760Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:35:13.9393149Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:35:13.9393634Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:35:13.9394074Z ##[endgroup]
+2026-12-17T15:35:13.9805035Z TAP version 13
+2026-12-17T15:35:14.1363156Z # Subtest: Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+2026-12-17T15:35:14.1370823Z ok 1 - Tạo buổi tập ghi đúng sessionDateCanonical và đồng bộ trường legacy
+2026-12-17T15:35:14.1371534Z   ---
+2026-12-17T15:35:14.1372041Z   duration_ms: 47.22204
+2026-12-17T15:35:14.1372802Z   type: 'test'
+2026-12-17T15:35:14.1373121Z   ...
+2026-12-17T15:35:14.1536058Z # Subtest: Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+2026-12-17T15:35:14.1546395Z ok 2 - Nhắc lịch chỉ đổi reminderStatus; đổi lịch cập nhật ngày chuẩn và reset nhắc
+2026-12-17T15:35:14.1547075Z   ---
+2026-12-17T15:35:14.1548115Z   duration_ms: 17.545834
+2026-12-17T15:35:14.1548490Z   type: 'test'
+2026-12-17T15:35:14.1548724Z   ...
+2026-12-17T15:35:14.1643767Z # Subtest: Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+2026-12-17T15:35:14.1644744Z ok 3 - Gửi yêu cầu đổi lịch ghi requestedDate, snapshot buổi gốc và nhãn legacy đồng bộ
+2026-12-17T15:35:14.1645296Z   ---
+2026-12-17T15:35:14.1645621Z   duration_ms: 10.759238
+2026-12-17T15:35:14.1645959Z   type: 'test'
+2026-12-17T15:35:14.1646275Z   ...
+2026-12-17T15:35:14.1775624Z # Subtest: Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+2026-12-17T15:35:14.1785018Z ok 4 - Phê duyệt đổi lịch cập nhật ngày chuẩn, reset nhắc và ghi log SESSION_EVENT
+2026-12-17T15:35:14.1786479Z   ---
+2026-12-17T15:35:14.1787112Z   duration_ms: 13.041285
+2026-12-17T15:35:14.1787564Z   type: 'test'
+2026-12-17T15:35:14.1787843Z   ...
+2026-12-17T15:35:14.1937071Z # Subtest: Availability Engine và BlockedSlot dùng ngày chuẩn
+2026-12-17T15:35:14.1940578Z ok 5 - Availability Engine và BlockedSlot dùng ngày chuẩn
+2026-12-17T15:35:14.1941064Z   ---
+2026-12-17T15:35:14.1941300Z   duration_ms: 15.722344
+2026-12-17T15:35:14.1941599Z   type: 'test'
+2026-12-17T15:35:14.1941823Z   ...
+2026-12-17T15:35:14.2115999Z # Subtest: Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+2026-12-17T15:35:14.2119079Z ok 6 - Dashboard đếm sessionsThisWeek/todaySessions theo ngày tập, không theo createdAt
+2026-12-17T15:35:14.2120735Z   ---
+2026-12-17T15:35:14.2121497Z   duration_ms: 18.237505
+2026-12-17T15:35:14.2122227Z   type: 'test'
+2026-12-17T15:35:14.2122931Z   ...
+2026-12-17T15:35:14.2168335Z # Subtest: Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+2026-12-17T15:35:14.2169399Z ok 7 - Client Portal trả trường ngày chuẩn và yêu cầu đổi lịch mới
+2026-12-17T15:35:14.2170193Z   ---
+2026-12-17T15:35:14.2170929Z   duration_ms: 5.089897
+2026-12-17T15:35:14.2171314Z   type: 'test'
+2026-12-17T15:35:14.2171586Z   ...
+2026-12-17T15:35:14.2270447Z # Subtest: CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+2026-12-17T15:35:14.2274188Z ok 8 - CRM: ghi chú nội bộ không đổi lastInteractionAt; Zalo tăng zaloRevision và ghi kind/eventType
+2026-12-17T15:35:14.2274949Z   ---
+2026-12-17T15:35:14.2275856Z   duration_ms: 9.856656
+2026-12-17T15:35:14.2276484Z   type: 'test'
+2026-12-17T15:35:14.2276837Z   ...
+2026-12-17T15:35:14.3945952Z # Subtest: Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+2026-12-17T15:35:14.3946998Z ok 9 - Advisory lock hoạt động trên transaction thực tế, giải phóng sau commit
+2026-12-17T15:35:14.3951751Z   ---
+2026-12-17T15:35:14.3952699Z   duration_ms: 44.307215
+2026-12-17T15:35:14.3953226Z   type: 'test'
+2026-12-17T15:35:14.3953542Z   ...
+2026-12-17T15:35:14.3975626Z # Subtest: Advisory lock giải phóng sau rollback
+2026-12-17T15:35:14.3976372Z ok 10 - Advisory lock giải phóng sau rollback
+2026-12-17T15:35:14.3976809Z   ---
+2026-12-17T15:35:14.3977136Z   duration_ms: 3.107459
+2026-12-17T15:35:14.3977444Z   type: 'test'
+2026-12-17T15:35:14.3977760Z   ...
+2026-12-17T15:35:14.6082033Z # Subtest: Client row lock chặn connection khác và giải phóng sau commit
+2026-12-17T15:35:14.6082922Z ok 11 - Client row lock chặn connection khác và giải phóng sau commit
+2026-12-17T15:35:14.6083330Z   ---
+2026-12-17T15:35:14.6083658Z   duration_ms: 209.796124
+2026-12-17T15:35:14.6084006Z   type: 'test'
+2026-12-17T15:35:14.6084289Z   ...
+2026-12-17T15:35:14.6139184Z # Subtest: Conditional update chỉ thắng đúng một lần
+2026-12-17T15:35:14.6139905Z ok 12 - Conditional update chỉ thắng đúng một lần
+2026-12-17T15:35:14.6143629Z   ---
+2026-12-17T15:35:14.6144259Z   duration_ms: 5.794286
+2026-12-17T15:35:14.6144609Z   type: 'test'
+2026-12-17T15:35:14.6144881Z   ...
+2026-12-17T15:35:14.6176850Z # Subtest: Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+2026-12-17T15:35:14.6178106Z ok 13 - Hai kết nối độc lập ghi cùng khung giờ: DB chỉ cho phép một bản ghi
+2026-12-17T15:35:14.6178754Z   ---
+2026-12-17T15:35:14.6179511Z   duration_ms: 4.052951
+2026-12-17T15:35:14.6180223Z   type: 'test'
+2026-12-17T15:35:14.6180682Z   ...
+2026-12-17T15:35:14.6220205Z # Subtest: Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+2026-12-17T15:35:14.6221059Z ok 14 - Hai kết nối độc lập tạo PENDING cùng buổi: DB chỉ cho phép một request
+2026-12-17T15:35:14.6221400Z   ---
+2026-12-17T15:35:14.6221622Z   duration_ms: 4.214837
+2026-12-17T15:35:14.6221925Z   type: 'test'
+2026-12-17T15:35:14.6222171Z   ...
+2026-12-17T15:35:14.6263698Z # Subtest: Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+2026-12-17T15:35:14.6264842Z ok 15 - Helper xử lý constraint violation trả lỗi HTTP thân thiện, không lộ SQL thô
+2026-12-17T15:35:14.6265603Z   ---
+2026-12-17T15:35:14.6266020Z   duration_ms: 3.86333
+2026-12-17T15:35:14.6266772Z   type: 'test'
+2026-12-17T15:35:14.6267239Z   ...
+2026-12-17T15:35:14.7195656Z # Subtest: Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+2026-12-17T15:35:14.7196326Z ok 16 - Catalog PostgreSQL có đủ CHECK constraint, partial unique index và NOT NULL
+2026-12-17T15:35:14.7196913Z   ---
+2026-12-17T15:35:14.7197216Z   duration_ms: 36.07364
+2026-12-17T15:35:14.7197465Z   type: 'test'
+2026-12-17T15:35:14.7197709Z   ...
+2026-12-17T15:35:14.7255338Z # Subtest: Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+2026-12-17T15:35:14.7256670Z ok 17 - Hai buổi Sắp tới cùng ngày + khung giờ: chỉ một bản ghi được phép
+2026-12-17T15:35:14.7257264Z   ---
+2026-12-17T15:35:14.7257646Z   duration_ms: 6.637512
+2026-12-17T15:35:14.7258363Z   type: 'test'
+2026-12-17T15:35:14.7258702Z   ...
+2026-12-17T15:35:14.7285239Z # Subtest: Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+2026-12-17T15:35:14.7285977Z ok 18 - Hai buổi khác ngày nhưng cùng khung giờ được phép tồn tại
+2026-12-17T15:35:14.7286376Z   ---
+2026-12-17T15:35:14.7286624Z   duration_ms: 2.23852
+2026-12-17T15:35:14.7286864Z   type: 'test'
+2026-12-17T15:35:14.7287136Z   ...
+2026-12-17T15:35:14.7318912Z # Subtest: Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+2026-12-17T15:35:14.7320110Z ok 19 - Buổi đã hủy và buổi Sắp tới cùng khung giờ không bị chặn sai
+2026-12-17T15:35:14.7320751Z   ---
+2026-12-17T15:35:14.7321736Z   duration_ms: 3.900566
+2026-12-17T15:35:14.7322550Z   type: 'test'
+2026-12-17T15:35:14.7322805Z   ...
+2026-12-17T15:35:14.7360606Z # Subtest: Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+2026-12-17T15:35:14.7362211Z ok 20 - Hai yêu cầu PENDING trên cùng buổi: chỉ một yêu cầu được phép
+2026-12-17T15:35:14.7362662Z   ---
+2026-12-17T15:35:14.7363012Z   duration_ms: 4.360642
+2026-12-17T15:35:14.7363395Z   type: 'test'
+2026-12-17T15:35:14.7364016Z   ...
+2026-12-17T15:35:14.7403626Z # Subtest: Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+2026-12-17T15:35:14.7404894Z ok 21 - Nhiều yêu cầu lịch sử APPROVED/REJECTED/INVALIDATED của cùng buổi được phép
+2026-12-17T15:35:14.7405712Z   ---
+2026-12-17T15:35:14.7406149Z   duration_ms: 3.973293
+2026-12-17T15:35:14.7406640Z   type: 'test'
+2026-12-17T15:35:14.7407039Z   ...
+2026-12-17T15:35:14.7477036Z # Subtest: CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+2026-12-17T15:35:14.7478123Z ok 22 - CHECK constraint gói tập Client từ chối dữ liệu không hợp lệ
+2026-12-17T15:35:14.7481002Z   ---
+2026-12-17T15:35:14.7482578Z   duration_ms: 7.240067
+2026-12-17T15:35:14.7483175Z   type: 'test'
+2026-12-17T15:35:14.7483609Z   ...
+2026-12-17T15:35:14.7528354Z # Subtest: CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+2026-12-17T15:35:14.7529818Z ok 23 - CHECK constraint trạng thái Session/Reminder/Request từ chối giá trị không hợp lệ
+2026-12-17T15:35:14.7530947Z   ---
+2026-12-17T15:35:14.7531373Z   duration_ms: 5.159026
+2026-12-17T15:35:14.7531784Z   type: 'test'
+2026-12-17T15:35:14.7532206Z   ...
+2026-12-17T15:35:14.7563417Z # Subtest: BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+2026-12-17T15:35:14.7564498Z ok 24 - BlockedSlot unique theo blockedDate + time nhưng vẫn cho phép ALL + từng khung
+2026-12-17T15:35:14.7564970Z   ---
+2026-12-17T15:35:14.7565204Z   duration_ms: 3.267214
+2026-12-17T15:35:14.7565518Z   type: 'test'
+2026-12-17T15:35:14.7565735Z   ...
+2026-12-17T15:35:14.7597462Z # Subtest: Trường canonical NOT NULL từ chối NULL ở mức database
+2026-12-17T15:35:14.7598053Z ok 25 - Trường canonical NOT NULL từ chối NULL ở mức database
+2026-12-17T15:35:14.7598358Z   ---
+2026-12-17T15:35:14.7598653Z   duration_ms: 3.700565
+2026-12-17T15:35:14.7598937Z   type: 'test'
+2026-12-17T15:35:14.7599169Z   ...
+2026-12-17T15:35:14.7639339Z # Subtest: InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+2026-12-17T15:35:14.7640533Z ok 26 - InteractionLog cho phép legacy NULL nhưng chặn kind/eventType không hợp lệ hoặc lệch cặp
+2026-12-17T15:35:14.7640946Z   ---
+2026-12-17T15:35:14.7641180Z   duration_ms: 4.179137
+2026-12-17T15:35:14.7641510Z   type: 'test'
+2026-12-17T15:35:14.7641730Z   ...
+2026-12-17T15:35:14.9300577Z # Subtest: A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+2026-12-17T15:35:14.9301481Z ok 27 - A1 — Tạo lịch hợp lệ: Sắp tới, Chưa nhắc, không trừ gói
+2026-12-17T15:35:14.9301841Z   ---
+2026-12-17T15:35:14.9302112Z   duration_ms: 49.258307
+2026-12-17T15:35:14.9302410Z   type: 'test'
+2026-12-17T15:35:14.9302681Z   ...
+2026-12-17T15:35:14.9329717Z # Subtest: A2 — Không tạo lịch vào quá khứ
+2026-12-17T15:35:14.9330672Z ok 28 - A2 — Không tạo lịch vào quá khứ
+2026-12-17T15:35:14.9331252Z   ---
+2026-12-17T15:35:14.9331574Z   duration_ms: 3.041818
+2026-12-17T15:35:14.9331898Z   type: 'test'
+2026-12-17T15:35:14.9332288Z   ...
+2026-12-17T15:35:14.9378798Z # Subtest: A3 — Không tạo lịch cho học viên Tạm nghỉ
+2026-12-17T15:35:14.9379551Z ok 29 - A3 — Không tạo lịch cho học viên Tạm nghỉ
+2026-12-17T15:35:14.9380145Z   ---
+2026-12-17T15:35:14.9380479Z   duration_ms: 4.853156
+2026-12-17T15:35:14.9380787Z   type: 'test'
+2026-12-17T15:35:14.9381080Z   ...
+2026-12-17T15:35:14.9435614Z # Subtest: A4 — Không tạo lịch cho học viên Hết hạn
+2026-12-17T15:35:14.9436299Z ok 30 - A4 — Không tạo lịch cho học viên Hết hạn
+2026-12-17T15:35:14.9436820Z   ---
+2026-12-17T15:35:14.9437093Z   duration_ms: 5.519074
+2026-12-17T15:35:14.9437342Z   type: 'test'
+2026-12-17T15:35:14.9437622Z   ...
+2026-12-17T15:35:14.9483583Z # Subtest: A5 — Không tạo lịch cho học viên đã lưu trữ
+2026-12-17T15:35:14.9484455Z ok 31 - A5 — Không tạo lịch cho học viên đã lưu trữ
+2026-12-17T15:35:14.9484948Z   ---
+2026-12-17T15:35:14.9485285Z   duration_ms: 4.85681
+2026-12-17T15:35:14.9485629Z   type: 'test'
+2026-12-17T15:35:14.9485978Z   ...
+2026-12-17T15:35:14.9593498Z # Subtest: A6 — Không đặt vượt availableToBook
+2026-12-17T15:35:14.9594453Z ok 32 - A6 — Không đặt vượt availableToBook
+2026-12-17T15:35:14.9594921Z   ---
+2026-12-17T15:35:14.9595301Z   duration_ms: 10.762551
+2026-12-17T15:35:14.9595648Z   type: 'test'
+2026-12-17T15:35:14.9595995Z   ...
+2026-12-17T15:35:14.9851956Z # Subtest: A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+2026-12-17T15:35:14.9852943Z ok 33 - A7 — Hai request đồng thời đặt cùng khung giờ: chỉ một thành công
+2026-12-17T15:35:14.9853415Z   ---
+2026-12-17T15:35:14.9853640Z   duration_ms: 25.888077
+2026-12-17T15:35:14.9853927Z   type: 'test'
+2026-12-17T15:35:14.9854143Z   ...
+2026-12-17T15:35:14.9947417Z # Subtest: A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+2026-12-17T15:35:14.9948154Z ok 34 - A8 — Hai request đồng thời đặt hai khung khác nhau, học viên chỉ còn 1 buổi: chỉ một thành công
+2026-12-17T15:35:14.9948508Z   ---
+2026-12-17T15:35:14.9948751Z   duration_ms: 9.409808
+2026-12-17T15:35:14.9949048Z   type: 'test'
+2026-12-17T15:35:14.9949269Z   ...
+2026-12-17T15:35:15.0158605Z # Subtest: B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+2026-12-17T15:35:15.0159440Z ok 35 - B1 — Hoàn thành hợp lệ: trừ 1 buổi, cập nhật lastWorkoutDate, đóng PENDING, ghi log
+2026-12-17T15:35:15.0159838Z   ---
+2026-12-17T15:35:15.0160277Z   duration_ms: 21.012976
+2026-12-17T15:35:15.0160601Z   type: 'test'
+2026-12-17T15:35:15.0160816Z   ...
+2026-12-17T15:35:15.0259583Z # Subtest: B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+2026-12-17T15:35:15.0260409Z ok 36 - B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+2026-12-17T15:35:15.0261181Z   ---
+2026-12-17T15:35:15.0261654Z   duration_ms: 10.092426
+2026-12-17T15:35:15.0262048Z   type: 'test'
+2026-12-17T15:35:15.0262378Z   ...
+2026-12-17T15:35:15.0367717Z # Subtest: B3 — Hoàn thành đúng thời điểm kết thúc được phép
+2026-12-17T15:35:15.0368574Z ok 37 - B3 — Hoàn thành đúng thời điểm kết thúc được phép
+2026-12-17T15:35:15.0369061Z   ---
+2026-12-17T15:35:15.0369356Z   duration_ms: 10.819701
+2026-12-17T15:35:15.0369725Z   type: 'test'
+2026-12-17T15:35:15.0370127Z   ...
+2026-12-17T15:35:15.0457326Z # Subtest: B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+2026-12-17T15:35:15.0458041Z ok 38 - B4 — Không hoàn thành buổi đã hủy hoặc vắng mặt
+2026-12-17T15:35:15.0458417Z   ---
+2026-12-17T15:35:15.0458755Z   duration_ms: 9.06232
+2026-12-17T15:35:15.0459073Z   type: 'test'
+2026-12-17T15:35:15.0459301Z   ...
+2026-12-17T15:35:15.0577678Z # Subtest: B5 — Không hoàn thành buổi đã hoàn thành lần hai
+2026-12-17T15:35:15.0578713Z ok 39 - B5 — Không hoàn thành buổi đã hoàn thành lần hai
+2026-12-17T15:35:15.0579031Z   ---
+2026-12-17T15:35:15.0579260Z   duration_ms: 11.886872
+2026-12-17T15:35:15.0579575Z   type: 'test'
+2026-12-17T15:35:15.0579789Z   ...
+2026-12-17T15:35:15.0637561Z # Subtest: B6 — Không hoàn thành khi gói hết buổi
+2026-12-17T15:35:15.0638176Z ok 40 - B6 — Không hoàn thành khi gói hết buổi
+2026-12-17T15:35:15.0638680Z   ---
+2026-12-17T15:35:15.0638999Z   duration_ms: 5.791199
+2026-12-17T15:35:15.0639365Z   type: 'test'
+2026-12-17T15:35:15.0639700Z   ...
+2026-12-17T15:35:15.0770754Z # Subtest: B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+2026-12-17T15:35:15.0771545Z ok 41 - B7 — Hai request hoàn thành cùng một buổi: chỉ một thành công, trừ 1 lần, 1 log
+2026-12-17T15:35:15.0771975Z   ---
+2026-12-17T15:35:15.0772237Z   duration_ms: 13.49696
+2026-12-17T15:35:15.0772626Z   type: 'test'
+2026-12-17T15:35:15.0772861Z   ...
+2026-12-17T15:35:15.0944171Z # Subtest: B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+2026-12-17T15:35:15.0945027Z ok 42 - B8a — Hoàn thành đồng thời hai buổi của một học viên (đủ gói): cả hai thành công
+2026-12-17T15:35:15.0945592Z   ---
+2026-12-17T15:35:15.0945900Z   duration_ms: 17.22904
+2026-12-17T15:35:15.0946241Z   type: 'test'
+2026-12-17T15:35:15.0946588Z   ...
+2026-12-17T15:35:15.1059783Z # Subtest: B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+2026-12-17T15:35:15.1061469Z ok 43 - B8b — Hoàn thành đồng thời hai buổi khi chỉ còn 1 buổi: chỉ một thành công
+2026-12-17T15:35:15.1062074Z   ---
+2026-12-17T15:35:15.1062737Z   duration_ms: 11.545998
+2026-12-17T15:35:15.1063184Z   type: 'test'
+2026-12-17T15:35:15.1063407Z   ...
+2026-12-17T15:35:15.1215028Z # Subtest: B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+2026-12-17T15:35:15.1215736Z ok 44 - B9 — Cập nhật muộn buổi cũ không lùi lastWorkoutDate
+2026-12-17T15:35:15.1216159Z   ---
+2026-12-17T15:35:15.1216411Z   duration_ms: 15.486845
+2026-12-17T15:35:15.1216707Z   type: 'test'
+2026-12-17T15:35:15.1217008Z   ...
+2026-12-17T15:35:15.1386598Z # Subtest: B10 — Rollback toàn bộ khi bước ghi log thất bại
+2026-12-17T15:35:15.1387276Z ok 45 - B10 — Rollback toàn bộ khi bước ghi log thất bại
+2026-12-17T15:35:15.1387578Z   ---
+2026-12-17T15:35:15.1387902Z   duration_ms: 17.16926
+2026-12-17T15:35:15.1388212Z   type: 'test'
+2026-12-17T15:35:15.1388430Z   ...
+2026-12-17T15:35:15.1643031Z # Subtest: B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+2026-12-17T15:35:15.1644019Z ok 46 - B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng
+2026-12-17T15:35:15.1644651Z   ---
+2026-12-17T15:35:15.1645089Z   duration_ms: 25.554513
+2026-12-17T15:35:15.1645496Z   type: 'test'
+2026-12-17T15:35:15.1645896Z   ...
+2026-12-17T15:35:15.1786720Z # Subtest: C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+2026-12-17T15:35:15.1787814Z ok 47 - C1 — Hủy hợp lệ trước bắt đầu: không trừ gói, đóng PENDING
+2026-12-17T15:35:15.1788261Z   ---
+2026-12-17T15:35:15.1788654Z   duration_ms: 14.378618
+2026-12-17T15:35:15.1789093Z   type: 'test'
+2026-12-17T15:35:15.1789333Z   ...
+2026-12-17T15:35:15.1840410Z # Subtest: C2 — Không hủy sau thời điểm bắt đầu
+2026-12-17T15:35:15.1841067Z ok 48 - C2 — Không hủy sau thời điểm bắt đầu
+2026-12-17T15:35:15.1841564Z   ---
+2026-12-17T15:35:15.1841801Z   duration_ms: 5.29506
+2026-12-17T15:35:15.1842073Z   type: 'test'
+2026-12-17T15:35:15.1842364Z   ...
+2026-12-17T15:35:15.1969047Z # Subtest: C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+2026-12-17T15:35:15.1969737Z ok 49 - C3 — Vắng mặt chỉ được ghi sau thời điểm kết thúc
+2026-12-17T15:35:15.1970333Z   ---
+2026-12-17T15:35:15.1970662Z   duration_ms: 12.860725
+2026-12-17T15:35:15.1971050Z   type: 'test'
+2026-12-17T15:35:15.1971320Z   ...
+2026-12-17T15:35:15.2066719Z # Subtest: C4 — Không đổi lịch sang chính khung giờ cũ
+2026-12-17T15:35:15.2067329Z ok 50 - C4 — Không đổi lịch sang chính khung giờ cũ
+2026-12-17T15:35:15.2067820Z   ---
+2026-12-17T15:35:15.2068138Z   duration_ms: 9.712637
+2026-12-17T15:35:15.2068454Z   type: 'test'
+2026-12-17T15:35:15.2068981Z   ...
+2026-12-17T15:35:15.2155337Z # Subtest: C5 — Không đổi lịch sang khung giờ quá khứ
+2026-12-17T15:35:15.2156041Z ok 51 - C5 — Không đổi lịch sang khung giờ quá khứ
+2026-12-17T15:35:15.2156330Z   ---
+2026-12-17T15:35:15.2156724Z   duration_ms: 8.874619
+2026-12-17T15:35:15.2157033Z   type: 'test'
+2026-12-17T15:35:15.2157276Z   ...
+2026-12-17T15:35:15.2287890Z # Subtest: C6 — Không đổi lịch sang khung đã có buổi tập khác
+2026-12-17T15:35:15.2288525Z ok 52 - C6 — Không đổi lịch sang khung đã có buổi tập khác
+2026-12-17T15:35:15.2288975Z   ---
+2026-12-17T15:35:15.2289272Z   duration_ms: 13.207048
+2026-12-17T15:35:15.2289608Z   type: 'test'
+2026-12-17T15:35:15.2289914Z   ...
+2026-12-17T15:35:15.2396985Z # Subtest: C7 — Không đổi lịch buổi đã kết thúc
+2026-12-17T15:35:15.2397777Z ok 53 - C7 — Không đổi lịch buổi đã kết thúc
+2026-12-17T15:35:15.2398413Z   ---
+2026-12-17T15:35:15.2399020Z   duration_ms: 10.843022
+2026-12-17T15:35:15.2399452Z   type: 'test'
+2026-12-17T15:35:15.2399743Z   ...
+2026-12-17T15:35:15.2610447Z # Subtest: C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+2026-12-17T15:35:15.2611185Z ok 54 - C8 — Đổi lịch reset nhắc, đóng PENDING, giữ cờ Zalo và packageUsed
+2026-12-17T15:35:15.2611634Z   ---
+2026-12-17T15:35:15.2611873Z   duration_ms: 21.233984
+2026-12-17T15:35:15.2612147Z   type: 'test'
+2026-12-17T15:35:15.2612635Z   ...
+2026-12-17T15:35:15.2805338Z # Subtest: C9 — Nhắc lịch không đổi business status và không tạo log trùng
+2026-12-17T15:35:15.2806269Z ok 55 - C9 — Nhắc lịch không đổi business status và không tạo log trùng
+2026-12-17T15:35:15.2806778Z   ---
+2026-12-17T15:35:15.2807106Z   duration_ms: 19.32426
+2026-12-17T15:35:15.2807531Z   type: 'test'
+2026-12-17T15:35:15.2807797Z   ...
+2026-12-17T15:35:15.2931448Z # Subtest: D1 — Cập nhật đủ 7 ngày hợp lệ
+2026-12-17T15:35:15.2932403Z ok 56 - D1 — Cập nhật đủ 7 ngày hợp lệ
+2026-12-17T15:35:15.2960625Z   ---
+2026-12-17T15:35:15.2961032Z   duration_ms: 9.948443
+2026-12-17T15:35:15.2961525Z   type: 'test'
+2026-12-17T15:35:15.2961929Z   ...
+2026-12-17T15:35:15.2962530Z # Subtest: D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+2026-12-17T15:35:15.2963127Z ok 57 - D2 — Từ chối trùng ngày, trùng khung, khung không hợp lệ
+2026-12-17T15:35:15.2963434Z   ---
+2026-12-17T15:35:15.2963704Z   duration_ms: 0.264085
+2026-12-17T15:35:15.2963972Z   type: 'test'
+2026-12-17T15:35:15.2964241Z   ...
+2026-12-17T15:35:15.3066522Z # Subtest: D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+2026-12-17T15:35:15.3067259Z ok 58 - D3 — Không chặn khung/ngày đang có buổi giữ chỗ chưa diễn ra
+2026-12-17T15:35:15.3067792Z   ---
+2026-12-17T15:35:15.3068151Z   duration_ms: 15.869583
+2026-12-17T15:35:15.3068493Z   type: 'test'
+2026-12-17T15:35:15.3068768Z   ...
+2026-12-17T15:35:15.3173346Z # Subtest: D4 — Xung đột ALL với khung riêng theo cả hai chiều
+2026-12-17T15:35:15.3174170Z ok 59 - D4 — Xung đột ALL với khung riêng theo cả hai chiều
+2026-12-17T15:35:15.3174512Z   ---
+2026-12-17T15:35:15.3174881Z   duration_ms: 10.787185
+2026-12-17T15:35:15.3175203Z   type: 'test'
+2026-12-17T15:35:15.3175457Z   ...
+2026-12-17T15:35:15.3268080Z # Subtest: D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+2026-12-17T15:35:15.3268902Z ok 60 - D5 — Thay đổi giờ làm việc ảnh hưởng buổi đã đặt bị từ chối kèm thông tin
+2026-12-17T15:35:15.3269436Z   ---
+2026-12-17T15:35:15.3269791Z   duration_ms: 9.382415
+2026-12-17T15:35:15.3270316Z   type: 'test'
+2026-12-17T15:35:15.3270613Z   ...
+2026-12-17T15:35:15.3366823Z # Subtest: D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+2026-12-17T15:35:15.3367680Z ok 61 - D6 — Tạo lịch đồng thời với chặn khung giờ: không tạo cả hai
+2026-12-17T15:35:15.3368044Z   ---
+2026-12-17T15:35:15.3368334Z   duration_ms: 9.72283
+2026-12-17T15:35:15.3368580Z   type: 'test'
+2026-12-17T15:35:15.3368790Z   ...
+2026-12-17T15:35:15.3506494Z # Subtest: D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+2026-12-17T15:35:15.3507644Z ok 62 - D7 — Tạo lịch đồng thời với thay đổi lịch làm việc: dữ liệu nhất quán
+2026-12-17T15:35:15.3508207Z   ---
+2026-12-17T15:35:15.3508491Z   duration_ms: 14.138144
+2026-12-17T15:35:15.3508882Z   type: 'test'
+2026-12-17T15:35:15.3509155Z   ...
+2026-12-17T15:35:15.3687370Z # Subtest: D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+2026-12-17T15:35:15.3688246Z ok 63 - D8 — Mở chặn nhưng khung vẫn không khả dụng do ngoài giờ làm việc
+2026-12-17T15:35:15.3688969Z   ---
+2026-12-17T15:35:15.3689258Z   duration_ms: 17.926658
+2026-12-17T15:35:15.3689547Z   type: 'test'
+2026-12-17T15:35:15.3689760Z   ...
+2026-12-17T15:35:15.3773954Z # Subtest: D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+2026-12-17T15:35:15.3774778Z ok 64 - D9 — Availability: thời gian đã qua và ẩn thông tin học viên khác với CLIENT
+2026-12-17T15:35:15.3775354Z   ---
+2026-12-17T15:35:15.3775633Z   duration_ms: 8.647174
+2026-12-17T15:35:15.3776029Z   type: 'test'
+2026-12-17T15:35:15.3776309Z   ...
+2026-12-17T15:35:15.5653544Z # Subtest: C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+2026-12-17T15:35:15.5654558Z ok 65 - C1 — Hai yêu cầu gửi đồng thời cho cùng một buổi tập: chỉ một PENDING
+2026-12-17T15:35:15.5654970Z   ---
+2026-12-17T15:35:15.5655275Z   duration_ms: 57.639684
+2026-12-17T15:35:15.5655623Z   type: 'test'
+2026-12-17T15:35:15.5655906Z   ...
+2026-12-17T15:35:15.5901425Z # Subtest: C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+2026-12-17T15:35:15.5902318Z ok 66 - C2 — Hai PT duyệt đồng thời cùng một yêu cầu: chỉ một thành công, một log
+2026-12-17T15:35:15.5902758Z   ---
+2026-12-17T15:35:15.5903110Z   duration_ms: 24.766717
+2026-12-17T15:35:15.5903406Z   type: 'test'
+2026-12-17T15:35:15.5903651Z   ...
+2026-12-17T15:35:15.6102951Z # Subtest: C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+2026-12-17T15:35:15.6104207Z ok 67 - C3 — Phê duyệt và từ chối đồng thời: chỉ một thắng, trạng thái cuối nhất quán
+2026-12-17T15:35:15.6104739Z   ---
+2026-12-17T15:35:15.6105096Z   duration_ms: 19.739871
+2026-12-17T15:35:15.6105446Z   type: 'test'
+2026-12-17T15:35:15.6105742Z   ...
+2026-12-17T15:35:15.6546444Z # Subtest: C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+2026-12-17T15:35:15.6547519Z ok 68 - C4 — Hai yêu cầu khác nhau duyệt đồng thời vào cùng khung giờ: chỉ một thành công, yêu cầu thua vẫn PENDING
+2026-12-17T15:35:15.6547958Z   ---
+2026-12-17T15:35:15.6548269Z   duration_ms: 44.445006
+2026-12-17T15:35:15.6548522Z   type: 'test'
+2026-12-17T15:35:15.6548772Z   ...
+2026-12-17T15:35:15.6801393Z # Subtest: C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+2026-12-17T15:35:15.6802124Z ok 69 - C5 — Duyệt đồng thời với tạo buổi tập tại khung mong muốn: dữ liệu cuối nhất quán
+2026-12-17T15:35:15.6802551Z   ---
+2026-12-17T15:35:15.6802872Z   duration_ms: 25.610778
+2026-12-17T15:35:15.6803263Z   type: 'test'
+2026-12-17T15:35:15.6803506Z   ...
+2026-12-17T15:35:15.7028808Z # Subtest: C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+2026-12-17T15:35:15.7029479Z ok 70 - C6 — Duyệt đồng thời với chặn khung giờ: chỉ một thao tác thắng
+2026-12-17T15:35:15.7030162Z   ---
+2026-12-17T15:35:15.7030470Z   duration_ms: 22.472689
+2026-12-17T15:35:15.7030708Z   type: 'test'
+2026-12-17T15:35:15.7030959Z   ...
+2026-12-17T15:35:15.7280171Z # Subtest: C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+2026-12-17T15:35:15.7280902Z ok 71 - C7 — Duyệt đồng thời với PT đổi lịch trực tiếp buổi gốc: không APPROVED sai lệch
+2026-12-17T15:35:15.7281335Z   ---
+2026-12-17T15:35:15.7281575Z   duration_ms: 25.008044
+2026-12-17T15:35:15.7281863Z   type: 'test'
+2026-12-17T15:35:15.7282105Z   ...
+2026-12-17T15:35:15.7440428Z # Subtest: C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+2026-12-17T15:35:15.7441336Z ok 72 - C8 — Duyệt đồng thời với hủy buổi gốc: không APPROVED sai lệch
+2026-12-17T15:35:15.7441787Z   ---
+2026-12-17T15:35:15.7442152Z   duration_ms: 16.185155
+2026-12-17T15:35:15.7442579Z   type: 'test'
+2026-12-17T15:35:15.7442886Z   ...
+2026-12-17T15:35:15.9120710Z # Subtest: UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+2026-12-17T15:35:15.9121716Z ok 73 - UC-05.1 — Gửi yêu cầu hợp lệ: lưu snapshot, trim lý do, PENDING, không đổi buổi/gói
+2026-12-17T15:35:15.9122508Z   ---
+2026-12-17T15:35:15.9122813Z   duration_ms: 48.355513
+2026-12-17T15:35:15.9123083Z   type: 'test'
+2026-12-17T15:35:15.9123353Z   ...
+2026-12-17T15:35:15.9298460Z # Subtest: UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+2026-12-17T15:35:15.9299898Z ok 74 - UC-05.2 — Lý do là tùy chọn: bỏ trống hoặc toàn khoảng trắng vẫn PENDING
+2026-12-17T15:35:15.9300722Z   ---
+2026-12-17T15:35:15.9301069Z   duration_ms: 17.797905
+2026-12-17T15:35:15.9301553Z   type: 'test'
+2026-12-17T15:35:15.9301924Z   ...
+2026-12-17T15:35:15.9403420Z # Subtest: UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+2026-12-17T15:35:15.9404305Z ok 75 - UC-05.3 — CLIENT gửi cho buổi của người khác nhận 404 và không tạo yêu cầu
+2026-12-17T15:35:15.9404999Z   ---
+2026-12-17T15:35:15.9405436Z   duration_ms: 10.401508
+2026-12-17T15:35:15.9405818Z   type: 'test'
+2026-12-17T15:35:15.9406250Z   ...
+2026-12-17T15:35:15.9635207Z # Subtest: UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+2026-12-17T15:35:15.9636271Z ok 76 - UC-05.4 — Chỉ CLIENT hợp lệ, đang tập và chưa lưu trữ được gửi yêu cầu
+2026-12-17T15:35:15.9636826Z   ---
+2026-12-17T15:35:15.9637185Z   duration_ms: 23.276509
+2026-12-17T15:35:15.9637510Z   type: 'test'
+2026-12-17T15:35:15.9637791Z   ...
+2026-12-17T15:35:15.9819035Z # Subtest: UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+2026-12-17T15:35:15.9820169Z ok 77 - UC-05.5 — Không gửi yêu cầu cho buổi đã bắt đầu hoặc đã đóng
+2026-12-17T15:35:15.9820640Z   ---
+2026-12-17T15:35:15.9821108Z   duration_ms: 17.966732
+2026-12-17T15:35:15.9821430Z   type: 'test'
+2026-12-17T15:35:15.9821694Z   ...
+2026-12-17T15:35:16.0210309Z # Subtest: UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+2026-12-17T15:35:16.0211150Z ok 78 - UC-05.6 — Ngày giờ mong muốn phải tương lai, khác lịch gốc và khả dụng; CLIENT không thấy dữ liệu người khác
+2026-12-17T15:35:16.0211621Z   ---
+2026-12-17T15:35:16.0211927Z   duration_ms: 37.771884
+2026-12-17T15:35:16.0212176Z   type: 'test'
+2026-12-17T15:35:16.0212417Z   ...
+2026-12-17T15:35:16.0377549Z # Subtest: UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+2026-12-17T15:35:16.0378354Z ok 79 - UC-05.7 — Mỗi buổi tập chỉ có tối đa một yêu cầu PENDING
+2026-12-17T15:35:16.0378668Z   ---
+2026-12-17T15:35:16.0378943Z   duration_ms: 18.273356
+2026-12-17T15:35:16.0379188Z   type: 'test'
+2026-12-17T15:35:16.0379449Z   ...
+2026-12-17T15:35:16.0615166Z # Subtest: UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+2026-12-17T15:35:16.0615873Z ok 80 - UC-05.8 — Danh sách yêu cầu: CLIENT chỉ thấy của mình, PT thấy tất cả
+2026-12-17T15:35:16.0616554Z   ---
+2026-12-17T15:35:16.0616815Z   duration_ms: 23.655626
+2026-12-17T15:35:16.0617091Z   type: 'test'
+2026-12-17T15:35:16.0617324Z   ...
+2026-12-17T15:35:16.0845910Z # Subtest: UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+2026-12-17T15:35:16.0846801Z ok 81 - UC-06.1 — Duyệt hợp lệ: đổi buổi, reset nhắc, giữ gói/Zalo/lastWorkoutDate, ghi log
+2026-12-17T15:35:16.0847476Z   ---
+2026-12-17T15:35:16.0847759Z   duration_ms: 23.055473
+2026-12-17T15:35:16.0848031Z   type: 'test'
+2026-12-17T15:35:16.0848596Z   ...
+2026-12-17T15:35:16.1029518Z # Subtest: UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+2026-12-17T15:35:16.1030742Z ok 82 - UC-06.2 — Duyệt khi khung mới bị chiếm: 409, giữ PENDING, không đổi buổi/gói, không log
+2026-12-17T15:35:16.1031512Z   ---
+2026-12-17T15:35:16.1031851Z   duration_ms: 18.161256
+2026-12-17T15:35:16.1032216Z   type: 'test'
+2026-12-17T15:35:16.1032560Z   ...
+2026-12-17T15:35:16.1237533Z # Subtest: UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+2026-12-17T15:35:16.1238395Z ok 83 - UC-06.3 — Duyệt khi khung mới bị PT chặn: 409, giữ PENDING
+2026-12-17T15:35:16.1238807Z   ---
+2026-12-17T15:35:16.1239105Z   duration_ms: 20.883456
+2026-12-17T15:35:16.1239383Z   type: 'test'
+2026-12-17T15:35:16.1239612Z   ...
+2026-12-17T15:35:16.1417735Z # Subtest: UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+2026-12-17T15:35:16.1419458Z ok 84 - UC-06.4 — Snapshot buổi gốc không còn khớp: lưu INVALIDATED bền vững rồi trả 409
+2026-12-17T15:35:16.1420132Z   ---
+2026-12-17T15:35:16.1420378Z   duration_ms: 18.024038
+2026-12-17T15:35:16.1420617Z   type: 'test'
+2026-12-17T15:35:16.1420896Z   ...
+2026-12-17T15:35:16.1605211Z # Subtest: UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+2026-12-17T15:35:16.1606288Z ok 85 - UC-06.5 — Yêu cầu hết hiệu lực do buổi gốc hoặc ngày mong muốn đã qua: lưu INVALIDATED rồi trả 409
+2026-12-17T15:35:16.1606817Z   ---
+2026-12-17T15:35:16.1607109Z   duration_ms: 18.69107
+2026-12-17T15:35:16.1607364Z   type: 'test'
+2026-12-17T15:35:16.1607620Z   ...
+2026-12-17T15:35:16.1901971Z # Subtest: UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+2026-12-17T15:35:16.1902601Z ok 86 - UC-06.6 — Đọc danh sách tự động lưu INVALIDATED cho yêu cầu hết hiệu lực
+2026-12-17T15:35:16.1903141Z   ---
+2026-12-17T15:35:16.1903382Z   duration_ms: 29.711226
+2026-12-17T15:35:16.1903636Z   type: 'test'
+2026-12-17T15:35:16.1903898Z   ...
+2026-12-17T15:35:16.2095009Z # Subtest: UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+2026-12-17T15:35:16.2096157Z ok 87 - UC-06.7 — PT đổi trực tiếp buổi gốc làm PENDING INVALIDATED; approve không hồi sinh
+2026-12-17T15:35:16.2096737Z   ---
+2026-12-17T15:35:16.2097167Z   duration_ms: 19.250727
+2026-12-17T15:35:16.2097592Z   type: 'test'
+2026-12-17T15:35:16.2097879Z   ...
+2026-12-17T15:35:16.2338695Z # Subtest: UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+2026-12-17T15:35:16.2339665Z ok 88 - UC-06.8 — Duyệt yêu cầu đã xử lý / hết hiệu lực bị chặn, không đổi dữ liệu
+2026-12-17T15:35:16.2340287Z   ---
+2026-12-17T15:35:16.2340631Z   duration_ms: 24.330559
+2026-12-17T15:35:16.2340948Z   type: 'test'
+2026-12-17T15:35:16.2341186Z   ...
+2026-12-17T15:35:16.2575716Z # Subtest: UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+2026-12-17T15:35:16.2576573Z ok 89 - UC-06.9 — Rollback toàn bộ khi ghi log duyệt thất bại
+2026-12-17T15:35:16.2576956Z   ---
+2026-12-17T15:35:16.2577272Z   duration_ms: 23.680623
+2026-12-17T15:35:16.2577684Z   type: 'test'
+2026-12-17T15:35:16.2577950Z   ...
+2026-12-17T15:35:16.2735361Z # Subtest: UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+2026-12-17T15:35:16.2736261Z ok 90 - UC-06.10 — Từ chối hợp lệ: lưu lý do bắt buộc, không đổi buổi/gói/Zalo, ghi log
+2026-12-17T15:35:16.2736716Z   ---
+2026-12-17T15:35:16.2737090Z   duration_ms: 15.91142
+2026-12-17T15:35:16.2737460Z   type: 'test'
+2026-12-17T15:35:16.2737750Z   ...
+2026-12-17T15:35:16.2852015Z # Subtest: UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+2026-12-17T15:35:16.2852721Z ok 91 - UC-06.11 — Từ chối lý do rỗng / khoảng trắng bị chặn, giữ PENDING
+2026-12-17T15:35:16.2853179Z   ---
+2026-12-17T15:35:16.2853736Z   duration_ms: 11.67909
+2026-12-17T15:35:16.2854130Z   type: 'test'
+2026-12-17T15:35:16.2854399Z   ...
+2026-12-17T15:35:16.3003647Z # Subtest: UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+2026-12-17T15:35:16.3004343Z ok 92 - UC-06.12 — Từ chối yêu cầu đã xử lý bị chặn, không ghi đè kết quả cũ
+2026-12-17T15:35:16.3004663Z   ---
+2026-12-17T15:35:16.3004944Z   duration_ms: 15.200977
+2026-12-17T15:35:16.3005272Z   type: 'test'
+2026-12-17T15:35:16.3005505Z   ...
+2026-12-17T15:35:16.3168453Z # Subtest: UC-06.13 — Từ chối không cần khung giờ mới còn trống
+2026-12-17T15:35:16.3169099Z ok 93 - UC-06.13 — Từ chối không cần khung giờ mới còn trống
+2026-12-17T15:35:16.3169437Z   ---
+2026-12-17T15:35:16.3169696Z   duration_ms: 16.354544
+2026-12-17T15:35:16.3170225Z   type: 'test'
+2026-12-17T15:35:16.3170510Z   ...
+2026-12-17T15:35:16.8334179Z # Subtest: B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+2026-12-17T15:35:16.8335449Z ok 94 - B1 — Tạo Client + User thành công, mật khẩu khởi tạo ngẫu nhiên và chỉ trả một lần
+2026-12-17T15:35:16.8336173Z   ---
+2026-12-17T15:35:16.8336662Z   duration_ms: 321.604631
+2026-12-17T15:35:16.8337041Z   type: 'test'
+2026-12-17T15:35:16.8337270Z   ...
+2026-12-17T15:35:17.1109174Z # Subtest: B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+2026-12-17T15:35:17.1110142Z ok 95 - B2 — Từ chối trùng số điện thoại sau chuẩn hóa trên Client/User, kể cả PT và đã lưu trữ
+2026-12-17T15:35:17.1110518Z   ---
+2026-12-17T15:35:17.1110694Z   duration_ms: 276.020268
+2026-12-17T15:35:17.1110891Z   type: 'test'
+2026-12-17T15:35:17.1111049Z   ...
+2026-12-17T15:35:17.1133272Z # Subtest: B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+2026-12-17T15:35:17.1133894Z ok 96 - B3 — Từ chối dữ liệu tạo học viên không hợp lệ
+2026-12-17T15:35:17.1134239Z   ---
+2026-12-17T15:35:17.1134476Z   duration_ms: 2.629504
+2026-12-17T15:35:17.1134729Z   type: 'test'
+2026-12-17T15:35:17.1134968Z   ...
+2026-12-17T15:35:17.1953837Z # Subtest: B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+2026-12-17T15:35:17.1954507Z ok 97 - B4 — Rollback toàn bộ khi tạo User thất bại (không để Client mồ côi)
+2026-12-17T15:35:17.1954826Z   ---
+2026-12-17T15:35:17.1955029Z   duration_ms: 83.315194
+2026-12-17T15:35:17.1955236Z   type: 'test'
+2026-12-17T15:35:17.1955417Z   ...
+2026-12-17T15:35:17.2728997Z # Subtest: B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+2026-12-17T15:35:17.2729698Z ok 98 - B5 — Cập nhật họ tên/số điện thoại đồng bộ Client và User trong cùng transaction
+2026-12-17T15:35:17.2730160Z   ---
+2026-12-17T15:35:17.2730342Z   duration_ms: 77.221838
+2026-12-17T15:35:17.2730824Z   type: 'test'
+2026-12-17T15:35:17.2730997Z   ...
+2026-12-17T15:35:17.2933022Z # Subtest: B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+2026-12-17T15:35:17.2933860Z ok 99 - B6 — Từ chối cập nhật số điện thoại trùng Client/User/PT/hồ sơ đã lưu trữ
+2026-12-17T15:35:17.2934227Z   ---
+2026-12-17T15:35:17.2934475Z   duration_ms: 20.648328
+2026-12-17T15:35:17.2934668Z   type: 'test'
+2026-12-17T15:35:17.2934834Z   ...
+2026-12-17T15:35:17.3638157Z # Subtest: B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+2026-12-17T15:35:17.3638895Z ok 100 - B7 — Chặn mass assignment/cập nhật trực tiếp các trường hệ thống và gói tập
+2026-12-17T15:35:17.3639232Z   ---
+2026-12-17T15:35:17.3639477Z   duration_ms: 70.041043
+2026-12-17T15:35:17.3639736Z   type: 'test'
+2026-12-17T15:35:17.3640090Z   ...
+2026-12-17T15:35:17.3769530Z # Subtest: B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+2026-12-17T15:35:17.3770488Z ok 101 - B8 — Không cho chuyển trạng thái sang Đang tập khi gói đã hết buổi; vẫn cho Đang tập/Tạm nghỉ hợp lệ
+2026-12-17T15:35:17.3770822Z   ---
+2026-12-17T15:35:17.3770987Z   duration_ms: 13.43368
+2026-12-17T15:35:17.3771165Z   type: 'test'
+2026-12-17T15:35:17.3771326Z   ...
+2026-12-17T15:35:17.4546564Z # Subtest: B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+2026-12-17T15:35:17.4547541Z ok 102 - B9 — Rollback toàn bộ khi cập nhật tài khoản liên kết thất bại
+2026-12-17T15:35:17.4547814Z   ---
+2026-12-17T15:35:17.4547976Z   duration_ms: 77.388251
+2026-12-17T15:35:17.4548160Z   type: 'test'
+2026-12-17T15:35:17.4548340Z   ...
+2026-12-17T15:35:17.4618270Z # Subtest: B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+2026-12-17T15:35:17.4618979Z ok 103 - B10 — Không tự tạo lại tài khoản liên kết khi hồ sơ cũ thiếu User
+2026-12-17T15:35:17.4619346Z   ---
+2026-12-17T15:35:17.4619550Z   duration_ms: 6.853134
+2026-12-17T15:35:17.4619756Z   type: 'test'
+2026-12-17T15:35:17.4620152Z   ...
+2026-12-17T15:35:17.4715479Z # Subtest: C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+2026-12-17T15:35:17.4716074Z ok 104 - C1 — Gia hạn hợp lệ cộng atomic packageTotal, giữ packageUsed/lịch sử/Zalo
+2026-12-17T15:35:17.4716356Z   ---
+2026-12-17T15:35:17.4716526Z   duration_ms: 9.996948
+2026-12-17T15:35:17.4716906Z   type: 'test'
+2026-12-17T15:35:17.4717070Z   ...
+2026-12-17T15:35:17.4756837Z # Subtest: C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+2026-12-17T15:35:17.4757498Z ok 105 - C2 — Gia hạn học viên Hết hạn chuyển sang Đang tập
+2026-12-17T15:35:17.4757835Z   ---
+2026-12-17T15:35:17.4758068Z   duration_ms: 4.237556
+2026-12-17T15:35:17.4758325Z   type: 'test'
+2026-12-17T15:35:17.4758550Z   ...
+2026-12-17T15:35:17.4807182Z # Subtest: C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+2026-12-17T15:35:17.4807731Z ok 106 - C3 — Gia hạn học viên Tạm nghỉ giữ nguyên Tạm nghỉ
+2026-12-17T15:35:17.4808022Z   ---
+2026-12-17T15:35:17.4808231Z   duration_ms: 4.883079
+2026-12-17T15:35:17.4808472Z   type: 'test'
+2026-12-17T15:35:17.4808632Z   ...
+2026-12-17T15:35:17.4832155Z # Subtest: C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+2026-12-17T15:35:17.4832922Z ok 107 - C4 — Từ chối số buổi gia hạn âm, 0, thập phân, không hợp lệ
+2026-12-17T15:35:17.4833322Z   ---
+2026-12-17T15:35:17.4833641Z   duration_ms: 2.639818
+2026-12-17T15:35:17.4833912Z   type: 'test'
+2026-12-17T15:35:17.4834109Z   ...
+2026-12-17T15:35:17.4879001Z # Subtest: C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+2026-12-17T15:35:17.4879808Z ok 108 - C5 — Từ chối gia hạn hồ sơ đã lưu trữ hoặc không tồn tại
+2026-12-17T15:35:17.4880446Z   ---
+2026-12-17T15:35:17.4880790Z   duration_ms: 4.496079
+2026-12-17T15:35:17.4881026Z   type: 'test'
+2026-12-17T15:35:17.4881234Z   ...
+2026-12-17T15:35:17.5243108Z # Subtest: D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+2026-12-17T15:35:17.5245648Z ok 109 - D1 — Lưu trữ hợp lệ: hủy buổi tương lai, giải phóng khung, đóng PENDING, giữ lịch sử/gói
+2026-12-17T15:35:17.5246234Z   ---
+2026-12-17T15:35:17.5246558Z   duration_ms: 36.416505
+2026-12-17T15:35:17.5246902Z   type: 'test'
+2026-12-17T15:35:17.5247207Z   ...
+2026-12-17T15:35:17.5373050Z # Subtest: D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+2026-12-17T15:35:17.5373906Z ok 110 - D2 — Chặn lưu trữ khi có buổi Sắp tới đang diễn ra, trả về affectedSessions
+2026-12-17T15:35:17.5374199Z   ---
+2026-12-17T15:35:17.5374372Z   duration_ms: 13.053
+2026-12-17T15:35:17.5374549Z   type: 'test'
+2026-12-17T15:35:17.5374703Z   ...
+2026-12-17T15:35:17.5431719Z # Subtest: D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+2026-12-17T15:35:17.5432407Z ok 111 - D3 — Chặn lưu trữ khi có buổi Sắp tới quá giờ chưa ghi nhận kết quả
+2026-12-17T15:35:17.5432744Z   ---
+2026-12-17T15:35:17.5432951Z   duration_ms: 5.909854
+2026-12-17T15:35:17.5433156Z   type: 'test'
+2026-12-17T15:35:17.5433311Z   ...
+2026-12-17T15:35:17.5503807Z # Subtest: D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+2026-12-17T15:35:17.5504511Z ok 112 - D4 — Không cho lưu trữ lại hồ sơ đã lưu trữ, không cho sửa/gia hạn
+2026-12-17T15:35:17.5504863Z   ---
+2026-12-17T15:35:17.5505062Z   duration_ms: 7.097039
+2026-12-17T15:35:17.5505295Z   type: 'test'
+2026-12-17T15:35:17.5505500Z   ...
+2026-12-17T15:35:17.5650679Z # Subtest: D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+2026-12-17T15:35:17.5651209Z ok 113 - D5 — Rollback toàn bộ khi thao tác đóng PENDING trong lưu trữ thất bại
+2026-12-17T15:35:17.5651482Z   ---
+2026-12-17T15:35:17.5651647Z   duration_ms: 14.645643
+2026-12-17T15:35:17.5651838Z   type: 'test'
+2026-12-17T15:35:17.5652022Z   ...
+2026-12-17T15:35:17.5790595Z # Subtest: D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+2026-12-17T15:35:17.5791512Z ok 114 - D6 — /client-portal/sessions dùng chung logic hiệu lực, không trả PENDING đã hết hiệu lực
+2026-12-17T15:35:17.5791929Z   ---
+2026-12-17T15:35:17.5792130Z   duration_ms: 14.004681
+2026-12-17T15:35:17.5792328Z   type: 'test'
+2026-12-17T15:35:17.5792529Z   ...
+2026-12-17T15:35:17.5847168Z # Subtest: D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+2026-12-17T15:35:17.5847800Z ok 115 - D7 — Client Portal từ chối hồ sơ đã lưu trữ ở mọi API học viên
+2026-12-17T15:35:17.5848178Z   ---
+2026-12-17T15:35:17.5848379Z   duration_ms: 5.637388
+2026-12-17T15:35:17.5848603Z   type: 'test'
+2026-12-17T15:35:17.5848795Z   ...
+2026-12-17T15:35:17.8935970Z # Subtest: E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+2026-12-17T15:35:17.8936676Z ok 116 - E1 — Hai request tạo học viên cùng số điện thoại: chỉ một thành công
+2026-12-17T15:35:17.8937026Z   ---
+2026-12-17T15:35:17.8937200Z   duration_ms: 184.975459
+2026-12-17T15:35:17.8937386Z   type: 'test'
+2026-12-17T15:35:17.8937550Z   ...
+2026-12-17T15:35:17.9087965Z # Subtest: E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+2026-12-17T15:35:17.9088857Z ok 117 - E2 — Hai request cập nhật số điện thoại về cùng một giá trị: chỉ một thành công
+2026-12-17T15:35:17.9089213Z   ---
+2026-12-17T15:35:17.9089425Z   duration_ms: 15.35769
+2026-12-17T15:35:17.9089660Z   type: 'test'
+2026-12-17T15:35:17.9089874Z   ...
+2026-12-17T15:35:17.9177439Z # Subtest: E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+2026-12-17T15:35:17.9178343Z ok 118 - E3 — Hai request gia hạn cùng học viên: cộng đủ cả hai số buổi
+2026-12-17T15:35:17.9178688Z   ---
+2026-12-17T15:35:17.9179822Z   duration_ms: 8.855151
+2026-12-17T15:35:17.9180306Z   type: 'test'
+2026-12-17T15:35:17.9180506Z   ...
+2026-12-17T15:35:17.9356072Z # Subtest: E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+2026-12-17T15:35:17.9356894Z ok 119 - E4 — Gia hạn đồng thời với hoàn thành buổi tập: bảo toàn cả hai thay đổi
+2026-12-17T15:35:17.9357260Z   ---
+2026-12-17T15:35:17.9357486Z   duration_ms: 18.017747
+2026-12-17T15:35:17.9357677Z   type: 'test'
+2026-12-17T15:35:17.9357841Z   ...
+2026-12-17T15:35:17.9501312Z # Subtest: E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+2026-12-17T15:35:17.9502576Z ok 120 - E5 — Lưu trữ đồng thời với tạo buổi tập: không còn buổi Sắp tới sau lưu trữ
+2026-12-17T15:35:17.9503046Z   ---
+2026-12-17T15:35:17.9503359Z   duration_ms: 12.64548
+2026-12-17T15:35:17.9504002Z   type: 'test'
+2026-12-17T15:35:17.9504210Z   ...
+2026-12-17T15:35:17.9626049Z # Subtest: E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+2026-12-17T15:35:17.9626733Z ok 121 - E6 — Lưu trữ đồng thời với gửi yêu cầu đổi lịch: không còn PENDING
+2026-12-17T15:35:17.9627249Z   ---
+2026-12-17T15:35:17.9627514Z   duration_ms: 14.221372
+2026-12-17T15:35:17.9627775Z   type: 'test'
+2026-12-17T15:35:17.9627970Z   ...
+2026-12-17T15:35:17.9887901Z # Subtest: E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+2026-12-17T15:35:17.9888501Z ok 122 - E7 — Lưu trữ đồng thời với phê duyệt đổi lịch: trạng thái cuối nhất quán
+2026-12-17T15:35:17.9888808Z   ---
+2026-12-17T15:35:17.9888981Z   duration_ms: 25.15816
+2026-12-17T15:35:17.9889170Z   type: 'test'
+2026-12-17T15:35:17.9889328Z   ...
+2026-12-17T15:35:17.9962362Z # Subtest: E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+2026-12-17T15:35:17.9962982Z ok 123 - E8 — Lưu trữ đồng thời với gia hạn gói: không mất số buổi đã cộng
+2026-12-17T15:35:17.9963331Z   ---
+2026-12-17T15:35:17.9963830Z   duration_ms: 8.320364
+2026-12-17T15:35:17.9964066Z   type: 'test'
+2026-12-17T15:35:17.9964254Z   ...
+2026-12-17T15:35:18.0096896Z # Subtest: E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+2026-12-17T15:35:18.0097558Z ok 124 - E9 — Lưu trữ đồng thời với hoàn thành buổi tập: kết quả cuối nhất quán
+2026-12-17T15:35:18.0097904Z   ---
+2026-12-17T15:35:18.0098453Z   duration_ms: 13.428433
+2026-12-17T15:35:18.0098748Z   type: 'test'
+2026-12-17T15:35:18.0098983Z   ...
+2026-12-17T15:35:18.3947084Z # Đã kết nối PostgreSQL thành công
+2026-12-17T15:35:18.4978225Z # Subtest: A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+2026-12-17T15:35:18.4979478Z ok 125 - A1 — Đăng nhập PT/CLIENT hợp lệ, chuẩn hóa SĐT, JWT hạn 7 ngày, không trả passwordHash
+2026-12-17T15:35:18.4980168Z   ---
+2026-12-17T15:35:18.4980519Z   duration_ms: 370.051357
+2026-12-17T15:35:18.4980857Z   type: 'test'
+2026-12-17T15:35:18.4981196Z   ...
+2026-12-17T15:35:18.5109108Z # Subtest: A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+2026-12-17T15:35:18.5121423Z ok 126 - A2 — Sai mật khẩu / tài khoản không tồn tại / SĐT không hợp lệ cùng thông báo chung 401
+2026-12-17T15:35:18.5122271Z   ---
+2026-12-17T15:35:18.5122604Z   duration_ms: 13.123974
+2026-12-17T15:35:18.5122952Z   type: 'test'
+2026-12-17T15:35:18.5123302Z   ...
+2026-12-17T15:35:18.5218284Z # Subtest: A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+2026-12-17T15:35:18.5218969Z ok 127 - A3 — JWT thiếu / sai / hết hạn bị từ chối 401
+2026-12-17T15:35:18.5219341Z   ---
+2026-12-17T15:35:18.5219926Z   duration_ms: 11.554808
+2026-12-17T15:35:18.5220348Z   type: 'test'
+2026-12-17T15:35:18.5220512Z   ...
+2026-12-17T15:35:18.5374093Z # Subtest: A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+2026-12-17T15:35:18.5374951Z ok 128 - A4 — CLIENT không có hồ sơ liên kết hoặc đã lưu trữ không thể đăng nhập
+2026-12-17T15:35:18.5375698Z   ---
+2026-12-17T15:35:18.5376020Z   duration_ms: 15.49328
+2026-12-17T15:35:18.5376348Z   type: 'test'
+2026-12-17T15:35:18.5376640Z   ...
+2026-12-17T15:35:18.5783963Z # Subtest: A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+2026-12-17T15:35:18.5784505Z ok 129 - A5 — JWT cấp trước khi lưu trữ không thể tiếp tục truy cập API
+2026-12-17T15:35:18.5784819Z   ---
+2026-12-17T15:35:18.5784995Z   duration_ms: 40.761209
+2026-12-17T15:35:18.5785215Z   type: 'test'
+2026-12-17T15:35:18.5785418Z   ...
+2026-12-17T15:35:18.6274442Z # Subtest: A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+2026-12-17T15:35:18.6275173Z ok 130 - A6 — CLIENT bị chặn 403 khi gọi API PT, vẫn dùng được API học viên
+2026-12-17T15:35:18.6275529Z   ---
+2026-12-17T15:35:18.6275760Z   duration_ms: 49.116979
+2026-12-17T15:35:18.6276001Z   type: 'test'
+2026-12-17T15:35:18.6276205Z   ...
+2026-12-17T15:35:18.6666491Z # Subtest: A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+2026-12-17T15:35:18.6667195Z ok 131 - A7 — CLIENT không đọc được dữ liệu học viên khác, không tin clientId từ body/query
+2026-12-17T15:35:18.6667528Z   ---
+2026-12-17T15:35:18.6667757Z   duration_ms: 39.069365
+2026-12-17T15:35:18.6667997Z   type: 'test'
+2026-12-17T15:35:18.6668213Z   ...
+2026-12-17T15:35:19.0321504Z # Subtest: B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+2026-12-17T15:35:19.0322099Z ok 132 - B-HTTP1 — Tạo học viên trả mật khẩu khởi tạo đúng một lần, học viên đăng nhập được
+2026-12-17T15:35:19.0322398Z   ---
+2026-12-17T15:35:19.0322575Z   duration_ms: 365.204656
+2026-12-17T15:35:19.0322763Z   type: 'test'
+2026-12-17T15:35:19.0322970Z   ...
+2026-12-17T15:35:19.0841591Z # Subtest: B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+2026-12-17T15:35:19.0842338Z ok 133 - B-HTTP2 — Cập nhật hồ sơ đồng bộ Client/User; chặn mass assignment; trùng SĐT
+2026-12-17T15:35:19.0842728Z   ---
+2026-12-17T15:35:19.0842955Z   duration_ms: 52.042206
+2026-12-17T15:35:19.0843241Z   type: 'test'
+2026-12-17T15:35:19.0843440Z   ...
+2026-12-17T15:35:19.1119770Z # Subtest: C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+2026-12-17T15:35:19.1120712Z ok 134 - C-HTTP — Gia hạn gói: validate, cộng đúng tổng, trạng thái Hết hạn mở lại Đang tập
+2026-12-17T15:35:19.1121137Z   ---
+2026-12-17T15:35:19.1121342Z   duration_ms: 27.967801
+2026-12-17T15:35:19.1121579Z   type: 'test'
+2026-12-17T15:35:19.1121760Z   ...
+2026-12-17T15:35:19.1212086Z # Subtest: D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+2026-12-17T15:35:19.1212997Z ok 135 - D-HTTP1 — Lưu trữ bị chặn khi còn buổi quá giờ chưa xử lý, trả affectedSessions
+2026-12-17T15:35:19.1213300Z   ---
+2026-12-17T15:35:19.1213464Z   duration_ms: 9.194011
+2026-12-17T15:35:19.1213662Z   type: 'test'
+2026-12-17T15:35:19.1213858Z   ...
+2026-12-17T15:35:19.1506766Z # Subtest: D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+2026-12-17T15:35:19.1507676Z ok 136 - D-HTTP2 — Lưu trữ thành công: hủy buổi tương lai, đóng PENDING, giữ gói/lịch sử
+2026-12-17T15:35:19.1508155Z   ---
+2026-12-17T15:35:19.1508376Z   duration_ms: 29.403282
+2026-12-17T15:35:19.1508687Z   type: 'test'
+2026-12-17T15:35:19.1508935Z   ...
+2026-12-17T15:35:19.4067744Z # Subtest: A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+2026-12-17T15:35:19.4069752Z ok 137 - A1 — CLIENT gửi yêu cầu hợp lệ: trim, tăng revision 1, log CONTACT_SENT, không đổi gói/lịch tập
+2026-12-17T15:35:19.4070426Z   ---
+2026-12-17T15:35:19.4070640Z   duration_ms: 56.563928
+2026-12-17T15:35:19.4070873Z   type: 'test'
+2026-12-17T15:35:19.4071029Z   ...
+2026-12-17T15:35:19.4205034Z # Subtest: A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+2026-12-17T15:35:19.4205670Z ok 138 - A2 — Học viên Tạm nghỉ / Hết hạn vẫn gửi được yêu cầu liên hệ
+2026-12-17T15:35:19.4206003Z   ---
+2026-12-17T15:35:19.4206222Z   duration_ms: 13.81302
+2026-12-17T15:35:19.4206785Z   type: 'test'
+2026-12-17T15:35:19.4206946Z   ...
+2026-12-17T15:35:19.4275758Z # Subtest: A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+2026-12-17T15:35:19.4276342Z ok 139 - A3 — Học viên đã lưu trữ bị chặn gửi yêu cầu liên hệ
+2026-12-17T15:35:19.4276755Z   ---
+2026-12-17T15:35:19.4276980Z   duration_ms: 7.018985
+2026-12-17T15:35:19.4277183Z   type: 'test'
+2026-12-17T15:35:19.4277345Z   ...
+2026-12-17T15:35:19.4322409Z # Subtest: A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+2026-12-17T15:35:19.4323252Z ok 140 - A4 — Nội dung rỗng / toàn khoảng trắng bị chặn
+2026-12-17T15:35:19.4323566Z   ---
+2026-12-17T15:35:19.4323755Z   duration_ms: 4.698445
+2026-12-17T15:35:19.4323980Z   type: 'test'
+2026-12-17T15:35:19.4324132Z   ...
+2026-12-17T15:35:19.4435187Z # Subtest: A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+2026-12-17T15:35:19.4436034Z ok 141 - A5 — Gửi nhiều yêu cầu tăng revision đúng 1 mỗi lần, yêu cầu mới giữ hasUnreadZalo=true
+2026-12-17T15:35:19.4436442Z   ---
+2026-12-17T15:35:19.4436760Z   duration_ms: 11.100378
+2026-12-17T15:35:19.4437004Z   type: 'test'
+2026-12-17T15:35:19.4437176Z   ...
+2026-12-17T15:35:19.4559486Z # Subtest: A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+2026-12-17T15:35:19.4560597Z ok 142 - A6 — PT xác nhận đúng revision: tắt chờ liên hệ, giữ nội dung/thời điểm/revision, ghi CONTACT_CONFIRMED
+2026-12-17T15:35:19.4561028Z   ---
+2026-12-17T15:35:19.4561228Z   duration_ms: 12.44511
+2026-12-17T15:35:19.4561448Z   type: 'test'
+2026-12-17T15:35:19.4561640Z   ...
+2026-12-17T15:35:19.4704465Z # Subtest: A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+2026-12-17T15:35:19.4705056Z ok 143 - A7 — PT xác nhận revision cũ nhận 409, giữ nguyên yêu cầu mới nhất và không ghi log
+2026-12-17T15:35:19.4705353Z   ---
+2026-12-17T15:35:19.4705538Z   duration_ms: 14.349499
+2026-12-17T15:35:19.4705723Z   type: 'test'
+2026-12-17T15:35:19.4705885Z   ...
+2026-12-17T15:35:19.4955407Z # Subtest: A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+2026-12-17T15:35:19.4956268Z ok 144 - A8 — Xác nhận lặp cùng revision idempotent, không tạo log trùng; yêu cầu mới không bị xóa
+2026-12-17T15:35:19.4956840Z   ---
+2026-12-17T15:35:19.4957068Z   duration_ms: 25.170563
+2026-12-17T15:35:19.4957317Z   type: 'test'
+2026-12-17T15:35:19.4957522Z   ...
+2026-12-17T15:35:19.5006919Z # Subtest: A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+2026-12-17T15:35:19.5007415Z ok 145 - A9 — Xác nhận khi không có yêu cầu chờ bị chặn
+2026-12-17T15:35:19.5007710Z   ---
+2026-12-17T15:35:19.5007906Z   duration_ms: 4.980927
+2026-12-17T15:35:19.5008339Z   type: 'test'
+2026-12-17T15:35:19.5008531Z   ...
+2026-12-17T15:35:19.5141499Z # Subtest: A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+2026-12-17T15:35:19.5141983Z ok 146 - A10 — Rollback toàn bộ khi ghi log CONTACT_SENT thất bại
+2026-12-17T15:35:19.5142234Z   ---
+2026-12-17T15:35:19.5142403Z   duration_ms: 13.551175
+2026-12-17T15:35:19.5142620Z   type: 'test'
+2026-12-17T15:35:19.5142772Z   ...
+2026-12-17T15:35:19.5282112Z # Subtest: A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+2026-12-17T15:35:19.5282770Z ok 147 - A11 — Rollback toàn bộ khi ghi log CONTACT_CONFIRMED thất bại
+2026-12-17T15:35:19.5283169Z   ---
+2026-12-17T15:35:19.5283477Z   duration_ms: 13.943901
+2026-12-17T15:35:19.5283717Z   type: 'test'
+2026-12-17T15:35:19.5283915Z   ...
+2026-12-17T15:35:19.5465330Z # Subtest: B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+2026-12-17T15:35:19.5466049Z ok 148 - B1 — Dashboard chỉ tính học viên chưa lưu trữ cho tổng/đang tập/trạng thái
+2026-12-17T15:35:19.5466428Z   ---
+2026-12-17T15:35:19.5466640Z   duration_ms: 18.342508
+2026-12-17T15:35:19.5466879Z   type: 'test'
+2026-12-17T15:35:19.5467072Z   ...
+2026-12-17T15:35:19.5594268Z # Subtest: B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+2026-12-17T15:35:19.5595629Z ok 149 - B2 — Dashboard thống kê tuần theo thứ Hai–Chủ nhật giờ VN, không tính Đã hủy, không dùng createdAt
+2026-12-17T15:35:19.5595996Z   ---
+2026-12-17T15:35:19.5596210Z   duration_ms: 12.748481
+2026-12-17T15:35:19.5596425Z   type: 'test'
+2026-12-17T15:35:19.5596674Z   ...
+2026-12-17T15:35:19.5741652Z # Subtest: B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+2026-12-17T15:35:19.5742253Z ok 150 - B3 — Dashboard chỉ đếm yêu cầu PENDING còn hiệu lực và lưu INVALIDATED
+2026-12-17T15:35:19.5742540Z   ---
+2026-12-17T15:35:19.5743466Z   duration_ms: 14.730541
+2026-12-17T15:35:19.5743651Z   type: 'test'
+2026-12-17T15:35:19.5743806Z   ...
+2026-12-17T15:35:19.5977857Z # Subtest: B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+2026-12-17T15:35:19.5978829Z ok 151 - B4 — Dashboard cảnh báo chưa tập mốc 6/7 ngày, dùng createdAt nếu chưa từng tập, loại trạng thái/archived khác
+2026-12-17T15:35:19.5979300Z   ---
+2026-12-17T15:35:19.5979534Z   duration_ms: 23.588961
+2026-12-17T15:35:19.5979784Z   type: 'test'
+2026-12-17T15:35:19.5980190Z   ...
+2026-12-17T15:35:19.6222921Z # Subtest: B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+2026-12-17T15:35:19.6223650Z ok 152 - B5 — Ghi chú nội bộ / xác nhận liên hệ không làm mất cảnh báo lâu chưa tập
+2026-12-17T15:35:19.6223974Z   ---
+2026-12-17T15:35:19.6224166Z   duration_ms: 24.388835
+2026-12-17T15:35:19.6224359Z   type: 'test'
+2026-12-17T15:35:19.6224519Z   ...
+2026-12-17T15:35:19.6418627Z # Subtest: B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+2026-12-17T15:35:19.6419494Z ok 153 - B6 — Dashboard danh sách yêu cầu liên hệ: chỉ chưa lưu trữ, mới nhất theo lastZaloTime, đồng bộ khi xác nhận
+2026-12-17T15:35:19.6419908Z   ---
+2026-12-17T15:35:19.6420704Z   duration_ms: 19.68483
+2026-12-17T15:35:19.6420935Z   type: 'test'
+2026-12-17T15:35:19.6421108Z   ...
+2026-12-17T15:35:19.6543283Z # Subtest: B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+2026-12-17T15:35:19.6543847Z ok 154 - B7 — Dashboard chỉ thống kê InBody của học viên chưa lưu trữ
+2026-12-17T15:35:19.6544149Z   ---
+2026-12-17T15:35:19.6544314Z   duration_ms: 12.398747
+2026-12-17T15:35:19.6544494Z   type: 'test'
+2026-12-17T15:35:19.6544653Z   ...
+2026-12-17T15:35:19.6602830Z # Subtest: C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+2026-12-17T15:35:19.6603667Z ok 155 - C1 — Thêm bản ghi InBody hợp lệ, không đổi gói/lastWorkoutDate
+2026-12-17T15:35:19.6603965Z   ---
+2026-12-17T15:35:19.6604165Z   duration_ms: 5.932181
+2026-12-17T15:35:19.6604388Z   type: 'test'
+2026-12-17T15:35:19.6604762Z   ...
+2026-12-17T15:35:19.6636723Z # Subtest: C2 — Ngày đo tương lai bị chặn
+2026-12-17T15:35:19.6637121Z ok 156 - C2 — Ngày đo tương lai bị chặn
+2026-12-17T15:35:19.6637396Z   ---
+2026-12-17T15:35:19.6637600Z   duration_ms: 3.360559
+2026-12-17T15:35:19.6637829Z   type: 'test'
+2026-12-17T15:35:19.6638041Z   ...
+2026-12-17T15:35:19.6676797Z # Subtest: C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+2026-12-17T15:35:19.6677912Z ok 157 - C3 — Dữ liệu số không hữu hạn / phần trăm ngoài 0–100 bị chặn
+2026-12-17T15:35:19.6678313Z   ---
+2026-12-17T15:35:19.6678793Z   duration_ms: 3.797791
+2026-12-17T15:35:19.6679098Z   type: 'test'
+2026-12-17T15:35:19.6679328Z   ...
+2026-12-17T15:35:19.6811510Z # Subtest: C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+2026-12-17T15:35:19.6812233Z ok 158 - C4 — Không thêm/sửa/xóa InBody của hồ sơ đã lưu trữ; PT vẫn xem được lịch sử
+2026-12-17T15:35:19.6812596Z   ---
+2026-12-17T15:35:19.6812771Z   duration_ms: 13.551709
+2026-12-17T15:35:19.6812984Z   type: 'test'
+2026-12-17T15:35:19.6813135Z   ...
+2026-12-17T15:35:19.6899925Z # Subtest: C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+2026-12-17T15:35:19.6900953Z ok 159 - C5 — CLIENT chỉ xem InBody của mình, sắp xếp đúng ngày đo; Tạm nghỉ/Hết hạn vẫn xem được
+2026-12-17T15:35:19.6901396Z   ---
+2026-12-17T15:35:19.6901595Z   duration_ms: 8.832255
+2026-12-17T15:35:19.6901825Z   type: 'test'
+2026-12-17T15:35:19.6902016Z   ...
+2026-12-17T15:35:19.6966794Z # Subtest: D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+2026-12-17T15:35:19.6967611Z ok 160 - D1 — PT thêm ghi chú nội bộ hợp lệ, ghi đúng kind/eventType/thời điểm, không đổi ngày tương tác/ngày tập/gói/Zalo
+2026-12-17T15:35:19.6968070Z   ---
+2026-12-17T15:35:19.6968247Z   duration_ms: 6.592711
+2026-12-17T15:35:19.6968429Z   type: 'test'
+2026-12-17T15:35:19.6968583Z   ...
+2026-12-17T15:35:19.7001675Z # Subtest: D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+2026-12-17T15:35:19.7002203Z ok 161 - D2 — Ghi chú rỗng / toàn khoảng trắng bị chặn
+2026-12-17T15:35:19.7002486Z   ---
+2026-12-17T15:35:19.7002672Z   duration_ms: 3.427424
+2026-12-17T15:35:19.7002851Z   type: 'test'
+2026-12-17T15:35:19.7003005Z   ...
+2026-12-17T15:35:19.7046553Z # Subtest: D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+2026-12-17T15:35:19.7047132Z ok 162 - D3 — Hồ sơ đã lưu trữ không được thêm ghi chú
+2026-12-17T15:35:19.7047437Z   ---
+2026-12-17T15:35:19.7047651Z   duration_ms: 4.559243
+2026-12-17T15:35:19.7047898Z   type: 'test'
+2026-12-17T15:35:19.7048105Z   ...
+2026-12-17T15:35:19.7147880Z # Subtest: D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+2026-12-17T15:35:19.7148419Z ok 163 - D4 — CLIENT không đọc được ghi chú nội bộ / ghi chú chung của PT
+2026-12-17T15:35:19.7148681Z   ---
+2026-12-17T15:35:19.7148849Z   duration_ms: 10.061479
+2026-12-17T15:35:19.7149041Z   type: 'test'
+2026-12-17T15:35:19.7149196Z   ...
+2026-12-17T15:35:19.7231560Z # Subtest: D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+2026-12-17T15:35:19.7232302Z ok 164 - D5 — Log legacy kind/eventType = null được giữ nguyên, không tự phân loại
+2026-12-17T15:35:19.7232666Z   ---
+2026-12-17T15:35:19.7232864Z   duration_ms: 8.232905
+2026-12-17T15:35:19.7233076Z   type: 'test'
+2026-12-17T15:35:19.7233250Z   ...
+2026-12-17T15:35:19.7306474Z # Subtest: E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+2026-12-17T15:35:19.7307504Z ok 165 - E1 — Hồ sơ Cổng học viên tính đúng remaining/scheduled/availableToBook
+2026-12-17T15:35:19.7308002Z   ---
+2026-12-17T15:35:19.7308347Z   duration_ms: 7.472033
+2026-12-17T15:35:19.7308693Z   type: 'test'
+2026-12-17T15:35:19.7309003Z   ...
+2026-12-17T15:35:19.7521251Z # Subtest: E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+2026-12-17T15:35:19.7521967Z ok 166 - E2 — Học viên Tạm nghỉ / Hết hạn vẫn tra cứu được; đã lưu trữ bị chặn
+2026-12-17T15:35:19.7522320Z   ---
+2026-12-17T15:35:19.7522562Z   duration_ms: 21.406746
+2026-12-17T15:35:19.7522799Z   type: 'test'
+2026-12-17T15:35:19.7522998Z   ...
+2026-12-17T15:35:19.7662583Z # Subtest: E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+2026-12-17T15:35:19.7663249Z ok 167 - E3 — Lịch tập Portal: đúng chủ sở hữu, bốn trạng thái, yêu cầu đổi lịch nhất quán, không lộ dữ liệu
+2026-12-17T15:35:19.7663889Z   ---
+2026-12-17T15:35:19.7664057Z   duration_ms: 14.146835
+2026-12-17T15:35:19.7664241Z   type: 'test'
+2026-12-17T15:35:19.7664409Z   ...
+2026-12-17T15:35:19.7745483Z # Subtest: E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+2026-12-17T15:35:19.7746188Z ok 168 - E4 — Response học viên không lộ passwordHash, mật khẩu khởi tạo hoặc ghi chú nội bộ
+2026-12-17T15:35:19.7746504Z   ---
+2026-12-17T15:35:19.7746669Z   duration_ms: 8.156572
+2026-12-17T15:35:19.7746849Z   type: 'test'
+2026-12-17T15:35:19.7747043Z   ...
+2026-12-17T15:35:19.9482247Z # Subtest: F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+2026-12-17T15:35:19.9482958Z ok 169 - F1 — Hai yêu cầu liên hệ đồng thời cùng học viên: không mất revision/log
+2026-12-17T15:35:19.9483249Z   ---
+2026-12-17T15:35:19.9483456Z   duration_ms: 50.202857
+2026-12-17T15:35:19.9483698Z   type: 'test'
+2026-12-17T15:35:19.9483905Z   ...
+2026-12-17T15:35:19.9574628Z # Subtest: F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+2026-12-17T15:35:19.9575305Z ok 170 - F2 — Gửi yêu cầu mới đồng thời xác nhận yêu cầu cũ: yêu cầu mới không bị xóa
+2026-12-17T15:35:19.9575648Z   ---
+2026-12-17T15:35:19.9575855Z   duration_ms: 9.335388
+2026-12-17T15:35:19.9576095Z   type: 'test'
+2026-12-17T15:35:19.9576295Z   ...
+2026-12-17T15:35:19.9701347Z # Subtest: F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+2026-12-17T15:35:19.9702320Z ok 171 - F3 — Hai PT xác nhận đồng thời cùng revision: idempotent, chỉ 1 log xác nhận
+2026-12-17T15:35:19.9702858Z   ---
+2026-12-17T15:35:19.9703228Z   duration_ms: 12.745232
+2026-12-17T15:35:19.9703571Z   type: 'test'
+2026-12-17T15:35:19.9703853Z   ...
+2026-12-17T15:35:19.9814679Z # Subtest: F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+2026-12-17T15:35:19.9815526Z ok 172 - F4 — Lưu trữ đồng thời với gửi yêu cầu liên hệ: không ghi dữ liệu sau khi lưu trữ thắng
+2026-12-17T15:35:19.9816023Z   ---
+2026-12-17T15:35:19.9816354Z   duration_ms: 11.285295
+2026-12-17T15:35:19.9816593Z   type: 'test'
+2026-12-17T15:35:19.9816791Z   ...
+2026-12-17T15:35:19.9965329Z # Subtest: F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+2026-12-17T15:35:19.9966053Z ok 173 - F5 — Lưu trữ đồng thời với xác nhận liên hệ: trạng thái cuối nhất quán
+2026-12-17T15:35:19.9966379Z   ---
+2026-12-17T15:35:19.9966617Z   duration_ms: 13.456896
+2026-12-17T15:35:19.9966887Z   type: 'test'
+2026-12-17T15:35:19.9967109Z   ...
+2026-12-17T15:35:20.0069596Z # Subtest: F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+2026-12-17T15:35:20.0070576Z ok 174 - F6 — Lưu trữ đồng thời với thêm InBody: không ghi vào hồ sơ đã lưu trữ
+2026-12-17T15:35:20.0070868Z   ---
+2026-12-17T15:35:20.0071032Z   duration_ms: 11.991909
+2026-12-17T15:35:20.0071217Z   type: 'test'
+2026-12-17T15:35:20.0071392Z   ...
+2026-12-17T15:35:20.0220543Z # Subtest: F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+2026-12-17T15:35:20.0221662Z ok 175 - F7 — Lưu trữ đồng thời với thêm ghi chú nội bộ: không ghi vào hồ sơ đã lưu trữ
+2026-12-17T15:35:20.0222053Z   ---
+2026-12-17T15:35:20.0222285Z   duration_ms: 14.982803
+2026-12-17T15:35:20.0222553Z   type: 'test'
+2026-12-17T15:35:20.0222773Z   ...
+2026-12-17T15:35:20.3935773Z # Đã kết nối PostgreSQL thành công
+2026-12-17T15:35:20.4952124Z # Subtest: HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+2026-12-17T15:35:20.4952961Z ok 176 - HTTP-1 — CLIENT gửi yêu cầu liên hệ: trim, tăng revision; nội dung rỗng bị 400
+2026-12-17T15:35:20.4953340Z   ---
+2026-12-17T15:35:20.4953620Z   duration_ms: 357.737023
+2026-12-17T15:35:20.4953865Z   type: 'test'
+2026-12-17T15:35:20.4954066Z   ...
+2026-12-17T15:35:20.5459133Z # Subtest: HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+2026-12-17T15:35:20.5460925Z ok 177 - HTTP-2 — PT xác nhận liên hệ theo revision: đúng thành công, cũ 409 có currentZaloRevision, giữ yêu cầu mới
+2026-12-17T15:35:20.5461458Z   ---
+2026-12-17T15:35:20.5461673Z   duration_ms: 52.65571
+2026-12-17T15:35:20.5461893Z   type: 'test'
+2026-12-17T15:35:20.5462050Z   ...
+2026-12-17T15:35:20.5844291Z # Subtest: HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+2026-12-17T15:35:20.5845084Z ok 178 - HTTP-3 — Phân quyền InBody: PT CRUD, CLIENT chỉ xem của mình và không ghi được
+2026-12-17T15:35:20.5845452Z   ---
+2026-12-17T15:35:20.5845663Z   duration_ms: 38.434888
+2026-12-17T15:35:20.5845908Z   type: 'test'
+2026-12-17T15:35:20.5846109Z   ...
+2026-12-17T15:35:20.6202792Z # Subtest: HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+2026-12-17T15:35:20.6203621Z ok 179 - HTTP-4 — InBody HTTP chặn ngày tương lai, số/percent không hợp lệ và hồ sơ đã lưu trữ
+2026-12-17T15:35:20.6204032Z   ---
+2026-12-17T15:35:20.6204346Z   duration_ms: 35.851417
+2026-12-17T15:35:20.6204590Z   type: 'test'
+2026-12-17T15:35:20.6204816Z   ...
+2026-12-17T15:35:20.6556429Z # Subtest: HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+2026-12-17T15:35:20.6557524Z ok 180 - HTTP-5 — Ghi chú nội bộ PT: trim/validate, CLIENT không truy cập API và không thấy trong Portal
+2026-12-17T15:35:20.6558035Z   ---
+2026-12-17T15:35:20.6558277Z   duration_ms: 35.407712
+2026-12-17T15:35:20.6558519Z   type: 'test'
+2026-12-17T15:35:20.6558725Z   ...
+2026-12-17T15:35:20.6767956Z # Subtest: HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+2026-12-17T15:35:20.6768818Z ok 181 - HTTP-6 — Dashboard chỉ PT truy cập, trả đúng cấu trúc UC-08
+2026-12-17T15:35:20.6769391Z   ---
+2026-12-17T15:35:20.6769597Z   duration_ms: 21.157839
+2026-12-17T15:35:20.6769837Z   type: 'test'
+2026-12-17T15:35:20.6770185Z   ...
+2026-12-17T15:35:20.6913356Z # Subtest: HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+2026-12-17T15:35:20.6914613Z ok 182 - HTTP-7 — Client Portal profile trả đủ remaining/scheduled/availableToBook; Tạm nghỉ vẫn xem được
+2026-12-17T15:35:20.6915251Z   ---
+2026-12-17T15:35:20.6915943Z   duration_ms: 14.416004
+2026-12-17T15:35:20.6916279Z   type: 'test'
+2026-12-17T15:35:20.6916501Z   ...
+2026-12-17T15:35:20.7184531Z # Subtest: HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+2026-12-17T15:35:20.7185303Z ok 183 - HTTP-8 — CLIENT không thể gọi API ghi InBody/Interaction/Contact confirm của PT
+2026-12-17T15:35:20.7185736Z   ---
+2026-12-17T15:35:20.7185974Z   duration_ms: 26.902766
+2026-12-17T15:35:20.7186222Z   type: 'test'
+2026-12-17T15:35:20.7186445Z   ...
+2026-12-17T15:35:20.9108484Z # Subtest: C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+2026-12-17T15:35:20.9109494Z ok 184 - C-direct — Hai PT đổi lịch trực tiếp đồng thời vào cùng slot: chỉ một thắng, slot còn 1 buổi
+2026-12-17T15:35:20.9109890Z   ---
+2026-12-17T15:35:20.9110320Z   duration_ms: 63.192686
+2026-12-17T15:35:20.9110838Z   type: 'test'
+2026-12-17T15:35:20.9111040Z   ...
+2026-12-17T15:35:20.9250358Z # Subtest: C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+2026-12-17T15:35:20.9251607Z ok 185 - C-remind — Hai yêu cầu nhắc lịch đồng thời: idempotent, chỉ 1 log REMINDER_CONFIRMED
+2026-12-17T15:35:20.9251962Z   ---
+2026-12-17T15:35:20.9252133Z   duration_ms: 14.200254
+2026-12-17T15:35:20.9252319Z   type: 'test'
+2026-12-17T15:35:20.9252475Z   ...
+2026-12-17T15:35:20.9297811Z # Subtest: MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+2026-12-17T15:35:20.9298880Z ok 186 - MISSING-USER — Sessions.create từ chối học viên thiếu tài khoản liên kết
+2026-12-17T15:35:20.9299383Z   ---
+2026-12-17T15:35:20.9299717Z   duration_ms: 4.879992
+2026-12-17T15:35:20.9300130Z   type: 'test'
+2026-12-17T15:35:20.9300351Z   ...
+2026-12-17T15:35:20.9396822Z # Subtest: MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+2026-12-17T15:35:20.9397962Z ok 187 - MISSING-USER — approve reschedule từ chối học viên thiếu tài khoản liên kết
+2026-12-17T15:35:20.9398647Z   ---
+2026-12-17T15:35:20.9399347Z   duration_ms: 9.78837
+2026-12-17T15:35:20.9399617Z   type: 'test'
+2026-12-17T15:35:20.9399810Z   ...
+2026-12-17T15:35:20.9896985Z # Subtest: AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+2026-12-17T15:35:20.9897646Z ok 188 - AUD-04 — Chỉ INTERNAL_NOTE active được toggle/delete; event/contact/legacy/archived bị từ chối
+2026-12-17T15:35:20.9897972Z   ---
+2026-12-17T15:35:20.9898137Z   duration_ms: 49.834305
+2026-12-17T15:35:20.9898322Z   type: 'test'
+2026-12-17T15:35:20.9898525Z   ...
+2026-12-17T15:35:21.0010992Z # Subtest: AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+2026-12-17T15:35:21.0011750Z ok 189 - AUD-04 — Archive đồng thời với toggle note: không mutation nào sau khi đã lưu trữ
+2026-12-17T15:35:21.0012184Z   ---
+2026-12-17T15:35:21.0012394Z   duration_ms: 11.463722
+2026-12-17T15:35:21.0012664Z   type: 'test'
+2026-12-17T15:35:21.0012883Z   ...
+2026-12-17T15:35:21.0087967Z # Subtest: AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+2026-12-17T15:35:21.0088779Z ok 190 - AUD-11 — clientId=0/âm bị 400; không truyền clientId vẫn trả danh sách; InBody PATCH rỗng bị 400
+2026-12-17T15:35:21.0089148Z   ---
+2026-12-17T15:35:21.0089388Z   duration_ms: 7.643339
+2026-12-17T15:35:21.0089624Z   type: 'test'
+2026-12-17T15:35:21.0089817Z   ...
+2026-12-17T15:35:21.3919895Z # Đã kết nối PostgreSQL thành công
+2026-12-17T15:35:21.5198466Z # Subtest: HTTP-AUD05 — Work-schedule chỉ PT; CLIENT không nhận reason/ID nội bộ; availability an toàn
+2026-12-17T15:35:21.5199495Z ok 191 - HTTP-AUD05 — Work-schedule chỉ PT; CLIENT không nhận reason/ID nội bộ; availability an toàn
+2026-12-17T15:35:21.5200256Z   ---
+2026-12-17T15:35:21.5200492Z   duration_ms: 390.128569
+2026-12-17T15:35:21.5200741Z   type: 'test'
+2026-12-17T15:35:21.5200953Z   ...
+2026-12-17T15:35:21.6207780Z # Subtest: HTTP-AUD07 — Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+2026-12-17T15:35:21.6208661Z ok 192 - HTTP-AUD07 — Work-schedule PUT/block/unblock, session create/remind/reschedule/cancel/complete
+2026-12-17T15:35:21.6209018Z   ---
+2026-12-17T15:35:21.6209189Z   duration_ms: 101.248093
+2026-12-17T15:35:21.6209380Z   type: 'test'
+2026-12-17T15:35:21.6209536Z   ...
+2026-12-17T15:35:21.6716453Z # Subtest: HTTP-AUD07 — Reschedule request create/approve/reject qua HTTP (reason tùy chọn, reject bắt buộc)
+2026-12-17T15:35:21.6717664Z ok 193 - HTTP-AUD07 — Reschedule request create/approve/reject qua HTTP (reason tùy chọn, reject bắt buộc)
+2026-12-17T15:35:21.6718037Z   ---
+2026-12-17T15:35:21.6718209Z   duration_ms: 50.818937
+2026-12-17T15:35:21.6718394Z   type: 'test'
+2026-12-17T15:35:21.6718565Z   ...
+2026-12-17T15:35:21.7474418Z # Subtest: HTTP-AUD06/04/11 — Demo routes bị vô hiệu hóa; interaction HTTP policy; validate clientId/PATCH rỗng
+2026-12-17T15:35:21.7475803Z ok 194 - HTTP-AUD06/04/11 — Demo routes bị vô hiệu hóa; interaction HTTP policy; validate clientId/PATCH rỗng
+2026-12-17T15:35:21.7476302Z   ---
+2026-12-17T15:35:21.7476528Z   duration_ms: 75.6441
+2026-12-17T15:35:21.7476913Z   type: 'test'
+2026-12-17T15:35:21.7477130Z   ...
+2026-12-17T15:35:22.0281894Z # Subtest: Seed fixture tuân thủ invariant và rollback không để lại dữ liệu
+2026-12-17T15:35:22.0283006Z ok 195 - Seed fixture tuân thủ invariant và rollback không để lại dữ liệu
+2026-12-17T15:35:22.0283290Z   ---
+2026-12-17T15:35:22.0283453Z   duration_ms: 149.144107
+2026-12-17T15:35:22.0283656Z   type: 'test'
+2026-12-17T15:35:22.0283844Z   ...
+2026-12-17T15:35:22.3191775Z # Subtest: Route không khai báo @Roles chỉ cần đăng nhập
+2026-12-17T15:35:22.3192830Z ok 196 - Route không khai báo @Roles chỉ cần đăng nhập
+2026-12-17T15:35:22.3202073Z   ---
+2026-12-17T15:35:22.3202475Z   duration_ms: 0.949625
+2026-12-17T15:35:22.3202856Z   type: 'test'
+2026-12-17T15:35:22.3203191Z   ...
+2026-12-17T15:35:22.3203781Z # Subtest: @Roles('PT') cho PT đi qua
+2026-12-17T15:35:22.3204341Z ok 197 - @Roles('PT') cho PT đi qua
+2026-12-17T15:35:22.3246218Z   ---
+2026-12-17T15:35:22.3246715Z   duration_ms: 0.206656
+2026-12-17T15:35:22.3246980Z   type: 'test'
+2026-12-17T15:35:22.3247236Z   ...
+2026-12-17T15:35:22.3248418Z # Subtest: @Roles('PT') chặn CLIENT bằng 403
+2026-12-17T15:35:22.3248841Z ok 198 - @Roles('PT') chặn CLIENT bằng 403
+2026-12-17T15:35:22.3249181Z   ---
+2026-12-17T15:35:22.3249424Z   duration_ms: 0.528999
+2026-12-17T15:35:22.3249694Z   type: 'test'
+2026-12-17T15:35:22.3249919Z   ...
+2026-12-17T15:35:22.3250610Z # Subtest: @Roles('CLIENT') chặn PT bằng 403
+2026-12-17T15:35:22.3251084Z ok 199 - @Roles('CLIENT') chặn PT bằng 403
+2026-12-17T15:35:22.3251398Z   ---
+2026-12-17T15:35:22.3251640Z   duration_ms: 0.147752
+2026-12-17T15:35:22.3251899Z   type: 'test'
+2026-12-17T15:35:22.3252115Z   ...
+2026-12-17T15:35:22.3252563Z # Subtest: Thiếu request.user (chưa đăng nhập) trả 401
+2026-12-17T15:35:22.3253152Z ok 200 - Thiếu request.user (chưa đăng nhập) trả 401
+2026-12-17T15:35:22.3253572Z   ---
+2026-12-17T15:35:22.3253814Z   duration_ms: 0.139871
+2026-12-17T15:35:22.3254113Z   type: 'test'
+2026-12-17T15:35:22.3254333Z   ...
+2026-12-17T15:35:22.3254757Z # Subtest: Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+2026-12-17T15:35:22.3255279Z ok 201 - Route cho cả PT và CLIENT chấp nhận cả hai vai trò
+2026-12-17T15:35:22.3255584Z   ---
+2026-12-17T15:35:22.3255796Z   duration_ms: 0.078943
+2026-12-17T15:35:22.3256041Z   type: 'test'
+2026-12-17T15:35:22.3256263Z   ...
+2026-12-17T15:35:22.3256785Z # Subtest: Controller reschedule-requests khai báo đúng @Roles cho từng route
+2026-12-17T15:35:22.3257811Z ok 202 - Controller reschedule-requests khai báo đúng @Roles cho từng route
+2026-12-17T15:35:22.3258227Z   ---
+2026-12-17T15:35:22.3258440Z   duration_ms: 0.495739
+2026-12-17T15:35:22.3258692Z   type: 'test'
+2026-12-17T15:35:22.3258910Z   ...
+2026-12-17T15:35:22.3259300Z # Subtest: CLIENT không gắn hồ sơ bị chặn 403
+2026-12-17T15:35:22.3259763Z ok 203 - CLIENT không gắn hồ sơ bị chặn 403
+2026-12-17T15:35:22.3260340Z   ---
+2026-12-17T15:35:22.3260575Z   duration_ms: 0.680443
+2026-12-17T15:35:22.3260811Z   type: 'test'
+2026-12-17T15:35:22.3261026Z   ...
+2026-12-17T15:35:22.3261531Z # Subtest: CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+2026-12-17T15:35:22.3262210Z ok 204 - CLIENT xin đổi buổi của người khác nhận 404 (không lộ dữ liệu)
+2026-12-17T15:35:22.3262579Z   ---
+2026-12-17T15:35:22.3262790Z   duration_ms: 1.12727
+2026-12-17T15:35:22.3263045Z   type: 'test'
+2026-12-17T15:35:22.3263258Z   ...
+2026-12-17T15:35:22.3263706Z # Subtest: Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+2026-12-17T15:35:22.3264269Z ok 205 - Không xin đổi buổi đã hoàn thành/đã hủy/vắng mặt
+2026-12-17T15:35:22.3264599Z   ---
+2026-12-17T15:35:22.3264817Z   duration_ms: 0.918255
+2026-12-17T15:35:22.3265066Z   type: 'test'
+2026-12-17T15:35:22.3265262Z   ...
+2026-12-17T15:35:22.3265807Z # Subtest: Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+2026-12-17T15:35:22.3266794Z ok 206 - Không xin đổi buổi đã bắt đầu hoặc khung mong muốn quá khứ / trùng lịch gốc
+2026-12-17T15:35:22.3267211Z   ---
+2026-12-17T15:35:22.3267434Z   duration_ms: 0.699775
+2026-12-17T15:35:22.3267682Z   type: 'test'
+2026-12-17T15:35:22.3267892Z   ...
+2026-12-17T15:35:22.3268430Z # Subtest: Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+2026-12-17T15:35:22.3269172Z ok 207 - Tạo yêu cầu đổi lịch dùng clientId từ JWT, lưu snapshot, trim lý do và PENDING
+2026-12-17T15:35:22.3269585Z   ---
+2026-12-17T15:35:22.3269798Z   duration_ms: 0.996762
+2026-12-17T15:35:22.3270302Z   type: 'test'
+2026-12-17T15:35:22.3270541Z   ...
+2026-12-17T15:35:22.3270997Z # Subtest: Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+2026-12-17T15:35:22.3271530Z ok 208 - Không tạo thêm yêu cầu khi buổi tập đã có PENDING
+2026-12-17T15:35:22.3271820Z   ---
+2026-12-17T15:35:22.3272015Z   duration_ms: 0.524301
+2026-12-17T15:35:22.3272224Z   type: 'test'
+2026-12-17T15:35:22.3272567Z   ...
+2026-12-17T15:35:22.3273403Z # Subtest: Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+2026-12-17T15:35:22.3274156Z ok 209 - Danh sách yêu cầu: CLIENT chỉ truy vấn dữ liệu của mình, PT xem tất cả
+2026-12-17T15:35:22.3274564Z   ---
+2026-12-17T15:35:22.3274776Z   duration_ms: 0.767598
+2026-12-17T15:35:22.3275008Z   type: 'test'
+2026-12-17T15:35:22.3275211Z   ...
+2026-12-17T15:35:22.3275725Z # Subtest: PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+2026-12-17T15:35:22.3276448Z ok 210 - PT duyệt yêu cầu: cập nhật buổi, yêu cầu, giữ Zalo/gói và ghi InteractionLog
+2026-12-17T15:35:22.3277011Z   ---
+2026-12-17T15:35:22.3277215Z   duration_ms: 0.669957
+2026-12-17T15:35:22.3277462Z   type: 'test'
+2026-12-17T15:35:22.3277643Z   ...
+2026-12-17T15:35:22.3277982Z # Subtest: PT duyệt lại yêu cầu đã xử lý bị chặn 400
+2026-12-17T15:35:22.3278406Z ok 211 - PT duyệt lại yêu cầu đã xử lý bị chặn 400
+2026-12-17T15:35:22.3278693Z   ---
+2026-12-17T15:35:22.3278921Z   duration_ms: 0.25302
+2026-12-17T15:35:22.3279133Z   type: 'test'
+2026-12-17T15:35:22.3279329Z   ...
+2026-12-17T15:35:22.3279749Z # Subtest: PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+2026-12-17T15:35:22.3280583Z ok 212 - PT duyệt nhưng khung giờ vừa bị chiếm: 409, yêu cầu vẫn PENDING
+2026-12-17T15:35:22.3280911Z   ---
+2026-12-17T15:35:22.3281097Z   duration_ms: 0.345417
+2026-12-17T15:35:22.3281317Z   type: 'test'
+2026-12-17T15:35:22.3281520Z   ...
+2026-12-17T15:35:22.3281963Z # Subtest: PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+2026-12-17T15:35:22.3282798Z ok 213 - PT duyệt yêu cầu đã hết hiệu lực: lưu INVALIDATED bền vững rồi trả 409
+2026-12-17T15:35:22.3283167Z   ---
+2026-12-17T15:35:22.3283354Z   duration_ms: 0.54973
+2026-12-17T15:35:22.3283576Z   type: 'test'
+2026-12-17T15:35:22.3283756Z   ...
+2026-12-17T15:35:22.3284188Z # Subtest: PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+2026-12-17T15:35:22.3284802Z ok 214 - PT từ chối hợp lệ: lưu lý do bắt buộc, giữ buổi/Zalo/gói và ghi log
+2026-12-17T15:35:22.3285273Z   ---
+2026-12-17T15:35:22.3285461Z   duration_ms: 0.373693
+2026-12-17T15:35:22.3285674Z   type: 'test'
+2026-12-17T15:35:22.3285861Z   ...
+2026-12-17T15:35:22.3286180Z # Subtest: PT từ chối với lý do rỗng bị chặn 400
+2026-12-17T15:35:22.3286580Z ok 215 - PT từ chối với lý do rỗng bị chặn 400
+2026-12-17T15:35:22.3286852Z   ---
+2026-12-17T15:35:22.3287048Z   duration_ms: 0.183374
+2026-12-17T15:35:22.3287259Z   type: 'test'
+2026-12-17T15:35:22.3287443Z   ...
+2026-12-17T15:35:22.3287763Z # Subtest: PT từ chối yêu cầu đã xử lý bị chặn 400
+2026-12-17T15:35:22.3288183Z ok 216 - PT từ chối yêu cầu đã xử lý bị chặn 400
+2026-12-17T15:35:22.3288452Z   ---
+2026-12-17T15:35:22.3288640Z   duration_ms: 0.11975
+2026-12-17T15:35:22.3288863Z   type: 'test'
+2026-12-17T15:35:22.3289045Z   ...
+2026-12-17T15:35:22.3289489Z # Subtest: Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+2026-12-17T15:35:22.3290357Z ok 217 - Hồ sơ Cổng Học viên không trả ghi chú nội bộ và tính đúng số buổi còn lại
+2026-12-17T15:35:22.3290760Z   ---
+2026-12-17T15:35:22.3290978Z   duration_ms: 0.485205
+2026-12-17T15:35:22.3291199Z   type: 'test'
+2026-12-17T15:35:22.3291386Z   ...
+2026-12-17T15:35:22.3291755Z # Subtest: Số buổi còn lại không âm khi gói đã vượt tổng
+2026-12-17T15:35:22.3292215Z ok 218 - Số buổi còn lại không âm khi gói đã vượt tổng
+2026-12-17T15:35:22.3292495Z   ---
+2026-12-17T15:35:22.3292694Z   duration_ms: 0.18693
+2026-12-17T15:35:22.3293026Z   type: 'test'
+2026-12-17T15:35:22.3293219Z   ...
+2026-12-17T15:35:22.3293634Z # Subtest: InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+2026-12-17T15:35:22.3294181Z ok 219 - InBody Cổng Học viên chỉ truy vấn đúng clientId trong JWT
+2026-12-17T15:35:22.3294511Z   ---
+2026-12-17T15:35:22.3294702Z   duration_ms: 0.142714
+2026-12-17T15:35:22.3294922Z   type: 'test'
+2026-12-17T15:35:22.3295116Z   ...
+2026-12-17T15:35:22.3295525Z # Subtest: Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+2026-12-17T15:35:22.3296115Z ok 220 - Gửi Zalo OA dùng clientId từ JWT, bỏ qua clientId trong body
+2026-12-17T15:35:22.3296455Z   ---
+2026-12-17T15:35:22.3296652Z   duration_ms: 0.333138
+2026-12-17T15:35:22.3296876Z   type: 'test'
+2026-12-17T15:35:22.3297072Z   ...
+2026-12-17T15:35:22.4662069Z # Subtest: Đủ các endpoint cốt lõi của hợp đồng API
+2026-12-17T15:35:22.4673653Z ok 221 - Đủ các endpoint cốt lõi của hợp đồng API
+2026-12-17T15:35:22.4674267Z   ---
+2026-12-17T15:35:22.4674630Z   duration_ms: 1.498038
+2026-12-17T15:35:22.4675007Z   type: 'test'
+2026-12-17T15:35:22.4675336Z   ...
+2026-12-17T15:35:22.4676264Z # Subtest: Phân quyền ở mức controller/route đúng cho 2 vai trò
+2026-12-17T15:35:22.4677162Z ok 222 - Phân quyền ở mức controller/route đúng cho 2 vai trò
+2026-12-17T15:35:22.4677645Z   ---
+2026-12-17T15:35:22.4677989Z   duration_ms: 0.950038
+2026-12-17T15:35:22.4678354Z   type: 'test'
+2026-12-17T15:35:22.4678690Z   ...
+2026-12-17T15:35:22.4679231Z # Subtest: Prisma dùng PostgreSQL và sinh Prisma Client
+2026-12-17T15:35:22.4679908Z ok 223 - Prisma dùng PostgreSQL và sinh Prisma Client
+2026-12-17T15:35:22.4680586Z   ---
+2026-12-17T15:35:22.4680925Z   duration_ms: 0.241912
+2026-12-17T15:35:22.4681251Z   type: 'test'
+2026-12-17T15:35:22.4690825Z   ...
+2026-12-17T15:35:22.4691694Z # Subtest: Đủ 8 model lõi của hệ thống 2 vai trò
+2026-12-17T15:35:22.4692313Z ok 224 - Đủ 8 model lõi của hệ thống 2 vai trò
+2026-12-17T15:35:22.4692731Z   ---
+2026-12-17T15:35:22.4693039Z   duration_ms: 0.774333
+2026-12-17T15:35:22.4693347Z   type: 'test'
+2026-12-17T15:35:22.4693626Z   ...
+2026-12-17T15:35:22.4694219Z # Subtest: Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+2026-12-17T15:35:22.4694908Z ok 225 - Client có khóa tự nhiên phone unique, gói tập và cờ xóa mềm
+2026-12-17T15:35:22.4695382Z   ---
+2026-12-17T15:35:22.4695651Z   duration_ms: 0.29848
+2026-12-17T15:35:22.4695951Z   type: 'test'
+2026-12-17T15:35:22.4696227Z   ...
+2026-12-17T15:35:22.4696785Z # Subtest: Session liên kết Client với onDelete Cascade và có dateLabel/time
+2026-12-17T15:35:22.4701116Z ok 226 - Session liên kết Client với onDelete Cascade và có dateLabel/time
+2026-12-17T15:35:22.4702066Z   ---
+2026-12-17T15:35:22.4702685Z   duration_ms: 0.273926
+2026-12-17T15:35:22.4703387Z   type: 'test'
+2026-12-17T15:35:22.4703681Z   ...
+2026-12-17T15:35:22.4704084Z # Subtest: InBodyRecord lưu đủ 4 chỉ số float
+2026-12-17T15:35:22.4704584Z ok 227 - InBodyRecord lưu đủ 4 chỉ số float
+2026-12-17T15:35:22.4704980Z   ---
+2026-12-17T15:35:22.4705244Z   duration_ms: 0.292015
+2026-12-17T15:35:22.4705545Z   type: 'test'
+2026-12-17T15:35:22.4705813Z   ...
+2026-12-17T15:35:22.4706345Z # Subtest: InteractionLog có nội dung và việc cần làm tiếp theo
+2026-12-17T15:35:22.4707004Z ok 228 - InteractionLog có nội dung và việc cần làm tiếp theo
+2026-12-17T15:35:22.4707503Z   ---
+2026-12-17T15:35:22.4708300Z   duration_ms: 0.238298
+2026-12-17T15:35:22.4708592Z   type: 'test'
+2026-12-17T15:35:22.4708797Z   ...
+2026-12-17T15:35:22.4709442Z # Subtest: User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+2026-12-17T15:35:22.4710369Z ok 229 - User là bảng 2 vai trò: phone unique, passwordHash, clientId 1-1 nullable
+2026-12-17T15:35:22.4710735Z   ---
+2026-12-17T15:35:22.4710929Z   duration_ms: 0.554938
+2026-12-17T15:35:22.4711152Z   type: 'test'
+2026-12-17T15:35:22.4711349Z   ...
+2026-12-17T15:35:22.4711756Z # Subtest: RescheduleRequest có vòng đời PENDING mặc định + ptNote
+2026-12-17T15:35:22.4712289Z ok 230 - RescheduleRequest có vòng đời PENDING mặc định + ptNote
+2026-12-17T15:35:22.4712604Z   ---
+2026-12-17T15:35:22.4712796Z   duration_ms: 0.393454
+2026-12-17T15:35:22.4713004Z   type: 'test'
+2026-12-17T15:35:22.4713214Z   ...
+2026-12-17T15:35:22.4713675Z # Subtest: WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+2026-12-17T15:35:22.4714309Z ok 231 - WorkSchedule đúng 1 cấu hình mỗi thứ, BlockedSlot chống trùng ngày + giờ
+2026-12-17T15:35:22.4714664Z   ---
+2026-12-17T15:35:22.4714867Z   duration_ms: 0.416017
+2026-12-17T15:35:22.4715102Z   type: 'test'
+2026-12-17T15:35:22.4715296Z   ...
+2026-12-17T15:35:22.4715619Z # Subtest: GET /api/health trả đúng hợp đồng khi database sống
+2026-12-17T15:35:22.4715985Z ok 232 - GET /api/health trả đúng hợp đồng khi database sống
+2026-12-17T15:35:22.4716243Z   ---
+2026-12-17T15:35:22.4716446Z   duration_ms: 89.23534
+2026-12-17T15:35:22.4716727Z   type: 'test'
+2026-12-17T15:35:22.4716881Z   ...
+2026-12-17T15:35:22.4717198Z # Subtest: GET /api/health trả 503 khi database không kết nối được
+2026-12-17T15:35:22.4717599Z ok 233 - GET /api/health trả 503 khi database không kết nối được
+2026-12-17T15:35:22.4717842Z   ---
+2026-12-17T15:35:22.4718171Z   duration_ms: 0.6571
+2026-12-17T15:35:22.4718361Z   type: 'test'
+2026-12-17T15:35:22.4718521Z   ...
+2026-12-17T15:35:22.4718821Z # Subtest: 7 khung giờ backend và frontend giống hệt nhau
+2026-12-17T15:35:22.4719215Z ok 234 - 7 khung giờ backend và frontend giống hệt nhau
+2026-12-17T15:35:22.4719453Z   ---
+2026-12-17T15:35:22.4719608Z   duration_ms: 0.638162
+2026-12-17T15:35:22.4719800Z   type: 'test'
+2026-12-17T15:35:22.4727667Z   ...
+2026-12-17T15:35:22.5759670Z # Subtest: PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+2026-12-17T15:35:22.5760647Z ok 235 - PT nghỉ ngày đó: cả 7 khung giờ đều không đặt được
+2026-12-17T15:35:22.5761026Z   ---
+2026-12-17T15:35:22.5761271Z   duration_ms: 1.439684
+2026-12-17T15:35:22.5761546Z   type: 'test'
+2026-12-17T15:35:22.5761764Z   ...
+2026-12-17T15:35:22.5762158Z # Subtest: isWorking=false cũng bị coi là nghỉ cả ngày
+2026-12-17T15:35:22.5762683Z ok 236 - isWorking=false cũng bị coi là nghỉ cả ngày
+2026-12-17T15:35:22.5763019Z   ---
+2026-12-17T15:35:22.5763295Z   duration_ms: 0.326668
+2026-12-17T15:35:22.5763598Z   type: 'test'
+2026-12-17T15:35:22.5763835Z   ...
+2026-12-17T15:35:22.5764308Z # Subtest: Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+2026-12-17T15:35:22.5764910Z ok 237 - Khung giờ ngoài activeSlots báo 'Ngoài giờ làm việc'
+2026-12-17T15:35:22.5765275Z   ---
+2026-12-17T15:35:22.5765773Z   duration_ms: 0.214506
+2026-12-17T15:35:22.5766033Z   type: 'test'
+2026-12-17T15:35:22.5766258Z   ...
+2026-12-17T15:35:22.5766740Z # Subtest: Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+2026-12-17T15:35:22.5767312Z ok 238 - Chặn cả ngày (ALL) giữ nguyên lý do và blockedSlotId
+2026-12-17T15:35:22.5767595Z   ---
+2026-12-17T15:35:22.5767784Z   duration_ms: 0.203794
+2026-12-17T15:35:22.5767991Z   type: 'test'
+2026-12-17T15:35:22.5768175Z   ...
+2026-12-17T15:35:22.5768533Z # Subtest: Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+2026-12-17T15:35:22.5768975Z ok 239 - Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó
+2026-12-17T15:35:22.5769262Z   ---
+2026-12-17T15:35:22.5769489Z   duration_ms: 0.329273
+2026-12-17T15:35:22.5769712Z   type: 'test'
+2026-12-17T15:35:22.5769921Z   ...
+2026-12-17T15:35:22.5770646Z # Subtest: Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+2026-12-17T15:35:22.5771253Z ok 240 - Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt
+2026-12-17T15:35:22.5771595Z   ---
+2026-12-17T15:35:22.5771842Z   duration_ms: 0.189391
+2026-12-17T15:35:22.5772098Z   type: 'test'
+2026-12-17T15:35:22.5772318Z   ...
+2026-12-17T15:35:22.5772694Z # Subtest: Ưu tiên: chặn giờ thắng buổi đã đặt
+2026-12-17T15:35:22.5783870Z ok 241 - Ưu tiên: chặn giờ thắng buổi đã đặt
+2026-12-17T15:35:22.5784288Z   ---
+2026-12-17T15:35:22.5784519Z   duration_ms: 0.294119
+2026-12-17T15:35:22.5784783Z   type: 'test'
+2026-12-17T15:35:22.5785003Z   ...
+2026-12-17T15:35:22.5785481Z # Subtest: PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+2026-12-17T15:35:22.5786106Z ok 242 - PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
+2026-12-17T15:35:22.5786418Z   ---
+2026-12-17T15:35:22.5786654Z   duration_ms: 0.450464
+2026-12-17T15:35:22.5786891Z   type: 'test'
+2026-12-17T15:35:22.5787086Z   ...
+2026-12-17T15:35:22.5787598Z # Subtest: Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+2026-12-17T15:35:22.5788321Z ok 243 - Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi
+2026-12-17T15:35:22.5788735Z   ---
+2026-12-17T15:35:22.5788955Z   duration_ms: 0.843414
+2026-12-17T15:35:22.5789194Z   type: 'test'
+2026-12-17T15:35:22.5789416Z   ...
+2026-12-17T15:35:22.5789842Z # Subtest: Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+2026-12-17T15:35:22.5790629Z ok 244 - Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam
+2026-12-17T15:35:22.5790955Z   ---
+2026-12-17T15:35:22.5791143Z   duration_ms: 0.506506
+2026-12-17T15:35:22.5791364Z   type: 'test'
+2026-12-17T15:35:22.5791561Z   ...
+2026-12-17T15:35:22.5791918Z # Subtest: assertSlotBookable cho qua khung giờ trống
+2026-12-17T15:35:22.5792594Z ok 245 - assertSlotBookable cho qua khung giờ trống
+2026-12-17T15:35:22.5792919Z   ---
+2026-12-17T15:35:22.5793102Z   duration_ms: 0.313448
+2026-12-17T15:35:22.5793322Z   type: 'test'
+2026-12-17T15:35:22.5793523Z   ...
+2026-12-17T15:35:22.5793988Z # Subtest: assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+2026-12-17T15:35:22.5794601Z ok 246 - assertSlotBookable ném 409 đúng thông báo khi đã có người đặt
+2026-12-17T15:35:22.5794981Z   ---
+2026-12-17T15:35:22.5795195Z   duration_ms: 0.489167
+2026-12-17T15:35:22.5795429Z   type: 'test'
+2026-12-17T15:35:22.5795620Z   ...
+2026-12-17T15:35:22.5796043Z # Subtest: assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+2026-12-17T15:35:22.5796697Z ok 247 - assertSlotBookable ném 409 kèm lý do khi PT chặn giờ
+2026-12-17T15:35:22.5797059Z   ---
+2026-12-17T15:35:22.5797252Z   duration_ms: 0.161488
+2026-12-17T15:35:22.5797486Z   type: 'test'
+2026-12-17T15:35:22.5797674Z   ...
+2026-12-17T15:35:22.5798145Z # Subtest: assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+2026-12-17T15:35:22.5798853Z ok 248 - assertSlotBookable ném 400 khi khung giờ không thuộc 7 khung chuẩn
+2026-12-17T15:35:22.5799275Z   ---
+2026-12-17T15:35:22.5799474Z   duration_ms: 0.138435
+2026-12-17T15:35:22.5799723Z   type: 'test'
+2026-12-17T15:35:22.5799931Z   ...
+2026-12-17T15:35:22.7014914Z # Subtest: calcInactiveDays làm tròn xuống và không trả số âm
+2026-12-17T15:35:22.7016155Z ok 249 - calcInactiveDays làm tròn xuống và không trả số âm
+2026-12-17T15:35:22.7016615Z   ---
+2026-12-17T15:35:22.7016895Z   duration_ms: 1.029246
+2026-12-17T15:35:22.7017259Z   type: 'test'
+2026-12-17T15:35:22.7018657Z   ...
+2026-12-17T15:35:22.7019382Z # Subtest: Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+2026-12-17T15:35:22.7020324Z ok 250 - Hoàn thành buổi trừ đúng 1 buổi, ghi log và đóng PENDING
+2026-12-17T15:35:22.7020802Z   ---
+2026-12-17T15:35:22.7021095Z   duration_ms: 1.585433
+2026-12-17T15:35:22.7027676Z   type: 'test'
+2026-12-17T15:35:22.7027919Z   ...
+2026-12-17T15:35:22.7028457Z # Subtest: Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+2026-12-17T15:35:22.7028894Z ok 251 - Hoàn thành buổi lần 2 bị chặn 400 và không ghi dữ liệu
+2026-12-17T15:35:22.7029135Z   ---
+2026-12-17T15:35:22.7029303Z   duration_ms: 0.74758
+2026-12-17T15:35:22.7029478Z   type: 'test'
+2026-12-17T15:35:22.7029629Z   ...
+2026-12-17T15:35:22.7029876Z # Subtest: Hoàn thành buổi không tồn tại trả 404
+2026-12-17T15:35:22.7030508Z ok 252 - Hoàn thành buổi không tồn tại trả 404
+2026-12-17T15:35:22.7030724Z   ---
+2026-12-17T15:35:22.7030880Z   duration_ms: 0.355459
+2026-12-17T15:35:22.7031060Z   type: 'test'
+2026-12-17T15:35:22.7031210Z   ...
+2026-12-17T15:35:22.7031623Z # Subtest: Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+2026-12-17T15:35:22.7032189Z ok 253 - Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn' và lastWorkoutDate theo ngày buổi
+2026-12-17T15:35:22.7032484Z   ---
+2026-12-17T15:35:22.7032659Z   duration_ms: 0.402823
+2026-12-17T15:35:22.7032884Z   type: 'test'
+2026-12-17T15:35:22.7033086Z   ...
+2026-12-17T15:35:22.7033495Z # Subtest: Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+2026-12-17T15:35:22.7033996Z ok 254 - Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới
+2026-12-17T15:35:22.7034303Z   ---
+2026-12-17T15:35:22.7034479Z   duration_ms: 0.36998
+2026-12-17T15:35:22.7034687Z   type: 'test'
+2026-12-17T15:35:22.7034911Z   ...
+2026-12-17T15:35:22.7035286Z # Subtest: Không hoàn thành buổi đã hủy hoặc vắng mặt
+2026-12-17T15:35:22.7035763Z ok 255 - Không hoàn thành buổi đã hủy hoặc vắng mặt
+2026-12-17T15:35:22.7036083Z   ---
+2026-12-17T15:35:22.7036286Z   duration_ms: 0.311321
+2026-12-17T15:35:22.7036524Z   type: 'test'
+2026-12-17T15:35:22.7036858Z   ...
+2026-12-17T15:35:22.7037343Z # Subtest: Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+2026-12-17T15:35:22.7037935Z ok 256 - Hoàn thành muộn buổi cũ hơn không lùi lastWorkoutDate
+2026-12-17T15:35:22.7038286Z   ---
+2026-12-17T15:35:22.7038506Z   duration_ms: 0.291538
+2026-12-17T15:35:22.7038750Z   type: 'test'
+2026-12-17T15:35:22.7039226Z   ...
+2026-12-17T15:35:22.7039625Z # Subtest: Không thể hủy buổi tập đã hoàn thành
+2026-12-17T15:35:22.7040288Z ok 257 - Không thể hủy buổi tập đã hoàn thành
+2026-12-17T15:35:22.7040608Z   ---
+2026-12-17T15:35:22.7040837Z   duration_ms: 0.478079
+2026-12-17T15:35:22.7041102Z   type: 'test'
+2026-12-17T15:35:22.7041441Z   ...
+2026-12-17T15:35:22.7041911Z # Subtest: Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+2026-12-17T15:35:22.7042419Z ok 258 - Hủy hợp lệ trước khi bắt đầu và đóng PENDING
+2026-12-17T15:35:22.7042756Z   ---
+2026-12-17T15:35:22.7042980Z   duration_ms: 0.529556
+2026-12-17T15:35:22.7043244Z   type: 'test'
+2026-12-17T15:35:22.7043465Z   ...
+2026-12-17T15:35:22.7043956Z # Subtest: Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+2026-12-17T15:35:22.7044612Z ok 259 - Không hủy sau khi bắt đầu; không ghi vắng trước khi kết thúc
+2026-12-17T15:35:22.7044991Z   ---
+2026-12-17T15:35:22.7045208Z   duration_ms: 0.38089
+2026-12-17T15:35:22.7045469Z   type: 'test'
+2026-12-17T15:35:22.7045712Z   ...
+2026-12-17T15:35:22.7046297Z # Subtest: Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+2026-12-17T15:35:22.7047139Z ok 260 - Dashboard chỉ cảnh báo khách 'Đang tập' chưa tập từ 7 ngày theo ngày tập/createdAt
+2026-12-17T15:35:22.7047591Z   ---
+2026-12-17T15:35:22.7047815Z   duration_ms: 2.01194
+2026-12-17T15:35:22.7048095Z   type: 'test'
+2026-12-17T15:35:22.7048311Z   ...
+2026-12-17T15:35:22.7048790Z # Subtest: Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+2026-12-17T15:35:22.7049394Z ok 261 - Cập nhật lịch làm việc đòi đúng 7 thứ, ném 400 nếu thiếu/trùng
+2026-12-17T15:35:22.7049763Z   ---
+2026-12-17T15:35:22.7050213Z   duration_ms: 0.44978
+2026-12-17T15:35:22.7050471Z   type: 'test'
+2026-12-17T15:35:22.7050708Z   ...
+2026-12-17T15:35:22.7051170Z # Subtest: Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+2026-12-17T15:35:22.7051758Z ok 262 - Cập nhật hợp lệ upsert đủ 7 dòng trong một transaction
+2026-12-17T15:35:22.7052137Z   ---
+2026-12-17T15:35:22.7052360Z   duration_ms: 0.550435
+2026-12-17T15:35:22.7052615Z   type: 'test'
+2026-12-17T15:35:22.7052833Z   ...
+2026-12-17T15:35:22.7053275Z # Subtest: Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+2026-12-17T15:35:22.7053857Z ok 263 - Chặn trùng ngày + giờ trả 409 với thông báo quen thuộc
+2026-12-17T15:35:22.7054233Z   ---
+2026-12-17T15:35:22.7054465Z   duration_ms: 0.638382
+2026-12-17T15:35:22.7054711Z   type: 'test'
+2026-12-17T15:35:22.7054926Z   ...
+2026-12-17T15:35:22.7055358Z # Subtest: Chặn ngày dùng lý do mặc định khi lý do rỗng
+2026-12-17T15:35:22.7055881Z ok 264 - Chặn ngày dùng lý do mặc định khi lý do rỗng
+2026-12-17T15:35:22.7056204Z   ---
+2026-12-17T15:35:22.7056421Z   duration_ms: 0.220006
+2026-12-17T15:35:22.7056680Z   type: 'test'
+2026-12-17T15:35:22.7056896Z   ...
+2026-12-17T15:35:22.8146353Z # Subtest: DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+2026-12-17T15:35:22.8147508Z ok 265 - DAY_LABELS ánh xạ đúng quy ước JS: 0=CN, 1=T2 ... 6=T7
+2026-12-17T15:35:22.8148285Z   ---
+2026-12-17T15:35:22.8148690Z   duration_ms: 1.220227
+2026-12-17T15:35:22.8149043Z   type: 'test'
+2026-12-17T15:35:22.8149408Z   ...
+2026-12-17T15:35:22.8150235Z # Subtest: getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+2026-12-17T15:35:22.8157343Z ok 266 - getVietnamToday khớp ngày thật ở múi giờ Asia/Ho_Chi_Minh
+2026-12-17T15:35:22.8157928Z   ---
+2026-12-17T15:35:22.8158214Z   duration_ms: 0.893103
+2026-12-17T15:35:22.8158504Z   type: 'test'
+2026-12-17T15:35:22.8158774Z   ...
+2026-12-17T15:35:22.8159359Z # Subtest: getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+2026-12-17T15:35:22.8160343Z ok 267 - getVietnamTomorrow khớp ngày mai thật ở múi giờ Asia/Ho_Chi_Minh
+2026-12-17T15:35:22.8160846Z   ---
+2026-12-17T15:35:22.8161109Z   duration_ms: 0.298538
+2026-12-17T15:35:22.8161410Z   type: 'test'
+2026-12-17T15:35:22.8161874Z   ...
+2026-12-17T15:35:22.8162552Z # Subtest: resolveDateLabel tính đúng thứ cho các ngày đã biết
+2026-12-17T15:35:22.8163340Z ok 268 - resolveDateLabel tính đúng thứ cho các ngày đã biết
+2026-12-17T15:35:22.8163808Z   ---
+2026-12-17T15:35:22.8164127Z   duration_ms: 0.321111
+2026-12-17T15:35:22.8164480Z   type: 'test'
+2026-12-17T15:35:22.8164813Z   ...
+2026-12-17T15:35:22.8165406Z # Subtest: resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+2026-12-17T15:35:22.8166480Z ok 269 - resolveDateLabel chuẩn hóa ngày thiếu số 0 thành DD/MM/YYYY
+2026-12-17T15:35:22.8166923Z   ---
+2026-12-17T15:35:22.8167221Z   duration_ms: 0.09337
+2026-12-17T15:35:22.8167568Z   type: 'test'
+2026-12-17T15:35:22.8167840Z   ...
+2026-12-17T15:35:22.8168353Z # Subtest: resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+2026-12-17T15:35:22.8168980Z ok 270 - resolveDateLabel chấp nhận năm nhuận thật 29/02/2028
+2026-12-17T15:35:22.8169378Z   ---
+2026-12-17T15:35:22.8169660Z   duration_ms: 0.066146
+2026-12-17T15:35:22.8170238Z   type: 'test'
+2026-12-17T15:35:22.8170568Z   ...
+2026-12-17T15:35:22.8171082Z # Subtest: resolveDateLabel từ chối ngày không có thật 29/02/2027
+2026-12-17T15:35:22.8171746Z ok 271 - resolveDateLabel từ chối ngày không có thật 29/02/2027
+2026-12-17T15:35:22.8172152Z   ---
+2026-12-17T15:35:22.8172427Z   duration_ms: 0.481507
+2026-12-17T15:35:22.8172746Z   type: 'test'
+2026-12-17T15:35:22.8173022Z   ...
+2026-12-17T15:35:22.8173434Z # Subtest: resolveDateLabel từ chối 31/02 và 00/01
+2026-12-17T15:35:22.8173964Z ok 272 - resolveDateLabel từ chối 31/02 và 00/01
+2026-12-17T15:35:22.8174318Z   ---
+2026-12-17T15:35:22.8174605Z   duration_ms: 0.121902
+2026-12-17T15:35:22.8174911Z   type: 'test'
+2026-12-17T15:35:22.8175180Z   ...
+2026-12-17T15:35:22.8175615Z # Subtest: resolveDateLabel từ chối nhãn sai định dạng
+2026-12-17T15:35:22.8176158Z ok 273 - resolveDateLabel từ chối nhãn sai định dạng
+2026-12-17T15:35:22.8176537Z   ---
+2026-12-17T15:35:22.8176821Z   duration_ms: 0.34751
+2026-12-17T15:35:22.8177140Z   type: 'test'
+2026-12-17T15:35:22.8177435Z   ...
+2026-12-17T15:35:22.8178942Z # Subtest: resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+2026-12-17T15:35:22.8182749Z ok 274 - resolveDateLabel('Hôm nay') trả đúng ngày hôm nay và nhãn thứ
+2026-12-17T15:35:22.8183287Z   ---
+2026-12-17T15:35:22.8183649Z   duration_ms: 0.277795
+2026-12-17T15:35:22.8184006Z   type: 'test'
+2026-12-17T15:35:22.8184294Z   ...
+2026-12-17T15:35:22.8184783Z # Subtest: resolveDateLabel('Ngày mai') trả đúng ngày mai
+2026-12-17T15:35:22.8185443Z ok 275 - resolveDateLabel('Ngày mai') trả đúng ngày mai
+2026-12-17T15:35:22.8185867Z   ---
+2026-12-17T15:35:22.8186175Z   duration_ms: 0.119569
+2026-12-17T15:35:22.8186519Z   type: 'test'
+2026-12-17T15:35:22.8186819Z   ...
+2026-12-17T15:35:22.8187373Z # Subtest: getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+2026-12-17T15:35:22.8188010Z ok 276 - getSameDayLabels gộp nhãn tương đối cùng trỏ một ngày
+2026-12-17T15:35:22.8188453Z   ---
+2026-12-17T15:35:22.8188741Z   duration_ms: 0.336598
+2026-12-17T15:35:22.8189075Z   type: 'test'
+2026-12-17T15:35:22.8189379Z   ...
+2026-12-17T15:35:22.8582644Z # Subtest: Frontend không còn ngày hardcode 2026-10-15/2026-10-16
+2026-12-17T15:35:22.8583539Z ok 277 - Frontend không còn ngày hardcode 2026-10-15/2026-10-16
+2026-12-17T15:35:22.8583995Z   ---
+2026-12-17T15:35:22.8584274Z   duration_ms: 2.850789
+2026-12-17T15:35:22.8584559Z   type: 'test'
+2026-12-17T15:35:22.8584796Z   ...
+2026-12-17T15:35:22.8586291Z # Subtest: Frontend dùng helper ngày Việt Nam và không dùng "Cần nhắc lịch" trong badge/filter/công thức
+2026-12-17T15:35:22.8587262Z ok 278 - Frontend dùng helper ngày Việt Nam và không dùng "Cần nhắc lịch" trong badge/filter/công thức
+2026-12-17T15:35:22.8587995Z   ---
+2026-12-17T15:35:22.8588235Z   duration_ms: 1.033416
+2026-12-17T15:35:22.8588554Z   type: 'test'
+2026-12-17T15:35:22.8588788Z   ...
+2026-12-17T15:35:22.8589297Z # Subtest: Frontend có trạng thái nhắc riêng và hỗ trợ INVALIDATED
+2026-12-17T15:35:22.8590223Z ok 279 - Frontend có trạng thái nhắc riêng và hỗ trợ INVALIDATED
+2026-12-17T15:35:22.8590595Z   ---
+2026-12-17T15:35:22.8590825Z   duration_ms: 1.187764
+2026-12-17T15:35:22.8591093Z   type: 'test'
+2026-12-17T15:35:22.8591302Z   ...
+2026-12-17T15:35:22.8591879Z # Subtest: Seed không còn ngày mẫu cố định hoặc trạng thái Cần nhắc lịch làm dữ liệu seed
+2026-12-17T15:35:22.8592621Z ok 280 - Seed không còn ngày mẫu cố định hoặc trạng thái Cần nhắc lịch làm dữ liệu seed
+2026-12-17T15:35:22.8593037Z   ---
+2026-12-17T15:35:22.8593711Z   duration_ms: 0.302484
+2026-12-17T15:35:22.8593983Z   type: 'test'
+2026-12-17T15:35:22.8594196Z   ...
+2026-12-17T15:35:22.9582542Z # Subtest: Quy đổi 'Hôm nay' thành ngày tuyệt đối theo giờ Việt Nam
+2026-12-17T15:35:22.9583300Z ok 281 - Quy đổi 'Hôm nay' thành ngày tuyệt đối theo giờ Việt Nam
+2026-12-17T15:35:22.9583679Z   ---
+2026-12-17T15:35:22.9583920Z   duration_ms: 0.743976
+2026-12-17T15:35:22.9584204Z   type: 'test'
+2026-12-17T15:35:22.9584432Z   ...
+2026-12-17T15:35:22.9584963Z # Subtest: Quy đổi 'Ngày mai' thành ngày tuyệt đối theo giờ Việt Nam
+2026-12-17T15:35:22.9585555Z ok 282 - Quy đổi 'Ngày mai' thành ngày tuyệt đối theo giờ Việt Nam
+2026-12-17T15:35:22.9585908Z   ---
+2026-12-17T15:35:22.9586105Z   duration_ms: 0.27823
+2026-12-17T15:35:22.9586319Z   type: 'test'
+2026-12-17T15:35:22.9586512Z   ...
+2026-12-17T15:35:22.9586876Z # Subtest: Ngày quy đổi không đổi ý nghĩa khi qua nửa đêm
+2026-12-17T15:35:22.9587394Z ok 283 - Ngày quy đổi không đổi ý nghĩa khi qua nửa đêm
+2026-12-17T15:35:22.9587755Z   ---
+2026-12-17T15:35:22.9587978Z   duration_ms: 0.154567
+2026-12-17T15:35:22.9588230Z   type: 'test'
+2026-12-17T15:35:22.9588461Z   ...
+2026-12-17T15:35:22.9589142Z # Subtest: Chuyển đổi YYYY-MM-DD <-> PostgreSQL DATE không lệch múi giờ
+2026-12-17T15:35:22.9589826Z ok 284 - Chuyển đổi YYYY-MM-DD <-> PostgreSQL DATE không lệch múi giờ
+2026-12-17T15:35:22.9590495Z   ---
+2026-12-17T15:35:22.9590726Z   duration_ms: 0.248416
+2026-12-17T15:35:22.9590975Z   type: 'test'
+2026-12-17T15:35:22.9591212Z   ...
+2026-12-17T15:35:22.9591865Z # Subtest: Tính thời điểm bắt đầu/kết thúc khung giờ theo giờ Việt Nam
+2026-12-17T15:35:22.9592772Z ok 285 - Tính thời điểm bắt đầu/kết thúc khung giờ theo giờ Việt Nam
+2026-12-17T15:35:22.9593269Z   ---
+2026-12-17T15:35:22.9593950Z   duration_ms: 0.171688
+2026-12-17T15:35:22.9594277Z   type: 'test'
+2026-12-17T15:35:22.9594502Z   ...
+2026-12-17T15:35:22.9595080Z # Subtest: Tính tuần thứ Hai - Chủ nhật theo giờ Việt Nam
+2026-12-17T15:35:22.9595614Z ok 286 - Tính tuần thứ Hai - Chủ nhật theo giờ Việt Nam
+2026-12-17T15:35:22.9595946Z   ---
+2026-12-17T15:35:22.9596169Z   duration_ms: 0.104748
+2026-12-17T15:35:22.9596400Z   type: 'test'
+2026-12-17T15:35:22.9596736Z   ...
+2026-12-17T15:35:22.9603029Z # Subtest: Từ chối ngày không hợp lệ
+2026-12-17T15:35:22.9603512Z ok 287 - Từ chối ngày không hợp lệ
+2026-12-17T15:35:22.9603815Z   ---
+2026-12-17T15:35:22.9604073Z   duration_ms: 0.747987
+2026-12-17T15:35:22.9604345Z   type: 'test'
+2026-12-17T15:35:22.9604592Z   ...
+2026-12-17T15:35:22.9605038Z # Subtest: resolveDateLabel tương thích cũ vẫn trả đúng shape
+2026-12-17T15:35:22.9605652Z ok 288 - resolveDateLabel tương thích cũ vẫn trả đúng shape
+2026-12-17T15:35:22.9606310Z   ---
+2026-12-17T15:35:22.9606707Z   duration_ms: 0.549017
+2026-12-17T15:35:22.9607128Z   type: 'test'
+2026-12-17T15:35:22.9607426Z   ...
+2026-12-17T15:35:23.0708054Z # Subtest: Nhắc lịch chỉ đổi reminderStatus, không đổi business status
+2026-12-17T15:35:23.0708754Z ok 289 - Nhắc lịch chỉ đổi reminderStatus, không đổi business status
+2026-12-17T15:35:23.0709458Z   ---
+2026-12-17T15:35:23.0709698Z   duration_ms: 1.525368
+2026-12-17T15:35:23.0710155Z   type: 'test'
+2026-12-17T15:35:23.0710394Z   ...
+2026-12-17T15:35:23.0713810Z # Subtest: Gửi lặp nhắc lịch không tạo thêm log xác nhận
+2026-12-17T15:35:23.0714879Z ok 290 - Gửi lặp nhắc lịch không tạo thêm log xác nhận
+2026-12-17T15:35:23.0715215Z   ---
+2026-12-17T15:35:23.0715446Z   duration_ms: 0.294383
+2026-12-17T15:35:23.0715691Z   type: 'test'
+2026-12-17T15:35:23.0715911Z   ...
+2026-12-17T15:35:23.0719774Z # Subtest: Không nhắc buổi tập có trạng thái legacy/không phải Sắp tới
+2026-12-17T15:35:23.0723585Z ok 291 - Không nhắc buổi tập có trạng thái legacy/không phải Sắp tới
+2026-12-17T15:35:23.0723980Z   ---
+2026-12-17T15:35:23.0724209Z   duration_ms: 0.523485
+2026-12-17T15:35:23.0724444Z   type: 'test'
+2026-12-17T15:35:23.0724659Z   ...
+2026-12-17T15:35:23.0725218Z # Subtest: Ghi chú nội bộ được phân loại INTERNAL_NOTE và không cập nhật lastInteractionAt
+2026-12-17T15:35:23.0726042Z ok 292 - Ghi chú nội bộ được phân loại INTERNAL_NOTE và không cập nhật lastInteractionAt
+2026-12-17T15:35:23.0726455Z   ---
+2026-12-17T15:35:23.0726683Z   duration_ms: 0.262195
+2026-12-17T15:35:23.0726925Z   type: 'test'
+2026-12-17T15:35:23.0727137Z   ...
+2026-12-17T15:35:23.1085667Z # Subtest: PT hiển thị đủ 4 trạng thái yêu cầu, lý do từ chối và lý do hết hiệu lực
+2026-12-17T15:35:23.1086346Z ok 293 - PT hiển thị đủ 4 trạng thái yêu cầu, lý do từ chối và lý do hết hiệu lực
+2026-12-17T15:35:23.1086669Z   ---
+2026-12-17T15:35:23.1086833Z   duration_ms: 1.343555
+2026-12-17T15:35:23.1087096Z   type: 'test'
+2026-12-17T15:35:23.1087279Z   ...
+2026-12-17T15:35:23.1088080Z # Subtest: PT bắt buộc nhập lý do từ chối và chặn gửi lặp
+2026-12-17T15:35:23.1088711Z ok 294 - PT bắt buộc nhập lý do từ chối và chặn gửi lặp
+2026-12-17T15:35:23.1088982Z   ---
+2026-12-17T15:35:23.1089177Z   duration_ms: 0.630749
+2026-12-17T15:35:23.1089381Z   type: 'test'
+2026-12-17T15:35:23.1089618Z   ...
+2026-12-17T15:35:23.1090462Z # Subtest: Học viên không gửi yêu cầu khi buổi đã bắt đầu hoặc đã có PENDING
+2026-12-17T15:35:23.1102517Z ok 295 - Học viên không gửi yêu cầu khi buổi đã bắt đầu hoặc đã có PENDING
+2026-12-17T15:35:23.1102835Z   ---
+2026-12-17T15:35:23.1103034Z   duration_ms: 0.231193
+2026-12-17T15:35:23.1103273Z   type: 'test'
+2026-12-17T15:35:23.1103513Z   ...
+2026-12-17T15:35:23.1103892Z # Subtest: DTO và service từ chối bắt buộc lý do sau khi trim
+2026-12-17T15:35:23.1104291Z ok 296 - DTO và service từ chối bắt buộc lý do sau khi trim
+2026-12-17T15:35:23.1104551Z   ---
+2026-12-17T15:35:23.1104729Z   duration_ms: 0.191979
+2026-12-17T15:35:23.1104926Z   type: 'test'
+2026-12-17T15:35:23.1105343Z   ...
+2026-12-17T15:35:23.1442428Z # Subtest: Frontend hiển thị mật khẩu khởi tạo một lần, hỗ trợ sao chép, không lưu persistent storage
+2026-12-17T15:35:23.1443404Z ok 297 - Frontend hiển thị mật khẩu khởi tạo một lần, hỗ trợ sao chép, không lưu persistent storage
+2026-12-17T15:35:23.1443831Z   ---
+2026-12-17T15:35:23.1444049Z   duration_ms: 1.290548
+2026-12-17T15:35:23.1444320Z   type: 'test'
+2026-12-17T15:35:23.1444523Z   ...
+2026-12-17T15:35:23.1453202Z # Subtest: Frontend gia hạn gói riêng và không còn sửa trực tiếp packageTotal/packageUsed
+2026-12-17T15:35:23.1454342Z ok 298 - Frontend gia hạn gói riêng và không còn sửa trực tiếp packageTotal/packageUsed
+2026-12-17T15:35:23.1455937Z   ---
+2026-12-17T15:35:23.1456482Z   duration_ms: 0.944566
+2026-12-17T15:35:23.1456744Z   type: 'test'
+2026-12-17T15:35:23.1456976Z   ...
+2026-12-17T15:35:23.1457469Z # Subtest: Frontend hiển thị lỗi buổi cần xử lý trước khi lưu trữ và chặn submit lặp
+2026-12-17T15:35:23.1458099Z ok 299 - Frontend hiển thị lỗi buổi cần xử lý trước khi lưu trữ và chặn submit lặp
+2026-12-17T15:35:23.1458441Z   ---
+2026-12-17T15:35:23.1458695Z   duration_ms: 0.478385
+2026-12-17T15:35:23.1458939Z   type: 'test'
+2026-12-17T15:35:23.1459164Z   ...
+2026-12-17T15:35:23.1459694Z # Subtest: Backend dùng shared phone helper, mật khẩu random an toàn và guard kiểm tra DB
+2026-12-17T15:35:23.1460905Z ok 300 - Backend dùng shared phone helper, mật khẩu random an toàn và guard kiểm tra DB
+2026-12-17T15:35:23.1461400Z   ---
+2026-12-17T15:35:23.1461977Z   duration_ms: 1.015048
+2026-12-17T15:35:23.1462278Z   type: 'test'
+2026-12-17T15:35:23.1462493Z   ...
+2026-12-17T15:35:23.1870949Z # Subtest: Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+2026-12-17T15:35:23.1871569Z ok 301 - Mở Zalo tách khỏi xác nhận liên hệ, xác nhận gửi đúng zaloRevision
+2026-12-17T15:35:23.1872095Z   ---
+2026-12-17T15:35:23.1872339Z   duration_ms: 2.137757
+2026-12-17T15:35:23.1872594Z   type: 'test'
+2026-12-17T15:35:23.1872811Z   ...
+2026-12-17T15:35:23.1873514Z # Subtest: Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+2026-12-17T15:35:23.1874447Z ok 302 - Dashboard frontend dùng số liệu backend, không hardcode và hiển thị cảnh báo/contact đúng
+2026-12-17T15:35:23.1874932Z   ---
+2026-12-17T15:35:23.1875169Z   duration_ms: 0.339486
+2026-12-17T15:35:23.1875451Z   type: 'test'
+2026-12-17T15:35:23.1875679Z   ...
+2026-12-17T15:35:23.1876266Z # Subtest: InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+2026-12-17T15:35:23.1877202Z ok 303 - InBody frontend validate 0–100, chặn submit lặp và không tạo dữ liệu giả
+2026-12-17T15:35:23.1877720Z   ---
+2026-12-17T15:35:23.1877916Z   duration_ms: 0.306671
+2026-12-17T15:35:23.1878178Z   type: 'test'
+2026-12-17T15:35:23.1878400Z   ...
+2026-12-17T15:35:23.1878957Z # Subtest: Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+2026-12-17T15:35:23.1879800Z ok 304 - Ghi chú nội bộ hiển thị loại rõ ràng, không tự phân loại log legacy
+2026-12-17T15:35:23.1880470Z   ---
+2026-12-17T15:35:23.1880664Z   duration_ms: 0.4448
+2026-12-17T15:35:23.1880851Z   type: 'test'
+2026-12-17T15:35:23.1881005Z   ...
+2026-12-17T15:35:23.1881398Z # Subtest: Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+2026-12-17T15:35:23.1881908Z ok 305 - Client Portal hiển thị tách biệt còn lại / đã đặt / có thể đặt và buổi quá giờ
+2026-12-17T15:35:23.1882207Z   ---
+2026-12-17T15:35:23.1882359Z   duration_ms: 0.870557
+2026-12-17T15:35:23.1882529Z   type: 'test'
+2026-12-17T15:35:23.1882683Z   ...
+2026-12-17T15:35:23.1883124Z # Subtest: Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+2026-12-17T15:35:23.1883683Z ok 306 - Lịch sử yêu cầu đổi lịch mặc định thu gọn, ở cuối trang, nút đúng nhãn và không tự mở khi xử lý
+2026-12-17T15:35:23.1883970Z   ---
+2026-12-17T15:35:23.1884119Z   duration_ms: 0.594719
+2026-12-17T15:35:23.1884288Z   type: 'test'
+2026-12-17T15:35:23.1884450Z   ...
+2026-12-17T15:35:23.1885047Z # Subtest: Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+2026-12-17T15:35:23.1885565Z ok 307 - Backend UC-08/UC-09/UC-10/UC-07 dùng chung logic và không tạo bảng/dependency mới
+2026-12-17T15:35:23.1885948Z   ---
+2026-12-17T15:35:23.1886168Z   duration_ms: 0.333674
+2026-12-17T15:35:23.1886418Z   type: 'test'
+2026-12-17T15:35:23.1886655Z   ...
+2026-12-17T15:35:23.2289176Z # Subtest: AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+2026-12-17T15:35:23.2290244Z ok 308 - AUD-01: không còn chỉnh sửa/xóa ghi chú buổi tập local-only hoặc báo lưu giả
+2026-12-17T15:35:23.2290641Z   ---
+2026-12-17T15:35:23.2290831Z   duration_ms: 1.512676
+2026-12-17T15:35:23.2291009Z   type: 'test'
+2026-12-17T15:35:23.2291170Z   ...
+2026-12-17T15:35:23.2291633Z # Subtest: AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+2026-12-17T15:35:23.2292250Z ok 309 - AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiều cao chỉ hỗ trợ BMI
+2026-12-17T15:35:23.2292570Z   ---
+2026-12-17T15:35:23.2292722Z   duration_ms: 1.577765
+2026-12-17T15:35:23.2292934Z   type: 'test'
+2026-12-17T15:35:23.2293120Z   ...
+2026-12-17T15:35:23.2293679Z # Subtest: AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+2026-12-17T15:35:23.2294364Z ok 310 - AUD-03/10: ReschedulePanel dùng API availability, không fallback/keywords lỗi; có busy guards
+2026-12-17T15:35:23.2294983Z   ---
+2026-12-17T15:35:23.2295337Z   duration_ms: 1.227314
+2026-12-17T15:35:23.2295612Z   type: 'test'
+2026-12-17T15:35:23.2295795Z   ...
+2026-12-17T15:35:23.2296241Z # Subtest: AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+2026-12-17T15:35:23.2296926Z ok 311 - AUD-04: interaction mutation bị giới hạn theo loại log và archived ở cả backend/frontend
+2026-12-17T15:35:23.2297304Z   ---
+2026-12-17T15:35:23.2297490Z   duration_ms: 0.541463
+2026-12-17T15:35:23.2297684Z   type: 'test'
+2026-12-17T15:35:23.2297834Z   ...
+2026-12-17T15:35:23.2298202Z # Subtest: AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+2026-12-17T15:35:23.2298675Z ok 312 - AUD-05: GET work-schedule chỉ PT; client portal không gọi work-schedule
+2026-12-17T15:35:23.2299035Z   ---
+2026-12-17T15:35:23.2299221Z   duration_ms: 1.100107
+2026-12-17T15:35:23.2299416Z   type: 'test'
+2026-12-17T15:35:23.2299608Z   ...
+2026-12-17T15:35:23.2307252Z # Subtest: AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+2026-12-17T15:35:23.2307965Z ok 313 - AUD-06: bulk seed/reset đã bị vô hiệu hóa ở UI/API; seed fixture có phân loại và invariant
+2026-12-17T15:35:23.2308343Z   ---
+2026-12-17T15:35:23.2308549Z   duration_ms: 1.109332
+2026-12-17T15:35:23.2308753Z   type: 'test'
+2026-12-17T15:35:23.2308934Z   ...
+2026-12-17T15:35:23.2309351Z # Subtest: AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+2026-12-17T15:35:23.2310298Z ok 314 - AUD-11: backend validate clientId=0/âm, reject empty InBody PATCH, API .env.example an toàn
+2026-12-17T15:35:23.2310630Z   ---
+2026-12-17T15:35:23.2310782Z   duration_ms: 0.2853
+2026-12-17T15:35:23.2310958Z   type: 'test'
+2026-12-17T15:35:23.2311164Z   ...
+2026-12-17T15:35:23.3293380Z # Subtest: Chuẩn hóa số điện thoại hợp lệ: khoảng trắng, dấu chấm, gạch ngang và +84
+2026-12-17T15:35:23.3294002Z ok 315 - Chuẩn hóa số điện thoại hợp lệ: khoảng trắng, dấu chấm, gạch ngang và +84
+2026-12-17T15:35:23.3294287Z   ---
+2026-12-17T15:35:23.3294446Z   duration_ms: 0.748717
+2026-12-17T15:35:23.3294624Z   type: 'test'
+2026-12-17T15:35:23.3294780Z   ...
+2026-12-17T15:35:23.3296242Z # Subtest: Từ chối số điện thoại không hợp lệ, không tự suy đoán/sửa sai
+2026-12-17T15:35:23.3298848Z ok 316 - Từ chối số điện thoại không hợp lệ, không tự suy đoán/sửa sai
+2026-12-17T15:35:23.3299126Z   ---
+2026-12-17T15:35:23.3299286Z   duration_ms: 0.675379
+2026-12-17T15:35:23.3299461Z   type: 'test'
+2026-12-17T15:35:23.3299616Z   ...
+2026-12-17T15:35:23.3358102Z 1..316
+2026-12-17T15:35:23.3358624Z # tests 316
+2026-12-17T15:35:23.3358791Z # suites 0
+2026-12-17T15:35:23.3358953Z # pass 316
+2026-12-17T15:35:23.3359101Z # fail 0
+2026-12-17T15:35:23.3359267Z # cancelled 0
+2026-12-17T15:35:23.3359432Z # skipped 0
+2026-12-17T15:35:23.3359581Z # todo 0
+2026-12-17T15:35:23.3359763Z # duration_ms 9369.596891
+2026-12-17T15:35:23.3759252Z Post job cleanup.
+2026-12-17T15:35:23.4668429Z (node:3636) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:35:23.4669038Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:35:23.4811170Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125 --files-from manifest.txt --use-compress-program zstdmt
+2026-12-17T15:35:24.0705008Z (node:3636) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-17T15:35:25.0653236Z Sent 11468800 of 110787839 (10.4%), 10.9 MBs/sec
+2026-12-17T15:35:26.0658608Z Sent 59703296 of 110787839 (53.9%), 28.5 MBs/sec
+2026-12-17T15:35:27.0664393Z Sent 109051904 of 110787839 (98.4%), 34.6 MBs/sec
+2026-12-17T15:35:27.4123767Z Sent 110787839 of 110787839 (100.0%), 31.6 MBs/sec
+2026-12-17T15:35:27.7190966Z Cache saved with the key: node-cache-Linux-x64-npm-61cf52a22ab8e79f0f44df0f31cbbb1fd20d1c1d6ad465287aa30b89eec23828
+2026-12-17T15:35:27.7315445Z Post job cleanup.
+2026-12-17T15:35:27.8239938Z (node:3677) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:35:27.8240919Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:35:27.8242063Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d4b77608ef4b65fae5311932b124e8602b2138f08c56c38f8b18b2c254644fd4, not saving cache.
+2026-12-17T15:35:27.8349215Z Post job cleanup.
+2026-12-17T15:35:27.9007691Z [command]/usr/bin/git version
+2026-12-17T15:35:27.9041230Z git version 2.56.1
+2026-12-17T15:35:27.9071520Z Temporarily overriding HOME='/home/runner/work/_temp/cf4ac3fa-0b4b-4161-bb91-0517cba7d8a9' before making global git config changes
+2026-12-17T15:35:27.9072308Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T15:35:27.9086481Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:35:27.9108721Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T15:35:27.9134274Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T15:35:27.9337937Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T15:35:27.9355645Z http.https://github.com/.extraheader
+2026-12-17T15:35:27.9362984Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-17T15:35:27.9397934Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T15:35:27.9582082Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T15:35:27.9613986Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T15:35:27.9878100Z Print service container logs: d273e4e05663401eba36ca4e928997da_postgres16_96a3d5
+2026-12-17T15:35:27.9881957Z ##[command]/usr/bin/docker logs --details ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:35:27.9989422Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-17T15:35:27.9989905Z  This user must also own the server process.
+2026-12-17T15:35:27.9990341Z  
+2026-12-17T15:35:27.9991759Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-17T15:35:27.9992242Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-17T15:35:27.9993082Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-17T15:35:27.9994532Z  2026-12-17 15:34:37.401 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17T15:35:27.9995244Z  2026-12-17 15:34:37.401 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-17T15:35:27.9995696Z  2026-12-17 15:34:37.401 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-17T15:35:27.9996200Z  2026-12-17 15:34:37.402 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17T15:35:27.9996911Z  2026-12-17 15:34:37.403 UTC [64] LOG:  database system was shut down at 2026-12-17 15:34:37 UTC
+2026-12-17T15:35:27.9997470Z  2026-12-17 15:34:37.406 UTC [1] LOG:  database system is ready to accept connections
+2026-12-17T15:35:27.9998029Z  2026-12-17 15:35:14.600 UTC [133] ERROR:  canceling statement due to lock timeout
+2026-12-17T15:35:27.9998742Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-17T15:35:27.9999264Z  2026-12-17 15:35:14.600 UTC [133] CONTEXT:  while locking tuple (0,5) in relation "Client"
+2026-12-17T15:35:27.9999800Z  2026-12-17 15:35:14.600 UTC [133] STATEMENT:  SELECT "id" FROM "Client" WHERE "id" = $1 FOR UPDATE
+2026-12-17T15:35:28.0000586Z  2026-12-17 15:35:14.614 UTC [133] ERROR:  duplicate key value violates unique constraint "Session_active_slot_unique"
+2026-12-17T15:35:28.0001282Z  2026-12-17 15:35:14.614 UTC [133] DETAIL:  Key ("sessionDateCanonical", "time")=(2030-02-11, 06:30 - 07:30) already exists.
+2026-12-17T15:35:28.0003766Z  2026-12-17 15:35:14.614 UTC [133] STATEMENT:  INSERT INTO "public"."Session" ("clientId","dateLabel","sessionDateCanonical","time","workoutType","exercises","progressText","status","reminderStatus","note","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."Session"."id", "public"."Session"."clientId", "public"."Session"."dateLabel", "public"."Session"."sessionDate", "public"."Session"."sessionDateCanonical", "public"."Session"."time", "public"."Session"."workoutType", "public"."Session"."exercises", "public"."Session"."progressText", "public"."Session"."status", "public"."Session"."reminderStatus", "public"."Session"."note", "public"."Session"."createdAt", "public"."Session"."updatedAt"
+2026-12-17T15:35:28.0006274Z  2026-12-17 15:35:14.619 UTC [132] ERROR:  duplicate key value violates unique constraint "RescheduleRequest_one_pending_per_session"
+2026-12-17T15:35:28.0006904Z  2026-12-17 15:35:14.619 UTC [132] DETAIL:  Key ("sessionId")=(6) already exists.
+2026-12-17T15:35:28.0010404Z  2026-12-17 15:35:14.619 UTC [132] STATEMENT:  INSERT INTO "public"."RescheduleRequest" ("sessionId","clientId","requestedDateLabel","requestedDate","requestedTime","originalSessionDate","originalTime","reason","status","ptNote","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."RescheduleRequest"."id", "public"."RescheduleRequest"."sessionId", "public"."RescheduleRequest"."clientId", "public"."RescheduleRequest"."requestedDateLabel", "public"."RescheduleRequest"."requestedDate", "public"."RescheduleRequest"."requestedTime", "public"."RescheduleRequest"."originalSessionDate", "public"."RescheduleRequest"."originalTime", "public"."RescheduleRequest"."reason", "public"."RescheduleRequest"."status", "public"."RescheduleRequest"."ptNote", "public"."RescheduleRequest"."invalidatedReason", "public"."RescheduleRequest"."invalidatedAt", "public"."RescheduleRequest"."createdAt", "public"."RescheduleRequest"."updatedAt"
+2026-12-17T15:35:28.0012953Z  2026-12-17 15:35:14.623 UTC [132] ERROR:  duplicate key value violates unique constraint "Session_active_slot_unique"
+2026-12-17T15:35:28.0013497Z  2026-12-17 15:35:14.623 UTC [132] DETAIL:  Key ("sessionDateCanonical", "time")=(2030-02-14, 06:30 - 07:30) already exists.
+2026-12-17T15:35:28.0015313Z  2026-12-17 15:35:14.623 UTC [132] STATEMENT:  INSERT INTO "public"."Session" ("clientId","dateLabel","sessionDateCanonical","time","workoutType","exercises","progressText","status","reminderStatus","note","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."Session"."id", "public"."Session"."clientId", "public"."Session"."dateLabel", "public"."Session"."sessionDate", "public"."Session"."sessionDateCanonical", "public"."Session"."time", "public"."Session"."workoutType", "public"."Session"."exercises", "public"."Session"."progressText", "public"."Session"."status", "public"."Session"."reminderStatus", "public"."Session"."note", "public"."Session"."createdAt", "public"."Session"."updatedAt"
+2026-12-17T15:35:28.0017119Z  2026-12-17 15:35:14.624 UTC [132] ERROR:  new row for relation "Client" violates check constraint "Client_package_used_not_over_total"
+2026-12-17T15:35:28.0017968Z  2026-12-17 15:35:14.624 UTC [132] DETAIL:  Failing row contains (3, Invalid package, 0917146234, x, 1, 2, Đang tập, null, 2026-12-17 15:35:14.624, PHASE1D_CONCURRENCY_TEST_BAD_CHECK, f, , , f, 2026-12-17 15:35:14.624, 2026-12-17 15:35:14.624, 0).
+2026-12-17T15:35:28.0020376Z  2026-12-17 15:35:14.624 UTC [132] STATEMENT:  INSERT INTO "public"."Client" ("name","phone","goal","packageTotal","packageUsed","status","lastInteractionAt","note","hasUnreadZalo","lastZaloMessage","lastZaloTime","zaloRevision","isArchived","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0022297Z  2026-12-17 15:35:14.720 UTC [134] ERROR:  duplicate key value violates unique constraint "Session_active_slot_unique"
+2026-12-17T15:35:28.0022787Z  2026-12-17 15:35:14.720 UTC [134] DETAIL:  Key ("sessionDateCanonical", "time")=(2030-01-10, 06:30 - 07:30) already exists.
+2026-12-17T15:35:28.0024471Z  2026-12-17 15:35:14.720 UTC [134] STATEMENT:  INSERT INTO "public"."Session" ("clientId","dateLabel","sessionDateCanonical","time","workoutType","exercises","progressText","status","reminderStatus","note","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."Session"."id", "public"."Session"."clientId", "public"."Session"."dateLabel", "public"."Session"."sessionDate", "public"."Session"."sessionDateCanonical", "public"."Session"."time", "public"."Session"."workoutType", "public"."Session"."exercises", "public"."Session"."progressText", "public"."Session"."status", "public"."Session"."reminderStatus", "public"."Session"."note", "public"."Session"."createdAt", "public"."Session"."updatedAt"
+2026-12-17T15:35:28.0026142Z  2026-12-17 15:35:14.733 UTC [134] ERROR:  duplicate key value violates unique constraint "RescheduleRequest_one_pending_per_session"
+2026-12-17T15:35:28.0026598Z  2026-12-17 15:35:14.733 UTC [134] DETAIL:  Key ("sessionId")=(16) already exists.
+2026-12-17T15:35:28.0028804Z  2026-12-17 15:35:14.733 UTC [134] STATEMENT:  INSERT INTO "public"."RescheduleRequest" ("sessionId","clientId","requestedDateLabel","requestedDate","requestedTime","originalSessionDate","originalTime","reason","status","ptNote","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."RescheduleRequest"."id", "public"."RescheduleRequest"."sessionId", "public"."RescheduleRequest"."clientId", "public"."RescheduleRequest"."requestedDateLabel", "public"."RescheduleRequest"."requestedDate", "public"."RescheduleRequest"."requestedTime", "public"."RescheduleRequest"."originalSessionDate", "public"."RescheduleRequest"."originalTime", "public"."RescheduleRequest"."reason", "public"."RescheduleRequest"."status", "public"."RescheduleRequest"."ptNote", "public"."RescheduleRequest"."invalidatedReason", "public"."RescheduleRequest"."invalidatedAt", "public"."RescheduleRequest"."createdAt", "public"."RescheduleRequest"."updatedAt"
+2026-12-17T15:35:28.0031179Z  2026-12-17 15:35:14.740 UTC [134] ERROR:  new row for relation "Client" violates check constraint "Client_package_used_not_over_total"
+2026-12-17T15:35:28.0031901Z  2026-12-17 15:35:14.740 UTC [134] DETAIL:  Failing row contains (5, Over used, 0917147397, x, 5, 6, Đang tập, null, 2026-12-17 15:35:14.74, PHASE1D_CONSTRAINT_TEST_OVER_USED, f, , , f, 2026-12-17 15:35:14.74, 2026-12-17 15:35:14.74, 0).
+2026-12-17T15:35:28.0033985Z  2026-12-17 15:35:14.740 UTC [134] STATEMENT:  INSERT INTO "public"."Client" ("name","phone","goal","packageTotal","packageUsed","status","lastInteractionAt","note","hasUnreadZalo","lastZaloMessage","lastZaloTime","zaloRevision","isArchived","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0035911Z  2026-12-17 15:35:14.741 UTC [134] ERROR:  new row for relation "Client" violates check constraint "Client_package_used_nonnegative"
+2026-12-17T15:35:28.0036727Z  2026-12-17 15:35:14.741 UTC [134] DETAIL:  Failing row contains (6, Negative used, 0917147404, x, 5, -1, Đang tập, null, 2026-12-17 15:35:14.741, PHASE1D_CONSTRAINT_TEST_NEG_USED, f, , , f, 2026-12-17 15:35:14.741, 2026-12-17 15:35:14.741, 0).
+2026-12-17T15:35:28.0038858Z  2026-12-17 15:35:14.741 UTC [134] STATEMENT:  INSERT INTO "public"."Client" ("name","phone","goal","packageTotal","packageUsed","status","lastInteractionAt","note","hasUnreadZalo","lastZaloMessage","lastZaloTime","zaloRevision","isArchived","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0040910Z  2026-12-17 15:35:14.742 UTC [134] ERROR:  new row for relation "Client" violates check constraint "Client_package_total_positive"
+2026-12-17T15:35:28.0041648Z  2026-12-17 15:35:14.742 UTC [134] DETAIL:  Failing row contains (7, Invalid total, 0917147425, x, 0, 0, Đang tập, null, 2026-12-17 15:35:14.742, PHASE1D_CONSTRAINT_TEST_BAD_TOTAL, f, , , f, 2026-12-17 15:35:14.742, 2026-12-17 15:35:14.742, 0).
+2026-12-17T15:35:28.0043823Z  2026-12-17 15:35:14.742 UTC [134] STATEMENT:  INSERT INTO "public"."Client" ("name","phone","goal","packageTotal","packageUsed","status","lastInteractionAt","note","hasUnreadZalo","lastZaloMessage","lastZaloTime","zaloRevision","isArchived","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0045890Z  2026-12-17 15:35:14.743 UTC [134] ERROR:  new row for relation "Client" violates check constraint "Client_package_total_positive"
+2026-12-17T15:35:28.0046633Z  2026-12-17 15:35:14.743 UTC [134] DETAIL:  Failing row contains (8, Invalid total, 0917147421, x, -2, 0, Đang tập, null, 2026-12-17 15:35:14.743, PHASE1D_CONSTRAINT_TEST_BAD_TOTAL, f, , , f, 2026-12-17 15:35:14.743, 2026-12-17 15:35:14.743, 0).
+2026-12-17T15:35:28.0048751Z  2026-12-17 15:35:14.743 UTC [134] STATEMENT:  INSERT INTO "public"."Client" ("name","phone","goal","packageTotal","packageUsed","status","lastInteractionAt","note","hasUnreadZalo","lastZaloMessage","lastZaloTime","zaloRevision","isArchived","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0050819Z  2026-12-17 15:35:14.745 UTC [134] ERROR:  new row for relation "Client" violates check constraint "Client_zalo_revision_nonnegative"
+2026-12-17T15:35:28.0051595Z  2026-12-17 15:35:14.745 UTC [134] DETAIL:  Failing row contains (4, Phase 1D MAIN, 0917147089, Kiểm thử constraint, 10, 0, Đang tập, null, 2026-12-17 15:35:14.709, PHASE1D_CONSTRAINT_TEST_MAIN, f, , , f, 2026-12-17 15:35:14.709, 2026-12-17 15:35:14.744, -1).
+2026-12-17T15:35:28.0053416Z  2026-12-17 15:35:14.745 UTC [134] STATEMENT:  UPDATE "public"."Client" SET "zaloRevision" = $1, "updatedAt" = $2 WHERE ("public"."Client"."id" = $3 AND 1=1) RETURNING "public"."Client"."id", "public"."Client"."name", "public"."Client"."phone", "public"."Client"."goal", "public"."Client"."packageTotal", "public"."Client"."packageUsed", "public"."Client"."status", "public"."Client"."lastWorkoutDate", "public"."Client"."lastInteractionAt", "public"."Client"."note", "public"."Client"."hasUnreadZalo", "public"."Client"."lastZaloMessage", "public"."Client"."lastZaloTime", "public"."Client"."zaloRevision", "public"."Client"."isArchived", "public"."Client"."createdAt", "public"."Client"."updatedAt"
+2026-12-17T15:35:28.0055069Z  2026-12-17 15:35:14.747 UTC [134] ERROR:  new row for relation "Session" violates check constraint "Session_status_allowed"
+2026-12-17T15:35:28.0055739Z  2026-12-17 15:35:14.747 UTC [134] DETAIL:  Failing row contains (18, 4, 21/01/2030, null, 06:30 - 07:30, Phase 1D test, {}, , Cần nhắc lịch, , 2026-12-17 15:35:14.747, 2026-12-17 15:35:14.747, Chưa nhắc, 2030-01-21).
+2026-12-17T15:35:28.0057597Z  2026-12-17 15:35:14.747 UTC [134] STATEMENT:  INSERT INTO "public"."Session" ("clientId","dateLabel","sessionDateCanonical","time","workoutType","exercises","progressText","status","reminderStatus","note","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."Session"."id", "public"."Session"."clientId", "public"."Session"."dateLabel", "public"."Session"."sessionDate", "public"."Session"."sessionDateCanonical", "public"."Session"."time", "public"."Session"."workoutType", "public"."Session"."exercises", "public"."Session"."progressText", "public"."Session"."status", "public"."Session"."reminderStatus", "public"."Session"."note", "public"."Session"."createdAt", "public"."Session"."updatedAt"
+2026-12-17T15:35:28.0059287Z  2026-12-17 15:35:14.749 UTC [134] ERROR:  new row for relation "Session" violates check constraint "Session_reminder_status_allowed"
+2026-12-17T15:35:28.0060094Z  2026-12-17 15:35:14.749 UTC [134] DETAIL:  Failing row contains (19, 4, 21/01/2030, null, 06:30 - 07:30, Phase 1D test, {}, , Sắp tới, , 2026-12-17 15:35:14.749, 2026-12-17 15:35:14.749, Không hợp lệ, 2030-01-21).
+2026-12-17T15:35:28.0061879Z  2026-12-17 15:35:14.749 UTC [134] STATEMENT:  INSERT INTO "public"."Session" ("clientId","dateLabel","sessionDateCanonical","time","workoutType","exercises","progressText","status","reminderStatus","note","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."Session"."id", "public"."Session"."clientId", "public"."Session"."dateLabel", "public"."Session"."sessionDate", "public"."Session"."sessionDateCanonical", "public"."Session"."time", "public"."Session"."workoutType", "public"."Session"."exercises", "public"."Session"."progressText", "public"."Session"."status", "public"."Session"."reminderStatus", "public"."Session"."note", "public"."Session"."createdAt", "public"."Session"."updatedAt"
+2026-12-17T15:35:28.0063553Z  2026-12-17 15:35:14.751 UTC [134] ERROR:  new row for relation "RescheduleRequest" violates check constraint "RescheduleRequest_status_allowed"
+2026-12-17T15:35:28.0064258Z  2026-12-17 15:35:14.751 UTC [134] DETAIL:  Failing row contains (9, 20, 4, 23/01/2030, 06:30 - 07:30, Phase 1D test, UNKNOWN, , 2026-12-17 15:35:14.751, 2026-12-17 15:35:14.751, null, null, 2030-01-23, 06:30 - 07:30, 2030-01-23).
+2026-12-17T15:35:28.0066750Z  2026-12-17 15:35:14.751 UTC [134] STATEMENT:  INSERT INTO "public"."RescheduleRequest" ("sessionId","clientId","requestedDateLabel","requestedDate","requestedTime","originalSessionDate","originalTime","reason","status","ptNote","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING "public"."RescheduleRequest"."id", "public"."RescheduleRequest"."sessionId", "public"."RescheduleRequest"."clientId", "public"."RescheduleRequest"."requestedDateLabel", "public"."RescheduleRequest"."requestedDate", "public"."RescheduleRequest"."requestedTime", "public"."RescheduleRequest"."originalSessionDate", "public"."RescheduleRequest"."originalTime", "public"."RescheduleRequest"."reason", "public"."RescheduleRequest"."status", "public"."RescheduleRequest"."ptNote", "public"."RescheduleRequest"."invalidatedReason", "public"."RescheduleRequest"."invalidatedAt", "public"."RescheduleRequest"."createdAt", "public"."RescheduleRequest"."updatedAt"
+2026-12-17T15:35:28.0069013Z  2026-12-17 15:35:14.753 UTC [134] ERROR:  duplicate key value violates unique constraint "BlockedSlot_blockedDate_time_key"
+2026-12-17T15:35:28.0069484Z  2026-12-17 15:35:14.753 UTC [134] DETAIL:  Key ("blockedDate", "time")=(2030-01-24, ALL) already exists.
+2026-12-17T15:35:28.0070557Z  2026-12-17 15:35:14.753 UTC [134] STATEMENT:  INSERT INTO "public"."BlockedSlot" ("normalizedDate","blockedDate","time","reason","createdAt") VALUES ($1,$2,$3,$4,$5) RETURNING "public"."BlockedSlot"."id", "public"."BlockedSlot"."normalizedDate", "public"."BlockedSlot"."blockedDate", "public"."BlockedSlot"."time", "public"."BlockedSlot"."reason", "public"."BlockedSlot"."createdAt"
+2026-12-17T15:35:28.0071615Z  2026-12-17 15:35:14.756 UTC [134] ERROR:  null value in column "sessionDateCanonical" of relation "Session" violates not-null constraint
+2026-12-17T15:35:28.0072279Z  2026-12-17 15:35:14.756 UTC [134] DETAIL:  Failing row contains (21, 4, x, null, 06:30 - 07:30, x, {}, , Sắp tới, , 2026-12-17 15:35:14.756, 2026-12-17 15:35:14.756, Chưa nhắc, null).
+2026-12-17T15:35:28.0072865Z  2026-12-17 15:35:14.756 UTC [134] STATEMENT:  INSERT INTO "Session" ("clientId", "dateLabel", "time", "workoutType", "updatedAt")
+2026-12-17T15:35:28.0073260Z  	         VALUES ($1, 'x', '06:30 - 07:30', 'x', NOW())
+2026-12-17T15:35:28.0073693Z  2026-12-17 15:35:14.757 UTC [134] ERROR:  null value in column "originalSessionDate" of relation "RescheduleRequest" violates not-null constraint
+2026-12-17T15:35:28.0074321Z  2026-12-17 15:35:14.757 UTC [134] DETAIL:  Failing row contains (10, 22, 4, x, 06:30 - 07:30, , PENDING, , 2026-12-17 15:35:14.758, 2026-12-17 15:35:14.758, null, null, null, null, null).
+2026-12-17T15:35:28.0074872Z  2026-12-17 15:35:14.757 UTC [134] STATEMENT:  INSERT INTO "RescheduleRequest"
+2026-12-17T15:35:28.0075235Z  	           ("sessionId", "clientId", "requestedDateLabel", "requestedTime", "updatedAt")
+2026-12-17T15:35:28.0075562Z  	         VALUES ($1, $2, 'x', '06:30 - 07:30', NOW())
+2026-12-17T15:35:28.0075948Z  2026-12-17 15:35:14.758 UTC [134] ERROR:  null value in column "blockedDate" of relation "BlockedSlot" violates not-null constraint
+2026-12-17T15:35:28.0076472Z  2026-12-17 15:35:14.758 UTC [134] DETAIL:  Failing row contains (5, 25/01/2030, ALL, PT bận / Nghỉ, 2026-12-17 15:35:14.759, null).
+2026-12-17T15:35:28.0077003Z  2026-12-17 15:35:14.758 UTC [134] STATEMENT:  INSERT INTO "BlockedSlot" ("normalizedDate", "time")
+2026-12-17T15:35:28.0077331Z  	         VALUES ('25/01/2030', 'ALL')
+2026-12-17T15:35:28.0077711Z  2026-12-17 15:35:14.761 UTC [134] ERROR:  new row for relation "InteractionLog" violates check constraint "InteractionLog_kind_allowed"
+2026-12-17T15:35:28.0078278Z  2026-12-17 15:35:14.761 UTC [134] DETAIL:  Failing row contains (6, 4, Bad kind, , f, 2026-12-17 15:35:14.761, NOTE_CREATED, UNKNOWN_KIND).
+2026-12-17T15:35:28.0079556Z  2026-12-17 15:35:14.761 UTC [134] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0081116Z  2026-12-17 15:35:14.761 UTC [134] ERROR:  new row for relation "InteractionLog" violates check constraint "InteractionLog_event_type_allowed"
+2026-12-17T15:35:28.0081679Z  2026-12-17 15:35:14.761 UTC [134] DETAIL:  Failing row contains (7, 4, Bad event, , f, 2026-12-17 15:35:14.762, UNKNOWN_EVENT, INTERNAL_NOTE).
+2026-12-17T15:35:28.0082963Z  2026-12-17 15:35:14.761 UTC [134] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0084273Z  2026-12-17 15:35:14.762 UTC [134] ERROR:  new row for relation "InteractionLog" violates check constraint "InteractionLog_kind_event_pair"
+2026-12-17T15:35:28.0084869Z  2026-12-17 15:35:14.762 UTC [134] DETAIL:  Failing row contains (8, 4, Pair mismatch, , f, 2026-12-17 15:35:14.763, null, INTERNAL_NOTE).
+2026-12-17T15:35:28.0086231Z  2026-12-17 15:35:14.762 UTC [134] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0087441Z  2026-12-17 15:35:15.131 UTC [135] ERROR:  forced failure for rollback test
+2026-12-17T15:35:28.0087837Z  2026-12-17 15:35:15.131 UTC [135] CONTEXT:  PL/pgSQL function phase2_fail_log_28() line 4 at RAISE
+2026-12-17T15:35:28.0089186Z  2026-12-17 15:35:15.131 UTC [135] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0090512Z  2026-12-17 15:35:16.250 UTC [143] ERROR:  forced failure for phase3 rollback test
+2026-12-17T15:35:28.0090904Z  2026-12-17 15:35:16.250 UTC [143] CONTEXT:  PL/pgSQL function phase3_fail_log_82() line 4 at RAISE
+2026-12-17T15:35:28.0092143Z  2026-12-17 15:35:16.250 UTC [143] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0093356Z  2026-12-17 15:35:17.187 UTC [144] ERROR:  forced failure for phase4 rollback test
+2026-12-17T15:35:28.0093749Z  2026-12-17 15:35:17.187 UTC [144] CONTEXT:  PL/pgSQL function phase4_fail_create_user() line 4 at RAISE
+2026-12-17T15:35:28.0094690Z  2026-12-17 15:35:17.187 UTC [144] STATEMENT:  INSERT INTO "public"."User" ("phone","passwordHash","name","role","clientId","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."User"."id", "public"."User"."phone", "public"."User"."passwordHash", "public"."User"."name", "public"."User"."role", "public"."User"."clientId", "public"."User"."createdAt", "public"."User"."updatedAt"
+2026-12-17T15:35:28.0095597Z  2026-12-17 15:35:17.449 UTC [144] ERROR:  forced failure for phase4 rollback test
+2026-12-17T15:35:28.0095975Z  2026-12-17 15:35:17.449 UTC [144] CONTEXT:  PL/pgSQL function phase4_fail_update_user() line 4 at RAISE
+2026-12-17T15:35:28.0096497Z  2026-12-17 15:35:17.449 UTC [144] STATEMENT:  UPDATE "public"."User" SET "phone" = $1, "name" = $2, "updatedAt" = $3 WHERE "public"."User"."clientId" = $4
+2026-12-17T15:35:28.0096976Z  2026-12-17 15:35:17.559 UTC [154] ERROR:  forced failure for phase4 rollback test
+2026-12-17T15:35:28.0097378Z  2026-12-17 15:35:17.559 UTC [154] CONTEXT:  PL/pgSQL function phase4_fail_archive_request() line 4 at RAISE
+2026-12-17T15:35:28.0098109Z  2026-12-17 15:35:17.559 UTC [154] STATEMENT:  UPDATE "public"."RescheduleRequest" SET "status" = $1, "invalidatedAt" = $2, "invalidatedReason" = $3, "updatedAt" = $4 WHERE ("public"."RescheduleRequest"."clientId" = $5 AND "public"."RescheduleRequest"."status" = $6)
+2026-12-17T15:35:28.0098810Z  2026-12-17 15:35:19.507 UTC [161] ERROR:  forced failure for phase5 rollback test
+2026-12-17T15:35:28.0099191Z  2026-12-17 15:35:19.507 UTC [161] CONTEXT:  PL/pgSQL function phase5_fail_log_contact_sent() line 4 at RAISE
+2026-12-17T15:35:28.0100486Z  2026-12-17 15:35:19.507 UTC [161] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0101724Z  2026-12-17 15:35:19.524 UTC [161] ERROR:  forced failure for phase5 rollback test
+2026-12-17T15:35:28.0102127Z  2026-12-17 15:35:19.524 UTC [161] CONTEXT:  PL/pgSQL function phase5_fail_log_contact_confirm() line 4 at RAISE
+2026-12-17T15:35:28.0103340Z  2026-12-17 15:35:19.524 UTC [161] STATEMENT:  INSERT INTO "public"."InteractionLog" ("clientId","content","kind","eventType","nextAction","isActionDone","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."InteractionLog"."id", "public"."InteractionLog"."clientId", "public"."InteractionLog"."content", "public"."InteractionLog"."kind", "public"."InteractionLog"."eventType", "public"."InteractionLog"."nextAction", "public"."InteractionLog"."isActionDone", "public"."InteractionLog"."createdAt"
+2026-12-17T15:35:28.0104568Z  The default text search configuration will be set to "english".
+2026-12-17T15:35:28.0104819Z  
+2026-12-17T15:35:28.0104997Z  Data page checksums are disabled.
+2026-12-17T15:35:28.0105192Z  
+2026-12-17T15:35:28.0105424Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-12-17T15:35:28.0105720Z  creating subdirectories ... ok
+2026-12-17T15:35:28.0105963Z  selecting dynamic shared memory implementation ... posix
+2026-12-17T15:35:28.0106222Z  selecting default max_connections ... 100
+2026-12-17T15:35:28.0106446Z  selecting default shared_buffers ... 128MB
+2026-12-17T15:35:28.0106672Z  selecting default time zone ... Etc/UTC
+2026-12-17T15:35:28.0106885Z  creating configuration files ... ok
+2026-12-17T15:35:28.0107093Z  running bootstrap script ... ok
+2026-12-17T15:35:28.0107328Z  performing post-bootstrap initialization ... ok
+2026-12-17T15:35:28.0107559Z  syncing data to disk ... ok
+2026-12-17T15:35:28.0107749Z  
+2026-12-17T15:35:28.0107882Z  
+2026-12-17T15:35:28.0108068Z  Success. You can now start the database server using:
+2026-12-17T15:35:28.0108291Z  
+2026-12-17T15:35:28.0108486Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-12-17T15:35:28.0108710Z  
+2026-12-17T15:35:28.0109147Z  waiting for server to start....2026-12-17 15:34:37.138 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17T15:35:28.0109745Z  2026-12-17 15:34:37.139 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17T15:35:28.0110247Z  2026-12-17 15:34:37.140 UTC [51] LOG:  database system was shut down at 2026-12-17 15:34:37 UTC
+2026-12-17T15:35:28.0110624Z  2026-12-17 15:34:37.142 UTC [48] LOG:  database system is ready to accept connections
+2026-12-17T15:35:28.0110890Z   done
+2026-12-17T15:35:28.0111049Z  server started
+2026-12-17T15:35:28.0111213Z  CREATE DATABASE
+2026-12-17T15:35:28.0111377Z  
+2026-12-17T15:35:28.0111513Z  
+2026-12-17T15:35:28.0111799Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-17T15:35:28.0112084Z  
+2026-12-17T15:35:28.0112347Z  waiting for server to shut down....2026-12-17 15:34:37.287 UTC [48] LOG:  received fast shutdown request
+2026-12-17T15:35:28.0112732Z  2026-12-17 15:34:37.288 UTC [48] LOG:  aborting any active transactions
+2026-12-17T15:35:28.0113133Z  2026-12-17 15:34:37.289 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-17T15:35:28.0113511Z  2026-12-17 15:34:37.289 UTC [49] LOG:  shutting down
+2026-12-17T15:35:28.0113792Z  2026-12-17 15:34:37.290 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-17T15:35:28.0114536Z  2026-12-17 15:34:37.300 UTC [49] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.012 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4346 kB, estimate=4346 kB; lsn=0/1943088, redo lsn=0/1943088
+2026-12-17T15:35:28.0115234Z  2026-12-17 15:34:37.303 UTC [48] LOG:  database system is shut down
+2026-12-17T15:35:28.0115476Z   done
+2026-12-17T15:35:28.0115627Z  server stopped
+2026-12-17T15:35:28.0115786Z  
+2026-12-17T15:35:28.0116032Z  PostgreSQL init process complete; ready for start up.
+2026-12-17T15:35:28.0116263Z  
+2026-12-17T15:35:28.0120853Z Stop and remove container: d273e4e05663401eba36ca4e928997da_postgres16_96a3d5
+2026-12-17T15:35:28.0124324Z ##[command]/usr/bin/docker rm --force ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:35:28.1187615Z ed1236a300fc427f553dafc864bb091db4432ffe42f8c29eb93801cf6761479b
+2026-12-17T15:35:28.1208442Z Remove container network: github_network_926123fef745439086a87844a58d1d53
+2026-12-17T15:35:28.1211882Z ##[command]/usr/bin/docker network rm github_network_926123fef745439086a87844a58d1d53
+2026-12-17T15:35:28.1976986Z github_network_926123fef745439086a87844a58d1d53
+2026-12-17T15:35:28.2041077Z Cleaning up orphan processes
+2026-12-17T15:35:28.2318423Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
