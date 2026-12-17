@@ -283,12 +283,6 @@ export class SessionsService {
       }
 
       const sessionYmd = this.getSessionYmd(session);
-      const sessionRange = getSlotDateRange(sessionYmd, session.time);
-      if (now.getTime() < sessionRange.end.getTime()) {
-        throw new BadRequestException(
-          'Chưa đến thời điểm kết thúc buổi tập',
-        );
-      }
 
       if (session.client.packageUsed >= session.client.packageTotal) {
         throw new BadRequestException('Gói tập đã hết buổi');

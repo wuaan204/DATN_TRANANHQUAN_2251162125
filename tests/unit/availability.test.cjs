@@ -173,12 +173,14 @@ test("PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
   assert.equal(ptSlot.sessionId, 42);
 });
 
-test("Truy vấn buổi tập dùng ngày chuẩn, bỏ qua buổi đã hủy/vắng và buổi đang đổi", async () => {
+test("Truy vấn buổi tập dùng ngày chuẩn, chỉ loại buổi đã hủy/vắng và buổi đang đổi", async () => {
   const { toPrismaDate } = loadBackend("sessions/date-utils.js");
   const { prisma, calls } = makePrisma();
   await buildSlotAvailability(prisma, DATE, "PT", 123);
 
-  assert.equal(calls.sessionFindMany.where.status, "Sắp tới");
+  assert.deepEqual(calls.sessionFindMany.where.status, {
+    notIn: ["Đã hủy", "Vắng mặt"],
+  });
   assert.equal(calls.sessionFindMany.where.id.not, 123);
   assert.equal(
     calls.sessionFindMany.where.sessionDateCanonical.getTime(),

@@ -398,7 +398,7 @@ if (!config) {
     assert.equal(logCount, 1);
   });
 
-  test('B2 — Không hoàn thành trước thời điểm kết thúc', async () => {
+  test('B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới', async () => {
     const client = await createLinkedClient('B2', {
       packageTotal: 5,
       packageUsed: 0,
@@ -412,16 +412,14 @@ if (!config) {
       '2099-05-11',
       STANDARD_TIME_SLOTS[0]
     );
-    await assert.rejects(
-      () =>
-        new SessionsService(prismaA).complete(
-          session.id,
-          new Date(range.end.getTime() - 1000)
-        ),
-      (error) => statusOf(error) === 400
+    const result = await new SessionsService(prismaA).complete(
+      session.id,
+      new Date(range.start.getTime() - 1000)
     );
+    assert.equal(result.session.status, 'Đã hoàn thành');
+    assert.equal(result.client.packageUsed, 1);
     const db = await prismaA.session.findUnique({ where: { id: session.id } });
-    assert.equal(db.status, 'Sắp tới');
+    assert.equal(db.status, 'Đã hoàn thành');
   });
 
   test('B3 — Hoàn thành đúng thời điểm kết thúc được phép', async () => {
@@ -694,6 +692,43 @@ if (!config) {
     assert.equal(dbSession.status, 'Sắp tới');
     assert.equal(dbClient.packageUsed, 0);
     assert.equal(dbPending.status, 'PENDING');
+  });
+
+  test('B11 — Buổi đã hoàn thành vẫn giữ khung giờ, không cho đặt trùng', async () => {
+    const client = await createLinkedClient('B11', {
+      packageTotal: 5,
+      packageUsed: 0,
+    });
+    const other = await createLinkedClient('B11Other', {
+      packageTotal: 5,
+      packageUsed: 0,
+    });
+    const session = await createDirectSession(
+      client.id,
+      '2099-07-18',
+      STANDARD_TIME_SLOTS[2]
+    );
+    const service = new SessionsService(prismaA);
+    await service.complete(session.id, NOW);
+
+    const slots = await service.getSlotAvailability('18/07/2099', 'PT', NOW);
+    const slot = slots.find((item) => item.time === STANDARD_TIME_SLOTS[2]);
+    assert.equal(slot.isAvailable, false);
+    assert.equal(slot.bookedBy, client.name);
+
+    await assert.rejects(
+      () =>
+        service.create(
+          {
+            clientId: other.id,
+            dateLabel: '18/07/2099',
+            time: STANDARD_TIME_SLOTS[2],
+            workoutType: 'B11 duplicate slot',
+          },
+          NOW
+        ),
+      (error) => statusOf(error) === 409
+    );
   });
 
   // ==========================================================

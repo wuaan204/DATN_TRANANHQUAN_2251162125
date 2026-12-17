@@ -250,7 +250,7 @@ export function getSessionTimeEligibility(session, now = new Date()) {
     isEnded,
     isOverdue: status === SESSION_STATUS.SCHEDULED && isEnded,
     canCancel: status === SESSION_STATUS.SCHEDULED && Boolean(range) && !isStarted,
-    canComplete: status === SESSION_STATUS.SCHEDULED && Boolean(range) && isEnded,
+    canComplete: status === SESSION_STATUS.SCHEDULED,
     canAbsent: status === SESSION_STATUS.SCHEDULED && Boolean(range) && isEnded,
     canRemind:
       status === SESSION_STATUS.SCHEDULED &&

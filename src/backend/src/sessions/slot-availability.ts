@@ -14,7 +14,10 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { UserRole } from '../auth/auth.types';
-import { STANDARD_TIME_SLOTS, SESSION_STATUS } from './sessions.constants';
+import {
+  INACTIVE_SESSION_STATUSES,
+  STANDARD_TIME_SLOTS,
+} from './sessions.constants';
 import {
   formatDisplayDateLabel,
   getSlotDateRange,
@@ -61,14 +64,15 @@ export async function buildSlotAvailability(
   const canonicalDate = toPrismaDate(ymd);
   const displayDateLabel = formatDisplayDateLabel(ymd, now);
 
-  // Bước 2: lấy cấu hình giờ làm, khung bị chặn và chỉ buổi Sắp tới đang giữ chỗ
+  // Bước 2: lấy cấu hình giờ làm, khung bị chặn và các buổi đang chiếm khung
+  // (Sắp tới hoặc Đã hoàn thành); chỉ buổi Đã hủy/Vắng mặt không chiếm khung.
   const [workSchedule, blockedSlots, activeSessions] = await Promise.all([
     prisma.workSchedule.findUnique({ where: { dayOfWeek } }),
     prisma.blockedSlot.findMany({ where: { blockedDate: canonicalDate } }),
     prisma.session.findMany({
       where: {
         sessionDateCanonical: canonicalDate,
-        status: SESSION_STATUS.SCHEDULED,
+        status: { notIn: [...INACTIVE_SESSION_STATUSES] },
         ...(excludeSessionId ? { id: { not: excludeSessionId } } : {}),
       },
       include: { client: { select: { name: true } } },
@@ -120,7 +124,7 @@ export async function buildSlotAvailability(
       });
     }
 
-    // 3.4 Đã có buổi tập Sắp tới chiếm khung giờ
+    // 3.4 Đã có buổi tập chiếm khung giờ (Sắp tới hoặc Đã hoàn thành)
     if (bookedSession) {
       if (userRole === 'CLIENT') {
         return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {

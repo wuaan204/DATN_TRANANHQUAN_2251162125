@@ -515,7 +515,7 @@ function SessionCard({
           {!isLocked && (
             <>
               <div className="flex flex-wrap justify-center gap-2 mt-3">
-                {isUpcoming && eligibility.canComplete && (
+                {isUpcoming && (
                   <Button
                     variant="primary"
                     size="small"
@@ -1312,17 +1312,15 @@ export function WorkoutDetailView() {
         <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-2">
           <Text className="font-medium text-gray-900">Cập nhật trạng thái</Text>
           <div className="flex flex-wrap justify-center gap-2">
-            {eligibility.canComplete && (
-              <Button
-                variant="primary"
-                size="small"
-                disabled={isUpdatingStatus}
-                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-                onClick={() => handleStatusChange(SESSION_STATUS.COMPLETED)}
-              >
-                Hoàn thành
-              </Button>
-            )}
+            <Button
+              variant="primary"
+              size="small"
+              disabled={isUpdatingStatus}
+              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+              onClick={() => handleStatusChange(SESSION_STATUS.COMPLETED)}
+            >
+              Hoàn thành
+            </Button>
             {eligibility.canRemind && (
               <Button
                 variant="outline"

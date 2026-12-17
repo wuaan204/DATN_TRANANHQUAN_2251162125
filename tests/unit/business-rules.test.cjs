@@ -221,16 +221,17 @@ test("Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn
   );
 });
 
-test('Không hoàn thành trước thời điểm kết thúc', async () => {
-  const { prisma, state } = makeLifecyclePrisma();
+test('Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới', async () => {
+  const { prisma, state, getSession } = makeLifecyclePrisma();
   const service = new SessionsService(prisma);
   const beforeEnd = new Date('2099-06-10T00:00:00.000Z');
 
-  await assert.rejects(
-    service.complete(10, beforeEnd),
-    (error) => statusOf(error) === 400
-  );
-  assert.equal(state.sessionUpdates.length, 0);
+  const result = await service.complete(10, beforeEnd);
+
+  assert.equal(getSession().status, 'Đã hoàn thành');
+  assert.equal(result.client.packageUsed, 3);
+  assert.equal(state.sessionUpdates.length, 1);
+  assert.equal(state.clientUpdate.data.packageUsed.increment, 1);
 });
 
 test('Không hoàn thành buổi đã hủy hoặc vắng mặt', async () => {
