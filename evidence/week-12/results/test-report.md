@@ -66,8 +66,8 @@ npm error Missing: yaml@2.9.1 from lock file
 | Prisma Client | `npx prisma generate` | Thành công, exit 0 | 36,76 s | `evidence/week-12/logs/prisma-generate.log` |
 | Migration test DB | `npx prisma migrate deploy` | Thành công, áp dụng 3 migration, exit 0 | 5,06 s | `evidence/week-12/logs/prisma-migrate-deploy.log` |
 | **Build backend** | `npm run build` (NestJS `nest build`) | **Thành công, exit 0**; sinh 204 file trong `src/backend/dist`, có `dist/main.js` | 20,00 s | `evidence/week-12/logs/backend-build.log` |
-| Frontend dependencies | `npm ci` (trong `src/my-app`) | Thành công, exit 0 | 208,02 s | `evidence/week-12/logs/frontend-npm-ci.log` |
-| **Build frontend** | `npm run build` (`zmp build`) | **Thành công, exit 0**; `www/index.html` + assets (JS 568,51 kB, CSS 151,67 kB), 5 file | 33,52 s (Vite 17,74 s) | `evidence/week-12/logs/frontend-build.log` |
+| Frontend dependencies | `npm ci` (trong `src/my-app`) | Thành công, exit 0 | 84,55 s | `evidence/week-12/logs/frontend-npm-ci.log` |
+| **Build frontend** | `npm run build` (`vite build .`, chạy không có `.env` để mô phỏng CI) | **Thành công, exit 0**; `www/index.html` + assets (JS 568,50 kB, CSS 151,67 kB), 5 file | 9,61 s (Vite 7,84 s) | `evidence/week-12/logs/frontend-build.log` |
 
 Ghi chú: build chỉ có cảnh báo không chặn build (Prisma báo `package.json#prisma` deprecated; Vite/Tailwind/Sass cảnh báo deprecated và chunk JS > 500 kB). Không có lỗi biên dịch.
 
@@ -143,6 +143,7 @@ Lần chạy đầu tiên bằng lệnh mặc định `node --test` (chạy song
 | `logs/environment.log` | Commit, môi trường, cấu hình test DB, kết quả tổng hợp |
 | `logs/ci-frontend-install-before-fix.log` | Tái hiện lỗi npm 10 thiếu `yaml@2.9.1` trước khi sửa |
 | `logs/ci-frontend-install-after-fix.log` | Kiểm tra npm 10 sau khi sinh lại lockfile (exit 0) |
+| `logs/ci-run-50088729608-job.log` | Log job GitHub Actions cho thấy lỗi `zmp build` yêu cầu đăng nhập |
 | `logs/backend-npm-ci.log` | Cài dependency backend |
 | `logs/prisma-generate.log` | Sinh Prisma Client |
 | `logs/prisma-migrate-deploy.log`, `logs/prisma-migrate-deploy-fresh.log` | Áp dụng 3 migration lên PostgreSQL test cục bộ |
@@ -154,13 +155,21 @@ Lần chạy đầu tiên bằng lệnh mặc định `node --test` (chạy song
 | `logs/per-file-*.log` | 28 log TAP chạy riêng từng file |
 | `logs/per-file-summary.csv`, `logs/per-file-summary.json` | Bảng tổng hợp số ca và thời gian từng file |
 
-## 7. Bổ sung sau khi push CI (commit `dd61a52`)
+## 7. Bổ sung sau khi push CI (commit `dd61a52` và `0d3b2b4`)
 
-Sau khi push commit `dd61a52`, workflow `Run tests` (run `50086928922`) đã qua được bước `Install frontend dependencies`, nhưng bước `Build frontend` thất bại ngay lập tức vì môi trường CI (Ubuntu) không có lệnh `zmp` toàn cục: `src/my-app/package.json` có script `zmp build` nhưng chưa khai báo `zmp-cli` trong dependencies/devDependencies.
+Sau khi push commit `dd61a52`, workflow `Run tests` (run `50086928922`) đã qua bước `Install frontend dependencies`, nhưng bước `Build frontend` thất bại. Log job CI (`evidence/week-12/logs/ci-run-50088729608-job.log` cho lần chạy kế tiếp) cho thấy nguyên nhân thực tế:
 
-Đã khắc phục bằng cách bổ sung `zmp-cli@4.0.5` vào `devDependencies` của `src/my-app/package.json` và cập nhật `src/my-app/package-lock.json` bằng npm 10.9.2. Kiểm tra lại:
+```text
+> zmp build
+? Error building project
+Error: Permission denied. Please login again. (Tips: Run 'zmp login')
+```
 
-- `npm ci` trong `src/my-app`: exit 0 (`evidence/week-12/logs/frontend-npm-ci.log`)
-- `npm run build` sử dụng `zmp` cài cục bộ trong `node_modules/.bin`: exit 0 (`evidence/week-12/logs/frontend-build.log`)
-- `npx npm@10.9.2 ci --dry-run`: exit 0
-- Kết quả test 316/316 giữ nguyên vì thay đổi chỉ bổ sung CLI build frontend, không sửa mã nghiệp vụ hay test.
+Nguyên nhân: lệnh `zmp build` của Zalo Mini App CLI gọi API `app/get-info` / `getLatestVersion` và yêu cầu `APP_ID` + `ZMP_TOKEN` (nằm trong `.env` bị gitignore, không có trên runner CI). Bản thân `zmp-vite-plugin` không cần xác thực khi build.
+
+Đã khắc phục cuối cùng bằng cách:
+
+- Đổi script `build` trong `src/my-app/package.json` từ `zmp build` sang `vite build .` (dùng `vite` + `zmp-vite-plugin` đã có sẵn, vẫn xuất `www/` và `app-config.json` như cũ, không cần token).
+- Bỏ thử nghiệm `zmp-cli` khỏi `devDependencies` để tránh kéo thêm hơn 1.000 gói không cần thiết; cập nhật `src/my-app/package-lock.json` bằng npm 10.9.2.
+- Kiểm tra lại: `npm ci` exit 0; `npm run build` chạy khi tạm ẩn `.env` (mô phỏng đúng môi trường CI không có token) exit 0; `npx npm@10.9.2 ci --dry-run` exit 0.
+- Kết quả test 316/316 giữ nguyên vì thay đổi chỉ ở pipeline build frontend, không sửa mã nghiệp vụ hay test.

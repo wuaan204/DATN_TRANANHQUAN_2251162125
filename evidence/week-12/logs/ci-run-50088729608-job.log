@@ -1,0 +1,514 @@
+﻿2026-12-17T15:28:33.7740634Z Current runner version: '2.338.2'
+2026-12-17T15:28:33.7756790Z ##[group]Runner Image Provisioner
+2026-12-17T15:28:33.7757657Z Hosted Compute Agent
+2026-12-17T15:28:33.7758001Z Version: 20261111.635
+2026-12-17T15:28:33.7758394Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-17T15:28:33.7758857Z Build Date: 2026-11-11T01:49:01Z
+2026-12-17T15:28:33.7759250Z Worker ID: {62450fbf-1066-4c0e-a1c0-40558e4c9c7c}
+2026-12-17T15:28:33.7759711Z Region: eastus2
+2026-12-17T15:28:33.7760031Z Cloud: Azure
+2026-12-17T15:28:33.7760362Z ##[endgroup]
+2026-12-17T15:28:33.7761139Z ##[group]Operating System
+2026-12-17T15:28:33.7761491Z Ubuntu
+2026-12-17T15:28:33.7761824Z 26.04.1
+2026-12-17T15:28:33.7762379Z LTS
+2026-12-17T15:28:33.7762782Z ##[endgroup]
+2026-12-17T15:28:33.7763144Z ##[group]Runner Image
+2026-12-17T15:28:33.7763511Z Image: ubuntu-26.04
+2026-12-17T15:28:33.7763892Z Version: 20261129.15.1
+2026-12-17T15:28:33.7764616Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-17T15:28:33.7765556Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-17T15:28:33.7766114Z ##[endgroup]
+2026-12-17T15:28:33.7766841Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T15:28:33.7768220Z Contents: read
+2026-12-17T15:28:33.7768600Z Metadata: read
+2026-12-17T15:28:33.7768947Z Packages: read
+2026-12-17T15:28:33.7769289Z ##[endgroup]
+2026-12-17T15:28:33.7770651Z Secret source: Actions
+2026-12-17T15:28:33.7771245Z Cache mode: write
+2026-12-17T15:28:33.7771683Z Prepare workflow directory
+2026-12-17T15:28:33.8038771Z Prepare all required actions
+2026-12-17T15:28:33.8081435Z Getting action download info
+2026-12-17T15:28:34.0779260Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-17T15:28:34.1368568Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-17T15:28:34.2925690Z Complete job name: test
+2026-12-17T15:28:34.3301259Z ##[group]Checking docker version
+2026-12-17T15:28:34.3309100Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-17T15:28:34.4000697Z '1.54'
+2026-12-17T15:28:34.4016174Z Docker daemon API version: '1.54'
+2026-12-17T15:28:34.4016603Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-17T15:28:34.4144364Z '1.54'
+2026-12-17T15:28:34.4157628Z Docker client API version: '1.54'
+2026-12-17T15:28:34.4161229Z ##[endgroup]
+2026-12-17T15:28:34.4162904Z ##[group]Clean up resources from previous jobs
+2026-12-17T15:28:34.4166255Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=53c908"
+2026-12-17T15:28:34.4285614Z ##[command]/usr/bin/docker network prune --force --filter "label=53c908"
+2026-12-17T15:28:34.4404752Z ##[endgroup]
+2026-12-17T15:28:34.4405030Z ##[group]Create local container network
+2026-12-17T15:28:34.4411419Z ##[command]/usr/bin/docker network create --label 53c908 github_network_49ee8cfbde0e4a129bdbf3997e0f396d
+2026-12-17T15:28:34.4768520Z 21cb4397b74f92f27e4043ff7b48efb75eba43af94427d73feefa9da55feed41
+2026-12-17T15:28:34.4790408Z ##[endgroup]
+2026-12-17T15:28:34.4808483Z ##[group]Starting postgres service container
+2026-12-17T15:28:34.4822283Z ##[command]/usr/bin/docker pull postgres:16
+2026-12-17T15:28:34.7694409Z 16: Pulling from library/postgres
+2026-12-17T15:28:34.9226166Z 675277a66854: Pulling fs layer
+2026-12-17T15:28:34.9226775Z f1455b3e5767: Pulling fs layer
+2026-12-17T15:28:34.9227290Z d4a7a0674683: Pulling fs layer
+2026-12-17T15:28:34.9227791Z f4be63d1704d: Pulling fs layer
+2026-12-17T15:28:34.9228277Z 1a564f044627: Pulling fs layer
+2026-12-17T15:28:34.9228687Z a7263c26aee2: Pulling fs layer
+2026-12-17T15:28:34.9228985Z 40748add9f4f: Pulling fs layer
+2026-12-17T15:28:34.9229271Z 0db06145b6a5: Pulling fs layer
+2026-12-17T15:28:34.9229564Z 327c2b405d52: Pulling fs layer
+2026-12-17T15:28:34.9229854Z 1c50fdadfc41: Pulling fs layer
+2026-12-17T15:28:34.9230147Z 8b9edd50d105: Pulling fs layer
+2026-12-17T15:28:34.9230486Z 1873dc196d86: Pulling fs layer
+2026-12-17T15:28:34.9231212Z 8cdb35e48808: Pulling fs layer
+2026-12-17T15:28:34.9951477Z 327c2b405d52: Download complete
+2026-12-17T15:28:34.9967577Z d4a7a0674683: Download complete
+2026-12-17T15:28:34.9968929Z 675277a66854: Download complete
+2026-12-17T15:28:34.9969729Z f4be63d1704d: Download complete
+2026-12-17T15:28:34.9971186Z 8b9edd50d105: Download complete
+2026-12-17T15:28:34.9974738Z 1873dc196d86: Download complete
+2026-12-17T15:28:34.9987557Z f1455b3e5767: Download complete
+2026-12-17T15:28:35.0965027Z 8cdb35e48808: Download complete
+2026-12-17T15:28:35.0977672Z a7263c26aee2: Download complete
+2026-12-17T15:28:35.1000081Z 19dfb194e289: Download complete
+2026-12-17T15:28:35.1003180Z 1c50fdadfc41: Download complete
+2026-12-17T15:28:35.3961895Z 1a564f044627: Download complete
+2026-12-17T15:28:35.3979704Z 40748add9f4f: Download complete
+2026-12-17T15:28:35.3987087Z 9cab9658c2be: Download complete
+2026-12-17T15:28:36.1025729Z 40748add9f4f: Pull complete
+2026-12-17T15:28:36.1948854Z 0db06145b6a5: Download complete
+2026-12-17T15:28:36.1970356Z 675277a66854: Pull complete
+2026-12-17T15:28:36.2049200Z a7263c26aee2: Pull complete
+2026-12-17T15:28:36.3023739Z 1c50fdadfc41: Pull complete
+2026-12-17T15:28:36.4000947Z 1a564f044627: Pull complete
+2026-12-17T15:28:36.4964827Z d4a7a0674683: Pull complete
+2026-12-17T15:28:36.5004799Z f1455b3e5767: Pull complete
+2026-12-17T15:28:36.5015034Z 8cdb35e48808: Pull complete
+2026-12-17T15:28:37.7457186Z 327c2b405d52: Pull complete
+2026-12-17T15:28:37.7481166Z f4be63d1704d: Pull complete
+2026-12-17T15:28:37.7492285Z 8b9edd50d105: Pull complete
+2026-12-17T15:28:37.7500746Z 1873dc196d86: Pull complete
+2026-12-17T15:28:37.7508373Z 0db06145b6a5: Pull complete
+2026-12-17T15:28:37.7509068Z Digest: sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
+2026-12-17T15:28:37.7510414Z Status: Downloaded newer image for postgres:16
+2026-12-17T15:28:37.7511138Z docker.io/library/postgres:16
+2026-12-17T15:28:37.7591123Z ##[command]/usr/bin/docker create --name 90b5a4e021d64d06b4e5c45a34ee55b3_postgres16_27e964 --label 53c908 --network github_network_49ee8cfbde0e4a129bdbf3997e0f396d --network-alias postgres -p 5432:5432 --health-cmd="pg_isready -U pt_test -d pt_manager_test" --health-interval=5s --health-timeout=5s --health-retries=10 -e "POSTGRES_USER=pt_test" -e "POSTGRES_PASSWORD=pt_test" -e "POSTGRES_DB=pt_manager_test" -e GITHUB_ACTIONS=true -e CI=true postgres:16
+2026-12-17T15:28:41.6550268Z 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:41.6583395Z ##[command]/usr/bin/docker start 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:41.8226973Z 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:41.8248066Z ##[command]/usr/bin/docker ps --all --filter id=6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-17T15:28:41.8447363Z 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2 Up Less than a second (health: starting)
+2026-12-17T15:28:41.8470912Z ##[command]/usr/bin/docker port 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:41.8596634Z 5432/tcp -> 0.0.0.0:5432
+2026-12-17T15:28:41.8597203Z 5432/tcp -> [::]:5432
+2026-12-17T15:28:41.8636495Z ##[endgroup]
+2026-12-17T15:28:41.8643256Z ##[group]Waiting for all services to be ready
+2026-12-17T15:28:41.8651960Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:41.8763002Z starting
+2026-12-17T15:28:41.8783066Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-17T15:28:43.8791718Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:43.8897420Z starting
+2026-12-17T15:28:43.8911407Z postgres service is starting, waiting 4 seconds before checking again.
+2026-12-17T15:28:48.1225457Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:28:48.1331525Z healthy
+2026-12-17T15:28:48.1356457Z postgres service is healthy.
+2026-12-17T15:28:48.1356981Z ##[endgroup]
+2026-12-17T15:28:48.1583659Z ##[group]Run actions/checkout@v4
+2026-12-17T15:28:48.1583929Z with:
+2026-12-17T15:28:48.1584070Z   repository: wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.1585490Z   token: ***
+2026-12-17T15:28:48.1585602Z   ssh-strict: true
+2026-12-17T15:28:48.1585716Z   ssh-user: git
+2026-12-17T15:28:48.1585840Z   persist-credentials: true
+2026-12-17T15:28:48.1585977Z   clean: true
+2026-12-17T15:28:48.1586106Z   sparse-checkout-cone-mode: true
+2026-12-17T15:28:48.1586250Z   fetch-depth: 1
+2026-12-17T15:28:48.1586360Z   fetch-tags: false
+2026-12-17T15:28:48.1586477Z   show-progress: true
+2026-12-17T15:28:48.1586606Z   lfs: false
+2026-12-17T15:28:48.1586712Z   submodules: false
+2026-12-17T15:28:48.1586831Z   set-safe-directory: true
+2026-12-17T15:28:48.1586966Z   allow-unsafe-pr-checkout: false
+2026-12-17T15:28:48.1587161Z env:
+2026-12-17T15:28:48.1587425Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:48.1587759Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:48.1587957Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:48.1588102Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:48.1588288Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:48.1588472Z ##[endgroup]
+2026-12-17T15:28:48.3403617Z Syncing repository: wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.3404664Z ##[group]Getting Git version info
+2026-12-17T15:28:48.3404988Z Working directory is '/home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125'
+2026-12-17T15:28:48.3405345Z [command]/usr/bin/git version
+2026-12-17T15:28:48.3405531Z git version 2.56.1
+2026-12-17T15:28:48.3417245Z ##[endgroup]
+2026-12-17T15:28:48.3426920Z Temporarily overriding HOME='/home/runner/work/_temp/736bcd29-01ba-41c2-8e9b-1fa0b817d951' before making global git config changes
+2026-12-17T15:28:48.3427524Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T15:28:48.3430476Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.3481217Z Deleting the contents of '/home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125'
+2026-12-17T15:28:48.3483455Z ##[group]Initializing the repository
+2026-12-17T15:28:48.3486451Z [command]/usr/bin/git init /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.3559650Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T15:28:48.3560259Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T15:28:48.3561238Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T15:28:48.3561549Z hint: call:
+2026-12-17T15:28:48.3561762Z hint:
+2026-12-17T15:28:48.3562233Z hint: 	git config --global init.defaultBranch <name>
+2026-12-17T15:28:48.3562529Z hint:
+2026-12-17T15:28:48.3562802Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T15:28:48.3563168Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T15:28:48.3563490Z hint:
+2026-12-17T15:28:48.3563707Z hint: 	git branch -m <name>
+2026-12-17T15:28:48.3563935Z hint:
+2026-12-17T15:28:48.3564206Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T15:28:48.3569910Z Initialized empty Git repository in /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125/.git/
+2026-12-17T15:28:48.3577466Z [command]/usr/bin/git remote add origin https://github.com/wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.3678766Z ##[endgroup]
+2026-12-17T15:28:48.3679117Z ##[group]Disabling automatic garbage collection
+2026-12-17T15:28:48.3682597Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T15:28:48.3709091Z ##[endgroup]
+2026-12-17T15:28:48.3709411Z ##[group]Setting up auth
+2026-12-17T15:28:48.3714390Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T15:28:48.3742594Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T15:28:48.4080714Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T15:28:48.4108657Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T15:28:48.4315974Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T15:28:48.4342179Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T15:28:48.4547546Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T15:28:48.4580580Z ##[endgroup]
+2026-12-17T15:28:48.4580944Z ##[group]Fetching the repository
+2026-12-17T15:28:48.4586498Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d3b2b4f9842d0bcf264723aca839233d7b81e0a:refs/remotes/origin/main
+2026-12-17T15:28:48.8395566Z From https://github.com/wuaan204/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:28:48.8398290Z  * [new ref]         0d3b2b4f9842d0bcf264723aca839233d7b81e0a -> origin/main
+2026-12-17T15:28:48.8399702Z ##[endgroup]
+2026-12-17T15:28:48.8399944Z ##[group]Determining the checkout info
+2026-12-17T15:28:48.8401779Z ##[endgroup]
+2026-12-17T15:28:48.8406471Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T15:28:48.8446693Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T15:28:48.8476103Z ##[group]Checking out the ref
+2026-12-17T15:28:48.8478741Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-17T15:28:48.8738171Z Switched to a new branch 'main'
+2026-12-17T15:28:48.8742236Z branch 'main' set up to track 'origin/main'.
+2026-12-17T15:28:48.8746787Z ##[endgroup]
+2026-12-17T15:28:48.8780220Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T15:28:48.8798982Z 0d3b2b4f9842d0bcf264723aca839233d7b81e0a
+2026-12-17T15:28:48.8981314Z ##[group]Run actions/setup-node@v4
+2026-12-17T15:28:48.8981466Z with:
+2026-12-17T15:28:48.8981575Z   node-version: 22
+2026-12-17T15:28:48.8981687Z   cache: npm
+2026-12-17T15:28:48.8981829Z   cache-dependency-path: src/backend/package-lock.json
+2026-12-17T15:28:48.8982189Z   always-auth: false
+2026-12-17T15:28:48.8982347Z   check-latest: false
+2026-12-17T15:28:48.8983657Z   token: ***
+2026-12-17T15:28:48.8983762Z env:
+2026-12-17T15:28:48.8984016Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:48.8984342Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:48.8984536Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:48.8984685Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:48.8984871Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:48.8985059Z ##[endgroup]
+2026-12-17T15:28:48.9867265Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-17T15:28:48.9870355Z (node:2493) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:28:48.9870851Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:28:48.9871654Z ##[group]Environment details
+2026-12-17T15:28:49.2621001Z node: v22.23.5
+2026-12-17T15:28:49.2621268Z npm: 10.9.9
+2026-12-17T15:28:49.2621434Z yarn: 1.22.22
+2026-12-17T15:28:49.2622167Z ##[endgroup]
+2026-12-17T15:28:49.2633829Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+2026-12-17T15:28:49.3312853Z /home/runner/.npm
+2026-12-17T15:28:49.4411207Z Cache hit for: node-cache-Linux-x64-npm-d4b77608ef4b65fae5311932b124e8602b2138f08c56c38f8b18b2c254644fd4
+2026-12-17T15:28:49.4477326Z (node:2493) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-17T15:28:49.9972870Z Received 81717274 of 81717274 (100.0%), 153.1 MBs/sec
+2026-12-17T15:28:49.9973322Z Cache Size: ~78 MB (81717274 B)
+2026-12-17T15:28:49.9989031Z [command]/usr/bin/tar -xf /home/runner/work/_temp/14fd517f-0b15-4cfc-b477-e6e826962fd4/cache.tzst -P -C /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125 --use-compress-program unzstd
+2026-12-17T15:28:50.1918511Z Cache restored successfully
+2026-12-17T15:28:50.1953304Z Cache restored from key: node-cache-Linux-x64-npm-d4b77608ef4b65fae5311932b124e8602b2138f08c56c38f8b18b2c254644fd4
+2026-12-17T15:28:50.2175411Z ##[group]Run npm ci
+2026-12-17T15:28:50.2175576Z [36;1mnpm ci[0m
+2026-12-17T15:28:50.2210101Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:28:50.2210253Z env:
+2026-12-17T15:28:50.2210580Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:50.2210884Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:50.2211080Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:50.2211238Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:50.2211436Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:50.2211628Z ##[endgroup]
+2026-12-17T15:28:51.7828620Z npm warn deprecated node-abort-controller@3.1.1: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
+2026-12-17T15:28:56.4115402Z 
+2026-12-17T15:28:56.4116311Z added 389 packages, and audited 390 packages in 6s
+2026-12-17T15:28:56.4116597Z 
+2026-12-17T15:28:56.4116741Z 87 packages are looking for funding
+2026-12-17T15:28:56.4117005Z   run `npm fund` for details
+2026-12-17T15:28:56.4639564Z 
+2026-12-17T15:28:56.4640289Z 7 vulnerabilities (3 moderate, 4 high)
+2026-12-17T15:28:56.4640509Z 
+2026-12-17T15:28:56.4640651Z To address all issues (including breaking changes), run:
+2026-12-17T15:28:56.4640861Z   npm audit fix --force
+2026-12-17T15:28:56.4640951Z 
+2026-12-17T15:28:56.4641021Z Run `npm audit` for details.
+2026-12-17T15:28:56.5385662Z ##[group]Run npx prisma generate
+2026-12-17T15:28:56.5385853Z [36;1mnpx prisma generate[0m
+2026-12-17T15:28:56.5419205Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:28:56.5419340Z env:
+2026-12-17T15:28:56.5419694Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:56.5419997Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:56.5420195Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:56.5420346Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:56.5420539Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:56.5420732Z ##[endgroup]
+2026-12-17T15:28:57.1067002Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-17T15:28:57.1067787Z For more information, see: https://pris.ly/prisma-config
+2026-12-17T15:28:57.1068013Z 
+2026-12-17T15:28:57.1869899Z Prisma schema loaded from prisma/schema.prisma
+2026-12-17T15:28:57.3221028Z ┌─────────────────────────────────────────────────────────┐
+2026-12-17T15:28:57.3221394Z 
+2026-12-17T15:28:57.3221780Z ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 67ms
+2026-12-17T15:28:57.3222420Z 
+2026-12-17T15:28:57.3222737Z Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-12-17T15:28:57.3222963Z 
+2026-12-17T15:28:57.3223244Z Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+2026-12-17T15:28:57.3223475Z 
+2026-12-17T15:28:57.3223674Z │  Update available 6.19.3 -> 8.0.0-rc.43                 │
+2026-12-17T15:28:57.3223924Z │                                                         │
+2026-12-17T15:28:57.3224181Z │  This is a major update - please follow the guide at    │
+2026-12-17T15:28:57.3224451Z │  https://pris.ly/d/major-version-upgrade                │
+2026-12-17T15:28:57.3224715Z │                                                         │
+2026-12-17T15:28:57.3224968Z │  Run the following to update                            │
+2026-12-17T15:28:57.3225223Z │    npm i --save-dev prisma@latest                       │
+2026-12-17T15:28:57.3225473Z │    npm i @prisma/client@latest                          │
+2026-12-17T15:28:57.3225741Z └─────────────────────────────────────────────────────────┘
+2026-12-17T15:28:57.3522559Z ##[group]Run npx prisma migrate deploy
+2026-12-17T15:28:57.3522872Z [36;1mnpx prisma migrate deploy[0m
+2026-12-17T15:28:57.3558162Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:28:57.3558381Z env:
+2026-12-17T15:28:57.3559018Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:57.3559519Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:57.3559837Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:57.3560085Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:57.3560403Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:57.3560708Z ##[endgroup]
+2026-12-17T15:28:57.9230026Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-17T15:28:57.9230591Z For more information, see: https://pris.ly/prisma-config
+2026-12-17T15:28:57.9230735Z 
+2026-12-17T15:28:58.0028024Z Prisma schema loaded from prisma/schema.prisma
+2026-12-17T15:28:58.0054896Z Datasource "db": PostgreSQL database "pt_manager_test", schema "public" at "localhost:5432"
+2026-12-17T15:28:58.0402571Z 
+2026-12-17T15:28:58.0402958Z 3 migrations found in prisma/migrations
+2026-12-17T15:28:58.0403261Z 
+2026-12-17T15:28:58.2280001Z Applying migration `20261217000000_baseline_schema`
+2026-12-17T15:28:58.5502621Z Applying migration `20261217000100_phase1b_additive`
+2026-12-17T15:28:58.6189561Z Applying migration `20261217000200_phase1d_constraints`
+2026-12-17T15:28:58.6366774Z 
+2026-12-17T15:28:58.6370590Z The following migration(s) have been applied:
+2026-12-17T15:28:58.6370788Z 
+2026-12-17T15:28:58.6370876Z migrations/
+2026-12-17T15:28:58.6371396Z   └─ 20261217000000_baseline_schema/
+2026-12-17T15:28:58.6371661Z     └─ migration.sql
+2026-12-17T15:28:58.6371920Z   └─ 20261217000100_phase1b_additive/
+2026-12-17T15:28:58.6372350Z     └─ migration.sql
+2026-12-17T15:28:58.6372525Z   └─ 20261217000200_phase1d_constraints/
+2026-12-17T15:28:58.6372700Z     └─ migration.sql
+2026-12-17T15:28:58.6372821Z       
+2026-12-17T15:28:58.6373050Z All migrations have been successfully applied.
+2026-12-17T15:28:58.6649154Z ##[group]Run npm run build
+2026-12-17T15:28:58.6649332Z [36;1mnpm run build[0m
+2026-12-17T15:28:58.6676381Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:28:58.6676520Z env:
+2026-12-17T15:28:58.6676864Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:58.6677175Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:28:58.6677379Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:28:58.6677538Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:28:58.6677739Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:28:58.6677941Z ##[endgroup]
+2026-12-17T15:28:58.7301404Z 
+2026-12-17T15:28:58.7301912Z > backend@1.0.0 build
+2026-12-17T15:28:58.7302625Z > nest build
+2026-12-17T15:28:58.7302747Z 
+2026-12-17T15:29:01.4143256Z ##[group]Run actions/setup-node@v4
+2026-12-17T15:29:01.4143423Z with:
+2026-12-17T15:29:01.4143535Z   node-version: 22
+2026-12-17T15:29:01.4143653Z   cache: npm
+2026-12-17T15:29:01.4143798Z   cache-dependency-path: src/my-app/package-lock.json
+2026-12-17T15:29:01.4143978Z   always-auth: false
+2026-12-17T15:29:01.4144106Z   check-latest: false
+2026-12-17T15:29:01.4145384Z   token: ***
+2026-12-17T15:29:01.4145496Z env:
+2026-12-17T15:29:01.4145714Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:01.4146011Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:01.4146212Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:29:01.4146364Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:29:01.4146558Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:29:01.4146745Z ##[endgroup]
+2026-12-17T15:29:01.5017367Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-17T15:29:01.5020349Z (node:2801) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T15:29:01.5020827Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T15:29:01.5021471Z ##[group]Environment details
+2026-12-17T15:29:01.6214043Z node: v22.23.5
+2026-12-17T15:29:01.6214313Z npm: 10.9.9
+2026-12-17T15:29:01.6214484Z yarn: 1.22.22
+2026-12-17T15:29:01.6215067Z ##[endgroup]
+2026-12-17T15:29:01.6231057Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+2026-12-17T15:29:01.6815008Z /home/runner/.npm
+2026-12-17T15:29:01.7986900Z npm cache is not found
+2026-12-17T15:29:01.8111672Z ##[group]Run npm ci
+2026-12-17T15:29:01.8111829Z [36;1mnpm ci[0m
+2026-12-17T15:29:01.8137456Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:29:01.8137592Z env:
+2026-12-17T15:29:01.8137965Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:01.8138285Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:01.8138487Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:29:01.8138645Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:29:01.8138838Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:29:01.8139040Z ##[endgroup]
+2026-12-17T15:29:03.1942398Z npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+2026-12-17T15:29:03.3537962Z npm warn deprecated stable@0.1.8: Modern JS already guarantees Array#sort() is a stable sort, so this library is deprecated. See the compatibility table on MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#browser_compatibility
+2026-12-17T15:29:03.4549020Z npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+2026-12-17T15:29:03.5142765Z npm warn deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+2026-12-17T15:29:03.5153419Z npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+2026-12-17T15:29:03.5502739Z npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+2026-12-17T15:29:03.5881638Z npm warn deprecated querystring@0.2.1: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+2026-12-17T15:29:03.6253343Z npm warn deprecated q@1.5.1: You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
+2026-12-17T15:29:03.6254554Z npm warn deprecated
+2026-12-17T15:29:03.6255350Z npm warn deprecated (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
+2026-12-17T15:29:03.8850081Z npm warn deprecated path-dirname@1.0.2: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+2026-12-17T15:29:03.8960352Z npm warn deprecated opn@6.0.0: The package has been renamed to `open`
+2026-12-17T15:29:03.9911379Z npm warn deprecated koa-router@13.0.1: Please use @koa/router instead, starting from v9! 
+2026-12-17T15:29:04.0700484Z npm warn deprecated tar@6.2.1: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T15:29:04.0808310Z npm warn deprecated multer@1.4.4: Multer 1.x is affected by CVE-2022-24434. This is fixed in v1.4.4-lts.1 which drops support for versions of Node.js before 6. Please upgrade to at least Node.js 6 and version 1.4.4-lts.1 of Multer. If you need support for older versions of Node.js, we are open to accepting patches that would fix the CVE on the main 1.x release line, whilst maintaining compatibility with Node.js 0.10.
+2026-12-17T15:29:04.1261644Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2026-12-17T15:29:04.2198457Z npm warn deprecated flatten@1.0.3: flatten is deprecated in favor of utility frameworks such as lodash.
+2026-12-17T15:29:04.8946015Z npm warn deprecated @npmcli/move-file@1.1.2: This functionality has been moved to @npmcli/fs
+2026-12-17T15:29:05.0121234Z npm warn deprecated rollup-plugin-terser@7.0.2: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-terser
+2026-12-17T15:29:05.1879617Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T15:29:05.2369179Z npm warn deprecated svgo@1.3.2: This SVGO version is no longer supported. Upgrade to v2.x.x.
+2026-12-17T15:29:05.3436632Z npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+2026-12-17T15:29:05.7993546Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T15:29:05.8498210Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T15:29:06.5376613Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T15:29:10.4079981Z 
+2026-12-17T15:29:10.4080669Z added 1421 packages, and audited 1422 packages in 9s
+2026-12-17T15:29:10.4080881Z 
+2026-12-17T15:29:10.4080977Z 185 packages are looking for funding
+2026-12-17T15:29:10.4081150Z   run `npm fund` for details
+2026-12-17T15:29:10.4692660Z 
+2026-12-17T15:29:10.4693359Z 135 vulnerabilities (4 low, 97 moderate, 29 high, 5 critical)
+2026-12-17T15:29:10.4693559Z 
+2026-12-17T15:29:10.4693726Z To address issues that do not require attention, run:
+2026-12-17T15:29:10.4693912Z   npm audit fix
+2026-12-17T15:29:10.4693988Z 
+2026-12-17T15:29:10.4694133Z To address all issues possible (including breaking changes), run:
+2026-12-17T15:29:10.4694347Z   npm audit fix --force
+2026-12-17T15:29:10.4694795Z 
+2026-12-17T15:29:10.4694892Z Some issues need review, and may require choosing
+2026-12-17T15:29:10.4695075Z a different dependency.
+2026-12-17T15:29:10.4695156Z 
+2026-12-17T15:29:10.4695224Z Run `npm audit` for details.
+2026-12-17T15:29:10.5141642Z ##[group]Run npm run build
+2026-12-17T15:29:10.5141827Z [36;1mnpm run build[0m
+2026-12-17T15:29:10.5176471Z shell: /usr/bin/bash -e {0}
+2026-12-17T15:29:10.5176627Z env:
+2026-12-17T15:29:10.5176992Z   DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:10.5177375Z   TEST_DATABASE_URL: ***localhost:5432/pt_manager_test?schema=public
+2026-12-17T15:29:10.5177572Z   TEST_DATABASE_NAME: pt_manager_test
+2026-12-17T15:29:10.5177730Z   TEST_DB_CONFIRM: PT_MANAGER_TEST
+2026-12-17T15:29:10.5177995Z   JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
+2026-12-17T15:29:10.5178243Z ##[endgroup]
+2026-12-17T15:29:10.5811694Z 
+2026-12-17T15:29:10.5812338Z > my-app@1.0.0 build
+2026-12-17T15:29:10.5812563Z > zmp build
+2026-12-17T15:29:10.5812668Z 
+2026-12-17T15:29:10.8651362Z [2J[0f  _____  __  __   ____       ____   _       ___ 
+2026-12-17T15:29:10.8651777Z  |__  / |  \/  | |  _ \     / ___| | |     |_ _|
+2026-12-17T15:29:10.8652449Z    / /  | |\/| | | |_) |   | |     | |      | | 
+2026-12-17T15:29:10.8652762Z   / /_  | |  | | |  __/    | |___  | |___   | | 
+2026-12-17T15:29:10.8653036Z  /____| |_|  |_| |_|        \____| |_____| |___|
+2026-12-17T15:29:10.8653352Z                                                  Version: 4.0.5
+2026-12-17T15:29:10.8653545Z 
+2026-12-17T15:29:10.8668206Z - Building for production... (Please wait, it can take a while)
+2026-12-17T15:29:10.8670903Z ✖ Error building project
+2026-12-17T15:29:10.8671645Z Error: Permission denied. Please login again. (Tips: Run 'zmp login')
+2026-12-17T15:29:10.8811292Z ##[error]Process completed with exit code 1.
+2026-12-17T15:29:10.8903008Z Post job cleanup.
+2026-12-17T15:29:10.9448132Z [command]/usr/bin/git version
+2026-12-17T15:29:10.9480054Z git version 2.56.1
+2026-12-17T15:29:10.9504731Z Temporarily overriding HOME='/home/runner/work/_temp/9112e86f-8b7c-47eb-857a-5530b21739f5' before making global git config changes
+2026-12-17T15:29:10.9505286Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T15:29:10.9508241Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/DATN_TRANANHQUAN_2251162125/DATN_TRANANHQUAN_2251162125
+2026-12-17T15:29:10.9546081Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T15:29:10.9575022Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T15:29:10.9822284Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T15:29:10.9860871Z http.https://github.com/.extraheader
+2026-12-17T15:29:10.9878133Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-17T15:29:10.9914661Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T15:29:11.0168068Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T15:29:11.0196516Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T15:29:11.0506303Z Print service container logs: 90b5a4e021d64d06b4e5c45a34ee55b3_postgres16_27e964
+2026-12-17T15:29:11.0509336Z ##[command]/usr/bin/docker logs --details 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:29:11.0613334Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-17T15:29:11.0613679Z  This user must also own the server process.
+2026-12-17T15:29:11.0613918Z  
+2026-12-17T15:29:11.0615325Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-17T15:29:11.0615592Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-17T15:29:11.0631512Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-17T15:29:11.0631869Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-17T15:29:11.0632974Z  2026-12-17 15:28:42.952 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17T15:29:11.0633338Z  The default text search configuration will be set to "english".
+2026-12-17T15:29:11.0633746Z  2026-12-17 15:28:42.953 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-17T15:29:11.0633951Z  
+2026-12-17T15:29:11.0634291Z  2026-12-17 15:28:42.953 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-17T15:29:11.0634599Z  Data page checksums are disabled.
+2026-12-17T15:29:11.0635033Z  2026-12-17 15:28:42.953 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17T15:29:11.0635377Z  2026-12-17 15:28:42.956 UTC [64] LOG:  database system was shut down at 2026-12-17 15:28:42 UTC
+2026-12-17T15:29:11.0635661Z  2026-12-17 15:28:42.959 UTC [1] LOG:  database system is ready to accept connections
+2026-12-17T15:29:11.0635891Z  
+2026-12-17T15:29:11.0636064Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-12-17T15:29:11.0636290Z  creating subdirectories ... ok
+2026-12-17T15:29:11.0636474Z  selecting dynamic shared memory implementation ... posix
+2026-12-17T15:29:11.0636664Z  selecting default max_connections ... 100
+2026-12-17T15:29:11.0636829Z  selecting default shared_buffers ... 128MB
+2026-12-17T15:29:11.0637014Z  selecting default time zone ... Etc/UTC
+2026-12-17T15:29:11.0637170Z  creating configuration files ... ok
+2026-12-17T15:29:11.0637322Z  running bootstrap script ... ok
+2026-12-17T15:29:11.0637489Z  performing post-bootstrap initialization ... ok
+2026-12-17T15:29:11.0637660Z  syncing data to disk ... ok
+2026-12-17T15:29:11.0637786Z  
+2026-12-17T15:29:11.0637884Z  
+2026-12-17T15:29:11.0638017Z  Success. You can now start the database server using:
+2026-12-17T15:29:11.0638177Z  
+2026-12-17T15:29:11.0638311Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-12-17T15:29:11.0638474Z  
+2026-12-17T15:29:11.0638819Z  waiting for server to start....2026-12-17 15:28:42.572 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17T15:29:11.0639273Z  2026-12-17 15:28:42.572 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17T15:29:11.0639573Z  2026-12-17 15:28:42.574 UTC [51] LOG:  database system was shut down at 2026-12-17 15:28:42 UTC
+2026-12-17T15:29:11.0639840Z  2026-12-17 15:28:42.577 UTC [48] LOG:  database system is ready to accept connections
+2026-12-17T15:29:11.0640040Z   done
+2026-12-17T15:29:11.0640144Z  server started
+2026-12-17T15:29:11.0640260Z  CREATE DATABASE
+2026-12-17T15:29:11.0640369Z  
+2026-12-17T15:29:11.0640465Z  
+2026-12-17T15:29:11.0640643Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-17T15:29:11.0640854Z  
+2026-12-17T15:29:11.0641050Z  waiting for server to shut down...2026-12-17 15:28:42.736 UTC [48] LOG:  received fast shutdown request
+2026-12-17T15:29:11.0641575Z  .2026-12-17 15:28:42.737 UTC [48] LOG:  aborting any active transactions
+2026-12-17T15:29:11.0641878Z  2026-12-17 15:28:42.739 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-17T15:29:11.0642294Z  2026-12-17 15:28:42.739 UTC [49] LOG:  shutting down
+2026-12-17T15:29:11.0642508Z  2026-12-17 15:28:42.739 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-17T15:29:11.0643074Z  2026-12-17 15:28:42.837 UTC [49] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.086 s, sync=0.011 s, total=0.098 s; sync files=301, longest=0.010 s, average=0.001 s; distance=4346 kB, estimate=4346 kB; lsn=0/1943088, redo lsn=0/1943088
+2026-12-17T15:29:11.0643735Z  2026-12-17 15:28:42.843 UTC [48] LOG:  database system is shut down
+2026-12-17T15:29:11.0643915Z   done
+2026-12-17T15:29:11.0644023Z  server stopped
+2026-12-17T15:29:11.0644137Z  
+2026-12-17T15:29:11.0644269Z  PostgreSQL init process complete; ready for start up.
+2026-12-17T15:29:11.0644440Z  
+2026-12-17T15:29:11.0648215Z Stop and remove container: 90b5a4e021d64d06b4e5c45a34ee55b3_postgres16_27e964
+2026-12-17T15:29:11.0651305Z ##[command]/usr/bin/docker rm --force 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:29:16.0350357Z 6d1848d57ea5b9838cd1e749ef1ec23fd72f0d553f9578fb282644716ddcd2b2
+2026-12-17T15:29:16.0380509Z Remove container network: github_network_49ee8cfbde0e4a129bdbf3997e0f396d
+2026-12-17T15:29:16.0383320Z ##[command]/usr/bin/docker network rm github_network_49ee8cfbde0e4a129bdbf3997e0f396d
+2026-12-17T15:29:16.0852969Z github_network_49ee8cfbde0e4a129bdbf3997e0f396d
+2026-12-17T15:29:16.0910043Z Cleaning up orphan processes
+2026-12-17T15:29:16.1188138Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
