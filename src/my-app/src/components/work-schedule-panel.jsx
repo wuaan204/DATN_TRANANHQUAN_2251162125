@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { STANDARD_TIME_SLOTS, useAppContext } from "../context/AppContext";
 import {
+  extractYmd,
   formatDateToDDMMYYYY,
-  formatDateToYYYYMMDD,
+  getVietnamTodayYmd,
   parseYMDToLocalDate,
   resolveDisplayDayInfo,
 } from "../utils/dateHelper";
@@ -27,10 +28,8 @@ export default function WorkSchedulePanel() {
   const [saveError, setSaveError] = useState("");
   const [saveNotice, setSaveNotice] = useState("");
 
-  // Form chặn ngày / khung giờ đột xuất
-  const [blockDate, setBlockDate] = useState(
-    formatDateToYYYYMMDD(new Date())
-  );
+  // Form chặn ngày / khung giờ đột xuất (ngày mặc định theo giờ Việt Nam)
+  const [blockDate, setBlockDate] = useState(getVietnamTodayYmd());
   const [blockTime, setBlockTime] = useState("ALL");
   const [blockReason, setBlockReason] = useState("");
   const [isBlocking, setIsBlocking] = useState(false);
@@ -401,7 +400,9 @@ export default function WorkSchedulePanel() {
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-amber-800">
-                    {resolveDisplayDayInfo(slot.normalizedDate)}
+                    {resolveDisplayDayInfo(
+                      extractYmd(slot.blockedDate) || slot.normalizedDate
+                    )}
                   </p>
                   <p className="text-[11px] text-amber-700 mt-0.5">
                     {slot.time === "ALL" ? "Cả ngày" : slot.time}

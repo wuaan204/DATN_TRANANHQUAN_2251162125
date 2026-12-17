@@ -13,5 +13,31 @@ export const STANDARD_TIME_SLOTS = [
   '19:30 - 20:30',
 ];
 
+// Trạng thái nghiệp vụ buổi tập (giá trị hiển thị/API tương thích hiện tại)
+export const SESSION_STATUS = {
+  SCHEDULED: 'Sắp tới',
+  COMPLETED: 'Đã hoàn thành',
+  CANCELLED: 'Đã hủy',
+  ABSENT: 'Vắng mặt',
+} as const;
+
+// Trạng thái nhắc lịch tách riêng khỏi trạng thái nghiệp vụ
+export const REMINDER_STATUS = {
+  NOT_REMINDED: 'Chưa nhắc',
+  REMINDED: 'Đã nhắc',
+} as const;
+
+// Giá trị legacy chỉ dùng để đọc/tương thích dữ liệu cũ; không ghi mới.
+export const LEGACY_REMINDER_STATUS = 'Cần nhắc lịch';
+
+// Các trạng thái cũ được coi là còn đang lên lịch (gồm legacy Cần nhắc lịch)
+export const SCHEDULED_COMPAT_STATUSES = [
+  SESSION_STATUS.SCHEDULED,
+  LEGACY_REMINDER_STATUS,
+];
+
 // Các trạng thái được coi là "không còn chiếm khung giờ"
-export const INACTIVE_SESSION_STATUSES = ['Đã hủy', 'Vắng mặt'];
+export const INACTIVE_SESSION_STATUSES = [
+  SESSION_STATUS.CANCELLED,
+  SESSION_STATUS.ABSENT,
+];

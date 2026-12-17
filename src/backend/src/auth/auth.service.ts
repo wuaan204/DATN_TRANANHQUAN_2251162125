@@ -13,6 +13,10 @@ import { compare } from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import type { JwtUser, UserRole } from './auth.types';
 import { LoginDto } from './dto/login.dto';
+import { normalizePhone } from '../common/phone';
+
+const INVALID_CREDENTIALS_MESSAGE =
+  'Số điện thoại hoặc mật khẩu không đúng';
 
 @Injectable()
 export class AuthService {
@@ -23,33 +27,62 @@ export class AuthService {
 
   // Đăng nhập bằng SĐT + mật khẩu, trả về JWT sống 7 ngày
   async login(dto: LoginDto) {
-    // Lấy kèm hồ sơ học viên để kiểm tra tài khoản có bị tạm khóa không
+    if (
+      !dto ||
+      typeof dto.phone !== 'string' ||
+      typeof dto.password !== 'string' ||
+      !dto.password
+    ) {
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+    }
+
+    let normalizedPhone: string;
+    try {
+      normalizedPhone = normalizePhone(dto.phone);
+    } catch {
+      // Không tiết lộ tài khoản có tồn tại hay không
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { phone: dto.phone },
+      where: { phone: normalizedPhone },
       include: { client: true },
     });
 
     // Không báo rõ "sai SĐT" hay "sai mật khẩu" để tránh dò tài khoản
     if (!user) {
-      throw new UnauthorizedException('Số điện thoại hoặc mật khẩu không đúng');
-    }
-
-    // Học viên bị PT lưu trữ (isArchived) thì không cho đăng nhập
-    if (user.role === 'CLIENT' && user.client?.isArchived === true) {
-      throw new ForbiddenException('Tài khoản học viên đã bị tạm khóa');
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
     const isPasswordValid = await compare(dto.password, user.passwordHash);
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Số điện thoại hoặc mật khẩu không đúng');
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
-    // Payload gọn nhẹ: đủ để phân quyền và xác định chủ sở hữu dữ liệu
+    if (user.role !== 'PT' && user.role !== 'CLIENT') {
+      throw new ForbiddenException('Vai trò tài khoản không hợp lệ');
+    }
+
+    if (user.role === 'CLIENT') {
+      if (!user.clientId || !user.client || user.client.id !== user.clientId) {
+        throw new ForbiddenException(
+          'Tài khoản học viên chưa liên kết hồ sơ hợp lệ',
+        );
+      }
+      if (user.client.isArchived) {
+        throw new ForbiddenException('Tài khoản học viên đã bị tạm khóa');
+      }
+      // Không chặn học viên Tạm nghỉ / Hết hạn đăng nhập.
+    } else if (user.clientId != null) {
+      throw new ForbiddenException('Tài khoản PT không được liên kết hồ sơ học viên');
+    }
+
+    // Payload gọn nhẹ: đủ để định danh; guard vẫn kiểm tra lại DB mỗi request
     const payload = {
       sub: user.id,
       phone: user.phone,
       role: user.role as UserRole,
-      clientId: user.clientId,
+      clientId: user.role === 'CLIENT' ? user.clientId : null,
       name: user.name,
     };
 
@@ -60,14 +93,13 @@ export class AuthService {
         phone: user.phone,
         name: user.name,
         role: user.role,
-        clientId: user.clientId,
+        clientId: user.role === 'CLIENT' ? user.clientId : null,
       },
     };
   }
 
   // Trả hồ sơ của chính người đang đăng nhập (req.user do JwtAuthGuard gắn)
   async getMe(currentUser: JwtUser) {
-    // CLIENT: đọc thêm tiến độ gói tập mới nhất từ database
     if (currentUser.role === 'CLIENT') {
       if (!currentUser.clientId) {
         throw new ForbiddenException('Tài khoản chưa liên kết hồ sơ học viên');
@@ -91,11 +123,13 @@ export class AuthService {
       if (!client) {
         throw new NotFoundException('Không tìm thấy hồ sơ học viên');
       }
+      if (client.isArchived) {
+        throw new UnauthorizedException('Phiên đăng nhập không còn hợp lệ');
+      }
 
       return { ...currentUser, client };
     }
 
-    // PT: không gắn hồ sơ học viên
     return { ...currentUser, client: null };
   }
 }

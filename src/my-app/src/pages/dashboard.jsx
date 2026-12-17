@@ -1,5 +1,5 @@
 import { Page, Text, Avatar, Button, useNavigate } from "zmp-ui";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BackButton } from "../components/icons";
 import {
   useAppContext,
@@ -7,6 +7,17 @@ import {
   markForwardNavigation,
 } from "../context/AppContext";
 import { saveScroll, restoreScroll, resetScroll } from "../utils/scroll";
+import {
+  extractYmd,
+  formatInstantDateVn,
+  formatZaloTimeLabel,
+  getSessionDateYmd,
+  getVietnamTodayYmd,
+} from "../utils/dateHelper";
+import {
+  normalizeSessionStatus,
+  SESSION_STATUS,
+} from "../utils/sessionStatus";
 
 // Icon SVG cho 4 thẻ thống kê
 const SvgUsers = () => (
@@ -30,27 +41,30 @@ const SvgChart = () => (
   </svg>
 );
 
-// Dữ liệu mẫu cho 4 thẻ thống kê
-// (riêng thẻ "Tổng học viên" sẽ lấy số thật từ Context để đúng khi demo 500 học viên)
+// Cấu hình 4 thẻ thống kê; số liệu thật luôn lấy từ backend /api/dashboard
 const stats = [
-  { label: "Tổng học viên",     value: "0",   color: "text-blue-600",   bg: "bg-blue-50",   SvgIcon: SvgUsers },
-  { label: "Đi tập tuần này",   value: "28",  color: "text-green-600",  bg: "bg-green-50",  SvgIcon: SvgCheckCircle },
-  { label: "Buổi dạy tuần này", value: "67",  color: "text-purple-600", bg: "bg-purple-50", SvgIcon: SvgCalendar },
-  { label: "Bản ghi InBody",    value: "156", color: "text-orange-600", bg: "bg-orange-50", SvgIcon: SvgChart },
+  { label: "Tổng học viên", value: "0", color: "text-blue-600", bg: "bg-blue-50", SvgIcon: SvgUsers },
+  { label: "Đang tập", value: "0", color: "text-green-600", bg: "bg-green-50", SvgIcon: SvgCheckCircle },
+  { label: "Buổi dạy tuần này", value: "0", color: "text-purple-600", bg: "bg-purple-50", SvgIcon: SvgCalendar },
+  { label: "Bản ghi InBody", value: "0", color: "text-orange-600", bg: "bg-orange-50", SvgIcon: SvgChart },
 ];
 
-// Màu badge trạng thái cho buổi tập hôm nay
+// Màu badge trạng thái cho buổi tập hôm nay (trạng thái legacy được chuẩn hóa khi đọc)
 function getSessionStatusClass(status) {
-  if (status === "Cần nhắc lịch") return "bg-amber-100 text-amber-800 border-amber-200";
-  if (status === "Đã hoàn thành") return "bg-green-100 text-green-800 border-green-200";
-  if (status === "Vắng mặt") return "bg-slate-100 text-slate-600 border-slate-200";
-  if (status === "Đã hủy") return "bg-red-50 text-red-700 border-red-200";
+  const normalized = normalizeSessionStatus(status);
+  if (normalized === SESSION_STATUS.COMPLETED)
+    return "bg-green-100 text-green-800 border-green-200";
+  if (normalized === SESSION_STATUS.ABSENT)
+    return "bg-slate-100 text-slate-600 border-slate-200";
+  if (normalized === SESSION_STATUS.CANCELLED)
+    return "bg-red-50 text-red-700 border-red-200";
   return "bg-blue-100 text-blue-800 border-blue-200";
 }
 
-// Ngày dạng 12/10/2026
+// Ngày dạng 12/10/2026 theo giờ Việt Nam
 function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString("vi-VN");
+  if (!dateStr) return "--";
+  return formatInstantDateVn(dateStr) || "--";
 }
 
 // Thẻ 1 chỉ số thống kê
@@ -103,7 +117,9 @@ function InactiveClientCard({ client, onClick, onContactZalo }) {
         <p className="text-xs text-slate-500 truncate mt-1">
           {client.lastZaloMessage || "Chưa có tin nhắn Zalo gần đây"}
         </p>
-        <p className="text-[10px] text-slate-400 mt-0.5">{client.lastZaloTime}</p>
+        <p className="text-[10px] text-slate-400 mt-0.5">
+          {formatZaloTimeLabel(client.lastZaloTime)}
+        </p>
       </div>
 
       {/* Thao tác nhanh: mở Zalo hoặc xem chi tiết */}
@@ -182,10 +198,14 @@ export function DashboardClientDetail() {
     selectedInactiveClient: client,
     setSelectedClient,
     contactClientViaZalo,
+    confirmClientContact,
   } = useAppContext();
 
   // Scroll ref riêng biệt cho màn hình này
   const scrollRef = useRef(null);
+  // Xác nhận liên hệ theo zaloRevision đang xem
+  const [isConfirmingContact, setIsConfirmingContact] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   // Màn hình chi tiết luôn bắt đầu từ đầu trang (scrollTop = 0)
   useEffect(() => {
@@ -193,6 +213,21 @@ export function DashboardClientDetail() {
       scrollRef.current.scrollTop = 0;
     }
   }, []);
+
+  const handleConfirmContact = async () => {
+    if (!client || isConfirmingContact) return;
+    try {
+      setContactError("");
+      setIsConfirmingContact(true);
+      await confirmClientContact(client.id, client.zaloRevision);
+    } catch (error) {
+      setContactError(
+        error.message || "Không thể xác nhận liên hệ. Vui lòng tải lại dữ liệu."
+      );
+    } finally {
+      setIsConfirmingContact(false);
+    }
+  };
 
   // Bấm "Xem hồ sơ đầy đủ": chọn đúng học viên trong Context rồi mở thẳng hồ sơ
   const handleViewFullProfile = () => {
@@ -293,13 +328,29 @@ export function DashboardClientDetail() {
             </div>
           </div>
 
-          {/* Tin nhắn Zalo gần nhất */}
+          {/* Yêu cầu liên hệ Zalo gần nhất */}
           {client.lastZaloMessage && (
             <div>
-              <Text className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Tin nhắn Zalo gần nhất</Text>
+              <Text className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Yêu cầu liên hệ gần nhất</Text>
               <div className={`rounded-xl p-3 border ${client.hasUnreadZalo ? "bg-blue-50 border-blue-300" : "bg-slate-50 border-slate-200"}`}>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                      client.hasUnreadZalo
+                        ? "bg-amber-50 text-amber-700 border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    }`}
+                  >
+                    {client.hasUnreadZalo ? "Đang chờ liên hệ" : "Đã xác nhận liên hệ"}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-500">
+                    Yêu cầu #{client.zaloRevision ?? 0}
+                  </span>
+                </div>
                 <Text className="text-xs text-blue-900 leading-relaxed">{client.lastZaloMessage}</Text>
-                <Text className="text-[11px] text-gray-500 mt-1 block">{client.lastZaloTime}</Text>
+                <Text className="text-[11px] text-gray-500 mt-1 block">
+                  {formatZaloTimeLabel(client.lastZaloTime)}
+                </Text>
               </div>
             </div>
           )}
@@ -317,10 +368,15 @@ export function DashboardClientDetail() {
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons: mở Zalo và xác nhận liên hệ là hai hành động độc lập */}
         <div className="flex flex-col gap-2 pt-1">
+          {contactError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
+              {contactError}
+            </div>
+          )}
           {/* Thẻ <a> thật để iOS/Zalo WebView mở link Zalo ngay khi chạm.
-              Không gọi e.preventDefault() để Universal Link hoạt động */}
+              Chỉ mở Zalo, không tự động xác nhận liên hệ */}
           <a
             href={"https://zalo.me/" + cleanPhone}
             target="_blank"
@@ -328,8 +384,22 @@ export function DashboardClientDetail() {
             className="w-full py-2.5 px-4 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center text-center no-underline"
             onClick={() => contactClientViaZalo(client.id, client.phone)}
           >
-            Đã liên hệ qua Zalo
+            Mở Zalo
           </a>
+          {client.hasUnreadZalo && (
+            <button
+              type="button"
+              onClick={handleConfirmContact}
+              disabled={isConfirmingContact}
+              className={`w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center text-center ${
+                isConfirmingContact
+                  ? "bg-emerald-300"
+                  : "bg-emerald-600 active:bg-emerald-700"
+              }`}
+            >
+              {isConfirmingContact ? "Đang xác nhận..." : "Xác nhận đã liên hệ"}
+            </button>
+          )}
           <Button variant="secondary" className="inline-flex items-center justify-center text-center w-full" onClick={handleViewFullProfile}>
             Xem hồ sơ đầy đủ
           </Button>
@@ -381,6 +451,12 @@ function DashboardPage() {
       ? dashboard.unreadZaloCount
       : unreadClients.length;
 
+  // Yêu cầu liên hệ mới nhất theo lastZaloTime từ backend
+  const latestContactRequest =
+    dashboard && Array.isArray(dashboard.contactRequests)
+      ? dashboard.contactRequests[0] || null
+      : null;
+
   // Số yêu cầu đổi lịch đang chờ PT duyệt (lấy từ /api/dashboard)
   const pendingRescheduleCount =
     dashboard && typeof dashboard.pendingRescheduleCount === "number"
@@ -388,16 +464,17 @@ function DashboardPage() {
       : rescheduleRequests.filter((request) => request.status === "PENDING")
           .length;
 
-  // 5 học viên "Đang tập" vắng mặt lâu nhất (từ 7 ngày) - giống điều kiện backend
-  const inactiveClients = clients
-    .filter((c) => c.status === "Đang tập" && c.inactiveDays >= 7)
-    .sort((a, b) => b.inactiveDays - a.inactiveDays)
-    .slice(0, 5);
+  // 5 học viên "Đang tập" chưa tập lâu nhất (từ 7 ngày) - ưu tiên backend
+  const inactiveSource =
+    dashboard && Array.isArray(dashboard.inactiveClients)
+      ? dashboard.inactiveClients
+      : clients
+          .filter((c) => c.status === "Đang tập" && c.inactiveDays >= 7)
+          .sort((a, b) => b.inactiveDays - a.inactiveDays);
+  const inactiveClients = [...inactiveSource].slice(0, 5);
 
   // Số liệu tổng hợp nhanh cho cột hoạt động bên phải
-  const inactiveCount = clients.filter(
-    (c) => c.status === "Đang tập" && c.inactiveDays >= 7
-  ).length;
+  const inactiveCount = inactiveSource.length;
   const lowSessionCount = clients.filter((c) => {
     const remaining = c.packageTotal - c.packageUsed;
     return remaining <= 3 && remaining > 0;
@@ -461,14 +538,21 @@ function DashboardPage() {
   };
 
   // Lịch tập hôm nay: ưu tiên dữ liệu tổng hợp sẵn từ /api/dashboard
+  const todayYmd = getVietnamTodayYmd();
   const todaySessions = (
     dashboard && Array.isArray(dashboard.todaySessions)
       ? dashboard.todaySessions
       : sessions.filter(
           (session) =>
-            session.dateLabel === "Hôm nay" && session.status !== "Đã hủy"
+            (getSessionDateYmd(session) || extractYmd(session.date)) ===
+              todayYmd &&
+            normalizeSessionStatus(session.status) !== SESSION_STATUS.CANCELLED
         )
   )
+    .map((session) => ({
+      ...session,
+      status: normalizeSessionStatus(session.status),
+    }))
     .slice()
     .sort((a, b) =>
       String(a.time || "").localeCompare(String(b.time || ""))
@@ -522,9 +606,16 @@ function DashboardPage() {
                 <span className="block text-sm font-bold text-blue-800">
                   {unreadCount} học viên đang chờ PT trả lời Zalo
                 </span>
-                <span className="block text-xs text-blue-700 mt-0.5">
-                  Học viên có tin nhắn mới luôn nằm đầu danh sách ưu tiên
-                </span>
+                {latestContactRequest ? (
+                  <span className="block text-xs text-blue-700 mt-0.5">
+                    Mới nhất: {latestContactRequest.name} · “{latestContactRequest.lastZaloMessage}” ·{" "}
+                    {formatZaloTimeLabel(latestContactRequest.lastZaloTime)} · Yêu cầu #{latestContactRequest.zaloRevision}
+                  </span>
+                ) : (
+                  <span className="block text-xs text-blue-700 mt-0.5">
+                    Học viên có tin nhắn mới luôn nằm đầu danh sách ưu tiên
+                  </span>
+                )}
               </span>
               <span className="inline-flex items-center justify-center text-center px-4 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold shrink-0">
                 Mở danh sách chờ phản hồi

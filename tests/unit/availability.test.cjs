@@ -12,9 +12,16 @@ const {
 } = require("../helpers/backend.cjs");
 
 const {
-  buildSlotAvailability,
-  assertSlotBookable,
+  buildSlotAvailability: rawBuildSlotAvailability,
+  assertSlotBookable: rawAssertSlotBookable,
 } = loadBackend("sessions/slot-availability.js");
+
+// Clock cố định trước DATE để test không phụ thuộc ngày chạy thực tế.
+const NOW = new Date("2026-12-20T00:00:00.000Z");
+const buildSlotAvailability = (prisma, dateLabel, role, excludeSessionId) =>
+  rawBuildSlotAvailability(prisma, dateLabel, role, excludeSessionId, NOW);
+const assertSlotBookable = (prisma, dateLabel, time, role, excludeSessionId) =>
+  rawAssertSlotBookable(prisma, dateLabel, time, role, excludeSessionId, NOW);
 
 const DATE = "25/12/2026"; // Thứ Sáu, dayOfWeek = 5
 
@@ -107,7 +114,9 @@ test("Chặn 1 khung giờ chỉ ảnh hưởng đúng khung đó", async () => 
 
   assert.equal(blocked.length, 1);
   assert.equal(blocked[0].time, "18:00 - 19:00");
-  assert.equal(blocked[0].blockedSlotId, 9);
+  // CLIENT chỉ nhận lý do an toàn, không lộ ID/lý do nội bộ
+  assert.equal(blocked[0].unavailableReason, "PT đã chặn giờ");
+  assert.equal(blocked[0].blockedSlotId, null);
 });
 
 test("Ưu tiên: ngày nghỉ thắng cả chặn giờ và buổi đã đặt", async () => {
@@ -159,30 +168,40 @@ test("PT thấy tên người đã đặt, CLIENT chỉ thấy 'Đã có lịch'
 
   assert.equal(ptSlot.bookedBy, "Nguyễn Văn Bí Mật");
   assert.equal(clientSlot.bookedBy, "Đã có lịch");
+  assert.equal(clientSlot.sessionId, null);
   assert.ok(!JSON.stringify(client).includes("Nguyễn Văn Bí Mật"));
   assert.equal(ptSlot.sessionId, 42);
 });
 
-test("Truy vấn buổi tập bỏ qua buổi đã hủy/vắng và buổi đang đổi", async () => {
+test("Truy vấn buổi tập dùng ngày chuẩn, bỏ qua buổi đã hủy/vắng và buổi đang đổi", async () => {
+  const { toPrismaDate } = loadBackend("sessions/date-utils.js");
   const { prisma, calls } = makePrisma();
   await buildSlotAvailability(prisma, DATE, "PT", 123);
 
-  assert.deepEqual(calls.sessionFindMany.where.status, {
-    notIn: ["Đã hủy", "Vắng mặt"],
-  });
+  assert.equal(calls.sessionFindMany.where.status, "Sắp tới");
   assert.equal(calls.sessionFindMany.where.id.not, 123);
-  assert.deepEqual(calls.sessionFindMany.where.dateLabel.in, [DATE]);
+  assert.equal(
+    calls.sessionFindMany.where.sessionDateCanonical.getTime(),
+    toPrismaDate("2026-12-25").getTime()
+  );
+  assert.equal(calls.blockedFindMany.where.blockedDate.getTime(), toPrismaDate("2026-12-25").getTime());
 });
 
-test("Chặn ngày 'Hôm nay' khớp cả nhãn ngày cụ thể", async () => {
-  const { getVietnamToday } = loadBackend("sessions/date-utils.js");
-  const today = getVietnamToday();
+test("Chặn ngày 'Hôm nay' dùng ngày chuẩn theo múi giờ Việt Nam", async () => {
+  const { getVietnamTodayYmd, toPrismaDate } = loadBackend("sessions/date-utils.js");
+  const todayYmd = getVietnamTodayYmd(NOW);
   const { prisma, calls } = makePrisma();
 
   await buildSlotAvailability(prisma, "Hôm nay", "PT");
 
-  assert.ok(calls.sessionFindMany.where.dateLabel.in.includes(today));
-  assert.ok(calls.sessionFindMany.where.dateLabel.in.includes("Hôm nay"));
+  assert.equal(
+    calls.sessionFindMany.where.sessionDateCanonical.getTime(),
+    toPrismaDate(todayYmd).getTime()
+  );
+  assert.equal(
+    calls.blockedFindMany.where.blockedDate.getTime(),
+    toPrismaDate(todayYmd).getTime()
+  );
 });
 
 test("assertSlotBookable cho qua khung giờ trống", async () => {

@@ -5,11 +5,27 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pt_test
+          POSTGRES_PASSWORD: pt_test
+          POSTGRES_DB: pt_manager_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U pt_test -d pt_manager_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     env:
-      DATABASE_URL: postgresql://user:password@localhost:5432/ci_placeholder
+      # Disposable PostgreSQL service only; never use real Neon/application credentials in CI.
+      DATABASE_URL: postgresql://pt_test:pt_test@localhost:5432/pt_manager_test?schema=public
+      TEST_DATABASE_URL: postgresql://pt_test:pt_test@localhost:5432/pt_manager_test?schema=public
+      TEST_DATABASE_NAME: pt_manager_test
+      TEST_DB_CONFIRM: PT_MANAGER_TEST
+      JWT_SECRET: ci-only-test-jwt-secret-not-for-production-2026
     steps:
       - uses: actions/checkout@v4
 
@@ -19,16 +35,37 @@ jobs:
           cache: 'npm'
           cache-dependency-path: src/backend/package-lock.json
 
-      - name: Cài dependency backend
+      - name: Install backend dependencies
+        working-directory: src/backend
         run: npm ci
 
-      - name: Sinh Prisma Client (không cần database thật)
+      - name: Generate Prisma Client
+        working-directory: src/backend
         run: npx prisma generate
 
+      - name: Apply migrations on disposable test PostgreSQL
+        working-directory: src/backend
+        run: npx prisma migrate deploy
+
       - name: Build backend
+        working-directory: src/backend
         run: npm run build
 
-      - name: Chạy test tự động trên mã đã build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/my-app/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: src/my-app
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: src/my-app
+        run: npm run build
+
+      - name: Run full automated tests (real PostgreSQL + HTTP)
         working-directory: .
         run: |
           node --test --test-reporter=tap $(find tests -name '*.test.cjs' -print)

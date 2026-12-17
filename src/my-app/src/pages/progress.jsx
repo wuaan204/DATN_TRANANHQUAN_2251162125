@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { BackButton } from "../components/icons";
 import { useAppContext, markForwardNavigation } from "../context/AppContext";
 import { saveScroll, restoreScroll } from "../utils/scroll";
+import { getVietnamTodayYmd } from "../utils/dateHelper";
 
 // ============================================
 // Dữ liệu học viên + lịch sử đo InBody nằm trong src/context/AppContext.jsx
@@ -68,10 +69,7 @@ function vnDateToIso(dateStr) {
 }
 
 function todayIso() {
-  const now = new Date();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${m}-${d}`;
+  return getVietnamTodayYmd();
 }
 
 function shortDate(dateStr) {
@@ -97,14 +95,6 @@ function deltaOf(latestRecord, oldestRecord, key) {
 function formatDelta(delta, unit) {
   const sign = delta > 0 ? "+" : "";
   return `${sign}${delta.toFixed(1)} ${unit}`;
-}
-
-// Hiển thị chỉ số có thể thiếu (backend chỉ lưu 4 chỉ số lõi của InBody)
-function displayMetric(value, unit = "", decimals = 1) {
-  if (value === undefined || value === null || value === "") return "--";
-  const num = Number(value);
-  if (Number.isNaN(num)) return "--";
-  return `${num.toFixed(decimals)}${unit ? " " + unit : ""}`;
 }
 
 function deltaBadgeClass(metric, delta) {
@@ -289,13 +279,12 @@ function TrendChart({ recordsAsc }) {
 // CARD LỊCH SỬ ĐO
 // ============================================
 function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
-  const [showDetails, setShowDetails] = useState(false);
-
   // Trạng thái sửa / xác nhận xóa ngay trong thẻ
   const [isEditing, setIsEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editForm, setEditForm] = useState({
     dateIso: vnDateToIso(record.date),
     weight: String(record.weight ?? ""),
@@ -329,6 +318,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
   // Validate số liệu rồi gọi PATCH /api/inbody/:id qua Context
   const handleSave = async (e) => {
     e.preventDefault();
+    if (saving) return;
     const weight = Number(editForm.weight);
     const pbf = Number(editForm.pbf);
     const smm = Number(editForm.smm);
@@ -338,19 +328,19 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
       setEditError("Vui lòng chọn ngày đo.");
       return;
     }
-    if (!(weight > 0)) {
-      setEditError("Cân nặng phải lớn hơn 0.");
+    if (!Number.isFinite(weight) || !(weight > 0)) {
+      setEditError("Cân nặng phải là số hợp lệ lớn hơn 0.");
       return;
     }
-    if (!(pbf >= 1 && pbf <= 100)) {
-      setEditError("Tỷ lệ mỡ phải trong khoảng 1 - 100%.");
+    if (!Number.isFinite(pbf) || !(pbf >= 0 && pbf <= 100)) {
+      setEditError("Tỷ lệ mỡ phải trong khoảng 0 - 100%.");
       return;
     }
-    if (!(smm > 0)) {
+    if (!Number.isFinite(smm) || !(smm > 0)) {
       setEditError("Khối lượng cơ xương phải lớn hơn 0.");
       return;
     }
-    if (!(bmi > 0)) {
+    if (!Number.isFinite(bmi) || !(bmi > 0)) {
       setEditError("BMI phải lớn hơn 0.");
       return;
     }
@@ -374,6 +364,20 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (isDeleting) return;
+    try {
+      setIsDeleting(true);
+      setEditError("");
+      await onDelete(record.id);
+      setConfirmDelete(false);
+    } catch (error) {
+      setEditError(error.message || "Không thể xóa bản ghi InBody.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
       {/* Header: ngày đo + điểm InBody + nút Sửa/Xóa */}
@@ -388,11 +392,6 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
           )}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          {record.inbodyScore !== undefined && record.inbodyScore !== null && (
-            <span className="inline-flex items-center justify-center text-center whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Điểm {record.inbodyScore}
-            </span>
-          )}
           {!isEditing && (
             <>
               <button
@@ -423,14 +422,18 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={() => onDelete(record.id)}
-              className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              className={`inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold ${
+                isDeleting ? "bg-red-300" : "bg-red-600"
+              }`}
             >
-              Xóa
+              {isDeleting ? "Đang xóa..." : "Xóa"}
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
+              disabled={isDeleting}
               className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
             >
               Hủy
@@ -471,7 +474,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
                 type="number"
                 inputMode="decimal"
                 step="0.1"
-                min="1"
+                min="0"
                 max="100"
                 value={editForm.pbf}
                 onChange={(e) => setEditField("pbf", e.target.value)}
@@ -540,46 +543,13 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
         </form>
       ) : (
         <>
-          {/* Nhóm 1: 3 chỉ số cơ bản */}
-          <div className="grid grid-cols-3 gap-2 mt-3">
+          {/* Chỉ hiển thị các chỉ số lõi thực sự được lưu trong CSDL */}
+          <div className="grid grid-cols-2 gap-2 mt-3">
             <MiniMetric label="Cân nặng" value={`${Number(record.weight).toFixed(1)} kg`} tone="blue" />
             <MiniMetric label="Cơ xương" value={`${Number(record.smm).toFixed(1)} kg`} tone="emerald" />
             <MiniMetric label="Tỷ lệ mỡ" value={`${Number(record.pbf).toFixed(1)} %`} tone="amber" />
-          </div>
-
-          {/* Nhóm 2: chỉ số chuyển hóa nhanh */}
-          <div className="grid grid-cols-3 gap-2 mt-2">
             <MiniMetric label="BMI" value={Number(record.bmi).toFixed(1)} />
-            <MiniMetric
-              label="Mỡ nội tạng"
-              value={record.visceralFat != null ? `Cấp ${record.visceralFat}` : "--"}
-            />
-            <MiniMetric label="BMR" value={displayMetric(record.bmr, "kcal", 0)} />
           </div>
-
-          {/* Nhóm 3: chi tiết mở rộng */}
-          {showDetails && (
-            <>
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                <MiniMetric label="Khối lượng mỡ" value={displayMetric(record.bodyFatMass, "kg")} />
-                <MiniMetric label="Nước (TBW)" value={displayMetric(record.tbw, "L")} />
-                <MiniMetric label="Chiều cao" value={record.height ? `${record.height} cm` : "--"} />
-              </div>
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                <MiniMetric label="Vòng eo" value={displayMetric(record.waist, "cm", 0)} />
-                <MiniMetric label="Vòng mông" value={displayMetric(record.hip, "cm", 0)} />
-                <MiniMetric label="Vòng ngực" value={displayMetric(record.chest, "cm", 0)} />
-              </div>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowDetails((prev) => !prev)}
-            className="inline-flex items-center justify-center text-center mt-2 w-full h-8 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 active:bg-slate-100"
-          >
-            {showDetails ? "Thu gọn chỉ số" : "Xem chi tiết chỉ số"}
-          </button>
 
           {record.note && (
             <div className="mt-2.5 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
@@ -631,7 +601,6 @@ export function ProgressAddView() {
       id: null,
       name: "Học viên",
       phone: "",
-      height: "",
     };
 
   // Scroll ref riêng biệt cho màn hình này
@@ -644,22 +613,15 @@ export function ProgressAddView() {
     }
   }, []);
 
-  // Dữ liệu đang nhập trong form
+  // Dữ liệu đang nhập trong form (chỉ các trường được lưu trong CSDL;
+  // height là công cụ hỗ trợ tính BMI và không được lưu lịch sử).
   const [form, setForm] = useState({
     dateIso: todayIso(),
-    height: String(client.height || ""),
+    height: "",
     weight: "",
-    inbodyScore: "",
     smm: "",
-    bodyFatMass: "",
     pbf: "",
-    tbw: "",
     bmi: "",
-    bmr: "",
-    visceralFat: "",
-    waist: "",
-    hip: "",
-    chest: "",
     note: "",
   });
   const [errors, setErrors] = useState({});
@@ -667,6 +629,7 @@ export function ProgressAddView() {
 
   // Lỗi backend khi lưu bản ghi (validation / mất kết nối)
   const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const setField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -688,6 +651,7 @@ export function ProgressAddView() {
   // Lưu bản ghi: chỉ validate các chỉ số cốt lõi mà backend hỗ trợ
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const nextErrors = {};
 
     const height = parseFloat(form.height);
@@ -697,31 +661,36 @@ export function ProgressAddView() {
     const bmi = parseFloat(form.bmi);
 
     if (!form.dateIso) nextErrors.dateIso = "Vui lòng chọn ngày đo";
-    if (!(height > 0)) nextErrors.height = "Nhập chiều cao hợp lệ (> 0)";
-    if (!(weight > 0)) nextErrors.weight = "Nhập cân nặng hợp lệ (> 0)";
-    if (!(smm > 0)) nextErrors.smm = "Nhập khối lượng cơ xương (> 0)";
-    if (!(pbf >= 1) || pbf > 100) nextErrors.pbf = "Tỷ lệ mỡ trong khoảng 1 - 100%";
-    if (!(bmi > 0)) nextErrors.bmi = "Nhập chỉ số BMI hợp lệ";
+    if (String(form.height).trim() !== "" && (!Number.isFinite(height) || !(height > 0))) {
+      nextErrors.height = "Nhập chiều cao hợp lệ (> 0) hoặc để trống";
+    }
+    if (!Number.isFinite(weight) || !(weight > 0)) nextErrors.weight = "Nhập cân nặng hợp lệ (> 0)";
+    if (!Number.isFinite(smm) || !(smm > 0)) nextErrors.smm = "Nhập khối lượng cơ xương (> 0)";
+    if (!Number.isFinite(pbf) || pbf < 0 || pbf > 100) nextErrors.pbf = "Tỷ lệ mỡ trong khoảng 0 - 100%";
+    if (!Number.isFinite(bmi) || !(bmi > 0)) nextErrors.bmi = "Nhập chỉ số BMI hợp lệ";
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     try {
       setSubmitError("");
-      // Chỉ gửi 4 chỉ số lõi + ngày đo + nhận xét lên NestJS
+      setIsSubmitting(true);
+      // Chỉ gửi 4 chỉ số lõi + ngày đo + nhận xét lên NestJS.
+      // Chiều cao chỉ là công cụ tính BMI cục bộ, không gửi/lưu vào lịch sử.
       await addInbodyRecord({
         date: isoToVnDate(form.dateIso),
-        height,
         weight,
         smm,
         pbf,
         bmi,
-        note: form.note.trim() || "Chưa có nhận xét cho lần đo này.",
+        note: form.note.trim(),
       });
       // Lưu xong thì quay lại trang trước (hiệu ứng trượt ngược)
       navigate(-1);
     } catch (error) {
       setSubmitError(error.message || "Không thể lưu bản ghi InBody.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -737,9 +706,9 @@ export function ProgressAddView() {
       <form onSubmit={handleSubmit} className="p-3 sm:p-4 md:px-8 space-y-4">
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
           <p className="text-[11px] text-blue-800 leading-relaxed">
-            Nhập chỉ số từ máy InBody sau buổi đo. Hệ thống lưu các chỉ số cốt lõi
-            (ngày đo, cân nặng, SMM, PBF, BMI, nhận xét); bản ghi mới hiện ngay ở
-            đầu danh sách.
+            Nhập chỉ số từ máy InBody sau buổi đo. Hệ thống lưu ngày đo, cân nặng,
+            SMM, PBF, BMI và nhận xét. Chiều cao chỉ dùng để tính BMI tạm thời,
+            không được lưu vào lịch sử.
           </p>
         </div>
 
@@ -780,7 +749,7 @@ export function ProgressAddView() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <FieldLabel required>Chiều cao (cm)</FieldLabel>
+              <FieldLabel>Chiều cao hỗ trợ tính BMI (cm)</FieldLabel>
               <input
                 type="number"
                 inputMode="decimal"
@@ -791,6 +760,9 @@ export function ProgressAddView() {
                 placeholder="172"
                 className={inputClass}
               />
+              <p className="text-[11px] text-slate-400 mt-1">
+                Không lưu vào lịch sử; chỉ dùng tính BMI.
+              </p>
               {errors.height && <p className="text-[11px] text-red-600 mt-1">{errors.height}</p>}
             </div>
             <div>
@@ -808,27 +780,11 @@ export function ProgressAddView() {
               {errors.weight && <p className="text-[11px] text-red-600 mt-1">{errors.weight}</p>}
             </div>
           </div>
-
-          <div>
-            <FieldLabel required>Điểm InBody (thang 100)</FieldLabel>
-            <input
-              type="number"
-              inputMode="numeric"
-              step="1"
-              min="0"
-              max="100"
-              value={form.inbodyScore}
-              onChange={(e) => setField("inbodyScore", e.target.value)}
-              placeholder="76"
-              className={inputClass}
-            />
-            {errors.inbodyScore && <p className="text-[11px] text-red-600 mt-1">{errors.inbodyScore}</p>}
-          </div>
         </div>
 
-        {/* NHÓM 2 — Thành phần Cơ - Mỡ - Nước */}
+        {/* NHÓM 2 — Thành phần Cơ - Mỡ */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <SectionTitle index="2" title="Thành phần Cơ - Mỡ - Nước" desc="Khối lượng cơ xương, mỡ và nước" />
+          <SectionTitle index="2" title="Thành phần Cơ - Mỡ" desc="Khối lượng cơ xương và tỷ lệ mỡ" />
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -846,23 +802,6 @@ export function ProgressAddView() {
               {errors.smm && <p className="text-[11px] text-red-600 mt-1">{errors.smm}</p>}
             </div>
             <div>
-              <FieldLabel required>Khối lượng mỡ - BFM (kg)</FieldLabel>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                min="0"
-                value={form.bodyFatMass}
-                onChange={(e) => setField("bodyFatMass", e.target.value)}
-                placeholder="15.8"
-                className={inputClass}
-              />
-              {errors.bodyFatMass && <p className="text-[11px] text-red-600 mt-1">{errors.bodyFatMass}</p>}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
               <FieldLabel required>Tỷ lệ mỡ - PBF (%)</FieldLabel>
               <input
                 type="number"
@@ -876,26 +815,12 @@ export function ProgressAddView() {
               />
               {errors.pbf && <p className="text-[11px] text-red-600 mt-1">{errors.pbf}</p>}
             </div>
-            <div>
-              <FieldLabel required>Tổng lượng nước - TBW (L)</FieldLabel>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                min="0"
-                value={form.tbw}
-                onChange={(e) => setField("tbw", e.target.value)}
-                placeholder="40.5"
-                className={inputClass}
-              />
-              {errors.tbw && <p className="text-[11px] text-red-600 mt-1">{errors.tbw}</p>}
-            </div>
           </div>
         </div>
 
-        {/* NHÓM 3 — Chuyển hóa & số đo hình thể */}
+        {/* NHÓM 3 — BMI */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <SectionTitle index="3" title="Chuyển hóa & số đo hình thể" desc="BMI, BMR, mỡ nội tạng và vòng đo" />
+          <SectionTitle index="3" title="Chỉ số BMI" desc="Tự động theo cân nặng & chiều cao hỗ trợ, vẫn có thể sửa tay" />
 
           <div>
             <div className="flex items-center justify-between">
@@ -930,84 +855,6 @@ export function ProgressAddView() {
             </p>
             {errors.bmi && <p className="text-[11px] text-red-600 mt-1">{errors.bmi}</p>}
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <FieldLabel required>BMR (kcal)</FieldLabel>
-              <input
-                type="number"
-                inputMode="numeric"
-                step="1"
-                min="0"
-                value={form.bmr}
-                onChange={(e) => setField("bmr", e.target.value)}
-                placeholder="1650"
-                className={inputClass}
-              />
-              {errors.bmr && <p className="text-[11px] text-red-600 mt-1">{errors.bmr}</p>}
-            </div>
-            <div>
-              <FieldLabel required>Mỡ nội tạng (1-20)</FieldLabel>
-              <input
-                type="number"
-                inputMode="numeric"
-                step="1"
-                min="1"
-                max="20"
-                value={form.visceralFat}
-                onChange={(e) => setField("visceralFat", e.target.value)}
-                placeholder="7"
-                className={inputClass}
-              />
-              {errors.visceralFat && <p className="text-[11px] text-red-600 mt-1">{errors.visceralFat}</p>}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <FieldLabel required>Vòng eo</FieldLabel>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.5"
-                min="0"
-                value={form.waist}
-                onChange={(e) => setField("waist", e.target.value)}
-                placeholder="88"
-                className={inputClass}
-              />
-              {errors.waist && <p className="text-[11px] text-red-600 mt-1">{errors.waist}</p>}
-            </div>
-            <div>
-              <FieldLabel required>Vòng mông</FieldLabel>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.5"
-                min="0"
-                value={form.hip}
-                onChange={(e) => setField("hip", e.target.value)}
-                placeholder="98"
-                className={inputClass}
-              />
-              {errors.hip && <p className="text-[11px] text-red-600 mt-1">{errors.hip}</p>}
-            </div>
-            <div>
-              <FieldLabel required>Vòng ngực</FieldLabel>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.5"
-                min="0"
-                value={form.chest}
-                onChange={(e) => setField("chest", e.target.value)}
-                placeholder="102"
-                className={inputClass}
-              />
-              {errors.chest && <p className="text-[11px] text-red-600 mt-1">{errors.chest}</p>}
-            </div>
-          </div>
-          <p className="text-[11px] text-slate-400">Số đo tính bằng cm.</p>
         </div>
 
         {/* NHÓM 4 — Đánh giá của PT */}
@@ -1033,15 +880,19 @@ export function ProgressAddView() {
           <button
             type="button"
             onClick={() => navigate(-1)}
+            disabled={isSubmitting}
             className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 active:bg-gray-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg bg-blue-600 text-sm font-semibold text-white active:bg-blue-700 shadow-sm"
+            disabled={isSubmitting}
+            className={`inline-flex items-center justify-center text-center h-10 px-4 rounded-lg text-sm font-semibold text-white shadow-sm ${
+              isSubmitting ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
+            }`}
           >
-            Lưu chỉ số InBody
+            {isSubmitting ? "Đang lưu..." : "Lưu chỉ số InBody"}
           </button>
         </div>
       </form>
@@ -1257,11 +1108,6 @@ export default function ProgressPage() {
                   Lần đo gần nhất:{" "}
                   <span className="font-semibold text-slate-700">{latest ? latest.date : "--"}</span>
                 </span>
-                {latest && latest.inbodyScore !== undefined && latest.inbodyScore !== null && (
-                  <span className="items-center justify-center text-center whitespace-nowrap flex-shrink-0 ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    Điểm {latest.inbodyScore}/100
-                  </span>
-                )}
               </div>
 
               {/* 3 ô chỉ số: luôn 1 hàng 3 cột */}
@@ -1276,15 +1122,10 @@ export default function ProgressPage() {
                 ))}
               </div>
 
-              {/* Chỉ số chuyển hóa nhanh của lần đo mới nhất */}
+              {/* BMI của lần đo mới nhất (các chỉ số lõi còn lại nằm trong 3 ô trên) */}
               {latest && (
-                <div className="grid grid-cols-3 gap-2 mt-2">
+                <div className="grid grid-cols-1 gap-2 mt-2">
                   <MiniMetric label="BMI" value={Number(latest.bmi).toFixed(1)} />
-                  <MiniMetric label="BMR" value={displayMetric(latest.bmr, "kcal", 0)} />
-                  <MiniMetric
-                    label="Mỡ nội tạng"
-                    value={latest.visceralFat != null ? `Cấp ${latest.visceralFat}` : "--"}
-                  />
                 </div>
               )}
 

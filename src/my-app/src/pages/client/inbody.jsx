@@ -1,17 +1,13 @@
 import { Page } from "zmp-ui";
 import React, { useEffect, useRef } from "react";
 import { useAppContext } from "../../context/AppContext";
+import { formatInstantDateVn } from "../../utils/dateHelper";
 
 // ----- Hàm hỗ trợ -----
 
-// Date/ISO -> "DD/MM/YYYY" để hiển thị
+// Date/ISO -> "DD/MM/YYYY" theo giờ Việt Nam để hiển thị
 function formatMeasuredAt(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  return `${day}/${month}/${date.getFullYear()}`;
+  return formatInstantDateVn(value);
 }
 
 // Chênh lệch giữa lần đo mới nhất và lần trước đó

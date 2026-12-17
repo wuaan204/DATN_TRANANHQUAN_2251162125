@@ -1,26 +1,41 @@
 // ============================================================
-// Dữ liệu seed dùng chung cho:
-// - script prisma/seed.ts (npm run prisma:seed)
-// - endpoint POST /api/clients/demo/reset
-// Nguồn dữ liệu khớp 100% với my-app/src/context/AppContext.jsx
+// Dữ liệu seed dùng chung cho script prisma/seed.ts (npm run prisma:seed).
+// Fixture được tính theo giờ Việt Nam tại thời điểm seed, tuân thủ:
+// - Chỉ tạo lịch Sắp tới cho học viên Đang tập còn đủ buổi.
+// - Không xếp lịch vào ngày nghỉ hoặc khung giờ ngoài lịch làm việc mặc định.
+// - progressText nhất quán với packageUsed/packageTotal.
+// - Ghi chú mẫu mới có kind/eventType phân loại rõ ràng.
 // ============================================================
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { hash } from 'bcryptjs';
 import { DEFAULT_PASSWORD, DEFAULT_PT } from './auth-constants';
 import { DEFAULT_WORK_SCHEDULES } from '../work-schedule/work-schedule.constants';
+import {
+  addDaysYmd,
+  getSlotDateRange,
+  getVietnamDateFromInstant,
+  getVietnamTodayYmd,
+  resolveBusinessDate,
+  toPrismaDate,
+  ymdToDisplayDate,
+} from '../sessions/date-utils';
+import {
+  REMINDER_STATUS,
+  SESSION_STATUS,
+  STANDARD_TIME_SLOTS,
+} from '../sessions/sessions.constants';
 
-// Số học viên gốc được khôi phục khi reset demo
+// Số học viên gốc của fixture
 export const DEFAULT_CLIENT_COUNT = 5;
 
-// Helper: "YYYY-MM-DD" -> Date, đặt 12:00 để tránh lệch ngày do múi giờ
-function isoToDate(isoDate: string): Date {
-  return new Date(`${isoDate}T12:00:00`);
-}
+// PrismaClient hoặc transaction client (dùng cho test rollback cô lập)
+type SeedPrisma = PrismaClient | Prisma.TransactionClient;
 
-// Helper: đổi "DD/MM/YYYY" (định dạng frontend) -> "YYYY-MM-DD"
-function displayDateToIso(displayDate: string): string {
-  const [day, month, year] = displayDate.split('/');
-  return `${year}-${month}-${day}`;
+const MS_PER_DAY = 86_400_000;
+
+// Helper: tạo timestamp 12:00 giờ Việt Nam (05:00 UTC) cho một ngày YYYY-MM-DD.
+function vnNoonInstant(ymd: string): Date {
+  return new Date(`${ymd}T05:00:00.000Z`);
 }
 
 // ----- Kiểu dữ liệu seed cho dễ đọc -----
@@ -40,19 +55,14 @@ type SeedClient = {
 
 type SeedSession = {
   phone: string;
-  dateLabel: string;
-  sessionDate: string;
-  time: string;
   workoutType: string;
   exercises: string[];
-  progressText: string;
-  status: string;
   note: string;
 };
 
 type SeedInBody = {
   phone: string;
-  measuredAt: string; // DD/MM/YYYY
+  daysAgo: number;
   weight: number;
   bodyFat: number;
   muscleMass: number;
@@ -62,7 +72,7 @@ type SeedInBody = {
 
 type SeedInteraction = {
   phone: string;
-  date: string; // YYYY-MM-DD
+  daysAgo: number;
   content: string;
   nextAction: string;
 };
@@ -71,7 +81,7 @@ type SeedInteraction = {
 const seedClients: SeedClient[] = [
   {
     name: 'Nguyễn Văn An',
-    phone: '0901 234 567',
+    phone: '0901234567',
     goal: 'Giảm mỡ',
     packageTotal: 24,
     packageUsed: 8,
@@ -84,7 +94,7 @@ const seedClients: SeedClient[] = [
   },
   {
     name: 'Trần Thị Bình',
-    phone: '0912 345 678',
+    phone: '0912345678',
     goal: 'Tăng cơ',
     packageTotal: 36,
     packageUsed: 15,
@@ -97,7 +107,7 @@ const seedClients: SeedClient[] = [
   },
   {
     name: 'Lê Văn Cường',
-    phone: '0923 456 789',
+    phone: '0923456789',
     goal: 'Duy trì vóc dáng',
     packageTotal: 24,
     packageUsed: 22,
@@ -110,7 +120,7 @@ const seedClients: SeedClient[] = [
   },
   {
     name: 'Phạm Thị Dung',
-    phone: '0934 567 890',
+    phone: '0934567890',
     goal: 'Phục hồi chấn thương',
     packageTotal: 12,
     packageUsed: 3,
@@ -123,7 +133,7 @@ const seedClients: SeedClient[] = [
   },
   {
     name: 'Hoàng Văn Em',
-    phone: '0945 678 901',
+    phone: '0945678901',
     goal: 'Tăng cơ',
     packageTotal: 24,
     packageUsed: 24,
@@ -144,120 +154,143 @@ const DEFAULT_EXERCISES = [
 ];
 
 // ----- (2) Buổi tập mẫu -----
+// Chỉ tạo cho học viên Đang tập còn đủ buổi. Học viên Tạm nghỉ / Hết hạn
+// không nhận lịch Sắp tới để fixture tuân thủ invariant của SessionsService.
 const seedSessions: SeedSession[] = [
   {
-    phone: '0901 234 567',
-    dateLabel: 'Hôm nay',
-    sessionDate: '2026-10-15',
-    time: '06:30 - 07:30',
+    phone: '0901234567',
     workoutType: 'Thân trên - Ngực & Tay sau',
     exercises: DEFAULT_EXERCISES,
-    progressText: 'Buổi 9/24',
-    status: 'Sắp tới',
     note: 'Tăng trọng lượng bench press 5kg. Chú ý form đùi.',
   },
   {
-    phone: '0912 345 678',
-    dateLabel: 'Hôm nay',
-    sessionDate: '2026-10-15',
-    time: '07:45 - 08:45',
+    phone: '0912345678',
     workoutType: 'Chân & Mông',
     exercises: DEFAULT_EXERCISES,
-    progressText: 'Buổi 16/36',
-    status: 'Cần nhắc lịch',
     note: 'Khách chưa xác nhận. Gửi Zalo nhắc 30 phút trước.',
   },
   {
-    phone: '0923 456 789',
-    dateLabel: 'Hôm nay',
-    sessionDate: '2026-10-15',
-    time: '18:00 - 19:00',
+    phone: '0923456789',
     workoutType: 'Cardio & Core',
     exercises: DEFAULT_EXERCISES,
-    progressText: 'Buổi 23/24',
-    status: 'Sắp tới',
     note: 'Buổi gần cuối gói. Chuẩn bị tư vấn gia hạn.',
   },
-  {
-    phone: '0934 567 890',
-    dateLabel: 'Ngày mai',
-    sessionDate: '2026-10-16',
-    time: '14:00 - 15:00',
-    workoutType: 'Full Body - HIIT',
-    exercises: DEFAULT_EXERCISES,
-    progressText: 'Buổi 4/12',
-    status: 'Sắp tới',
-    note: 'Quay lại sau nghỉ 2 tuần. Cường độ nhẹ, tập form.',
-  },
-  {
-    phone: '0945 678 901',
-    dateLabel: 'Ngày mai',
-    sessionDate: '2026-10-16',
-    time: '16:00 - 17:00',
-    workoutType: 'Thân trên - Lưng & Vai',
-    exercises: DEFAULT_EXERCISES,
-    progressText: 'Buổi 13/24',
-    status: 'Sắp tới',
-    note: 'Chuẩn bị marathon 10km. Thêm pull-up band assisted.',
-  },
 ];
 
-// ----- (3) Bản ghi InBody mẫu (mới nhất -> cũ nhất) -----
+// ----- (3) Bản ghi InBody mẫu (mới nhất -> cũ nhất), ngày tính theo giờ VN -----
 const seedInBodyRecords: SeedInBody[] = [
-  { phone: '0901 234 567', measuredAt: '20/10/2026', weight: 74.2, bodyFat: 22.8, muscleMass: 32.4, bmi: 25.1, note: 'Giảm tốt, mỡ nội tạng xuống 1 cấp. Duy trì cardio 3 buổi/tuần và siết carb buổi tối.' },
-  { phone: '0901 234 567', measuredAt: '05/10/2026', weight: 75.6, bodyFat: 24.2, muscleMass: 32.0, bmi: 25.6, note: 'Cơ xương tăng nhẹ, mỡ giảm đều. Tăng thêm 1 buổi HIIT mỗi tuần.' },
-  { phone: '0901 234 567', measuredAt: '20/09/2026', weight: 76.8, bodyFat: 25.6, muscleMass: 31.6, bmi: 26.0, note: 'Bắt đầu siết dinh dưỡng, ngủ chưa đủ giấc nên cần nhắc khách đi ngủ sớm.' },
-  { phone: '0901 234 567', measuredAt: '05/09/2026', weight: 78.0, bodyFat: 27.0, muscleMass: 31.2, bmi: 26.4, note: 'Đo lần đầu khi bắt đầu gói tập. Thể trạng trung bình, ưu tiên giảm mỡ.' },
+  { phone: '0901234567', daysAgo: 58, weight: 74.2, bodyFat: 22.8, muscleMass: 32.4, bmi: 25.1, note: 'Giảm tốt, mỡ nội tạng xuống 1 cấp. Duy trì cardio 3 buổi/tuần và siết carb buổi tối.' },
+  { phone: '0901234567', daysAgo: 73, weight: 75.6, bodyFat: 24.2, muscleMass: 32.0, bmi: 25.6, note: 'Cơ xương tăng nhẹ, mỡ giảm đều. Tăng thêm 1 buổi HIIT mỗi tuần.' },
+  { phone: '0901234567', daysAgo: 88, weight: 76.8, bodyFat: 25.6, muscleMass: 31.6, bmi: 26.0, note: 'Bắt đầu siết dinh dưỡng, ngủ chưa đủ giấc nên cần nhắc khách đi ngủ sớm.' },
+  { phone: '0901234567', daysAgo: 103, weight: 78.0, bodyFat: 27.0, muscleMass: 31.2, bmi: 26.4, note: 'Đo lần đầu khi bắt đầu gói tập. Thể trạng trung bình, ưu tiên giảm mỡ.' },
 
-  { phone: '0912 345 678', measuredAt: '18/10/2026', weight: 55.4, bodyFat: 24.0, muscleMass: 23.1, bmi: 20.9, note: 'Tăng 0.4kg cơ trong 2 tuần, rất tốt. Giữ protein 2g/kg cân nặng và ngủ 7-8 tiếng.' },
-  { phone: '0912 345 678', measuredAt: '02/10/2026', weight: 55.0, bodyFat: 24.6, muscleMass: 22.7, bmi: 20.7, note: 'Sức mạnh squat tăng, cơ mông phát triển rõ. Tăng tạ thêm 2.5kg mỗi tuần.' },
-  { phone: '0912 345 678', measuredAt: '15/09/2026', weight: 54.2, bodyFat: 25.3, muscleMass: 22.2, bmi: 20.4, note: 'Ăn chưa đủ bữa sáng, cần bổ sung thêm tinh bột tốt trước buổi tập.' },
-  { phone: '0912 345 678', measuredAt: '01/09/2026', weight: 53.6, bodyFat: 26.0, muscleMass: 21.8, bmi: 20.2, note: 'Đo lần đầu. Mục tiêu tăng cơ nạc, hạn chế tăng mỡ.' },
+  { phone: '0912345678', daysAgo: 60, weight: 55.4, bodyFat: 24.0, muscleMass: 23.1, bmi: 20.9, note: 'Tăng 0.4kg cơ trong 2 tuần, rất tốt. Giữ protein 2g/kg cân nặng và ngủ 7-8 tiếng.' },
+  { phone: '0912345678', daysAgo: 76, weight: 55.0, bodyFat: 24.6, muscleMass: 22.7, bmi: 20.7, note: 'Sức mạnh squat tăng, cơ mông phát triển rõ. Tăng tạ thêm 2.5kg mỗi tuần.' },
+  { phone: '0912345678', daysAgo: 93, weight: 54.2, bodyFat: 25.3, muscleMass: 22.2, bmi: 20.4, note: 'Ăn chưa đủ bữa sáng, cần bổ sung thêm tinh bột tốt trước buổi tập.' },
+  { phone: '0912345678', daysAgo: 107, weight: 53.6, bodyFat: 26.0, muscleMass: 21.8, bmi: 20.2, note: 'Đo lần đầu. Mục tiêu tăng cơ nạc, hạn chế tăng mỡ.' },
 
-  { phone: '0923 456 789', measuredAt: '14/10/2026', weight: 72.0, bodyFat: 16.2, muscleMass: 33.8, bmi: 24.9, note: 'Chỉ số ổn định, form giữ tốt. Có thể giảm 1 buổi cardio để dành thời gian cho mobility.' },
-  { phone: '0923 456 789', measuredAt: '30/09/2026', weight: 72.4, bodyFat: 16.8, muscleMass: 33.5, bmi: 25.1, note: 'Duy trì tốt. Chú ý giãn cơ hông vì khách làm việc ngồi nhiều.' },
-  { phone: '0923 456 789', measuredAt: '12/09/2026', weight: 71.8, bodyFat: 16.0, muscleMass: 33.6, bmi: 24.8, note: 'Kiểm tra định kỳ. Toàn bộ chỉ số trong ngưỡng an toàn.' },
+  { phone: '0923456789', daysAgo: 64, weight: 72.0, bodyFat: 16.2, muscleMass: 33.8, bmi: 24.9, note: 'Chỉ số ổn định, form giữ tốt. Có thể giảm 1 buổi cardio để dành thời gian cho mobility.' },
+  { phone: '0923456789', daysAgo: 78, weight: 72.4, bodyFat: 16.8, muscleMass: 33.5, bmi: 25.1, note: 'Duy trì tốt. Chú ý giãn cơ hông vì khách làm việc ngồi nhiều.' },
+  { phone: '0923456789', daysAgo: 96, weight: 71.8, bodyFat: 16.0, muscleMass: 33.6, bmi: 24.8, note: 'Kiểm tra định kỳ. Toàn bộ chỉ số trong ngưỡng an toàn.' },
 
-  { phone: '0934 567 890', measuredAt: '10/10/2026', weight: 63.5, bodyFat: 32.5, muscleMass: 22.0, bmi: 25.4, note: 'Tạm dừng 2 tuần nên mỡ tăng nhẹ trở lại. Khi quay lại sẽ tập nhẹ, tránh quá tải.' },
-  { phone: '0934 567 890', measuredAt: '26/09/2026', weight: 64.2, bodyFat: 33.2, muscleMass: 21.8, bmi: 25.7, note: 'Giảm mỡ chậm nhưng đều. Đi bộ 6000 bước/ngày ngoài giờ tập.' },
-  { phone: '0934 567 890', measuredAt: '12/09/2026', weight: 65.0, bodyFat: 34.0, muscleMass: 21.5, bmi: 26.0, note: 'Đo lần đầu sau khi khám sức khỏe. Ưu tiên giảm mỡ nội tạng trước.' },
+  { phone: '0934567890', daysAgo: 68, weight: 63.5, bodyFat: 32.5, muscleMass: 22.0, bmi: 25.4, note: 'Tạm dừng 2 tuần nên mỡ tăng nhẹ trở lại. Khi quay lại sẽ tập nhẹ, tránh quá tải.' },
+  { phone: '0934567890', daysAgo: 82, weight: 64.2, bodyFat: 33.2, muscleMass: 21.8, bmi: 25.7, note: 'Giảm mỡ chậm nhưng đều. Đi bộ 6000 bước/ngày ngoài giờ tập.' },
+  { phone: '0934567890', daysAgo: 96, weight: 65.0, bodyFat: 34.0, muscleMass: 21.5, bmi: 26.0, note: 'Đo lần đầu sau khi khám sức khỏe. Ưu tiên giảm mỡ nội tạng trước.' },
 
-  { phone: '0945 678 901', measuredAt: '16/10/2026', weight: 68.4, bodyFat: 18.0, muscleMass: 35.2, bmi: 22.1, note: 'Chuẩn bị marathon 10km. Cơ xương giữ tốt, mỡ giảm nhẹ đúng kế hoạch.' },
-  { phone: '0945 678 901', measuredAt: '01/10/2026', weight: 68.9, bodyFat: 18.6, muscleMass: 34.8, bmi: 22.2, note: 'Long run 8km ổn. Tăng carb trước các buổi chạy dài.' },
-  { phone: '0945 678 901', measuredAt: '18/09/2026', weight: 69.5, bodyFat: 19.2, muscleMass: 34.5, bmi: 22.4, note: 'Đo lần đầu của chu kỳ luyện marathon. Nền tảng sức bền khá tốt.' },
+  { phone: '0945678901', daysAgo: 62, weight: 68.4, bodyFat: 18.0, muscleMass: 35.2, bmi: 22.1, note: 'Chuẩn bị marathon 10km. Cơ xương giữ tốt, mỡ giảm nhẹ đúng kế hoạch.' },
+  { phone: '0945678901', daysAgo: 77, weight: 68.9, bodyFat: 18.6, muscleMass: 34.8, bmi: 22.2, note: 'Long run 8km ổn. Tăng carb trước các buổi chạy dài.' },
+  { phone: '0945678901', daysAgo: 90, weight: 69.5, bodyFat: 19.2, muscleMass: 34.5, bmi: 22.4, note: 'Đo lần đầu của chu kỳ luyện marathon. Nền tảng sức bền khá tốt.' },
 ];
 
-// ----- (4) Lịch sử tương tác mẫu -----
+// ----- (4) Lịch sử tương tác mẫu (ghi chú nội bộ có phân loại) -----
 const seedInteractionLogs: SeedInteraction[] = [
-  { phone: '0901 234 567', date: '2026-10-12', content: 'Tư vấn menu ăn kiêng giảm carb', nextAction: 'Gửi file menu qua Zalo' },
-  { phone: '0901 234 567', date: '2026-10-05', content: 'Buổi tập số 8 - HIIT 20 phút', nextAction: 'Đặt lịch buổi 9 thứ 4 tới' },
+  { phone: '0901234567', daysAgo: 66, content: 'Tư vấn menu ăn kiêng giảm carb', nextAction: 'Gửi file menu qua Zalo' },
+  { phone: '0901234567', daysAgo: 73, content: 'Buổi tập số 8 - HIIT 20 phút', nextAction: 'Đặt lịch buổi 9 thứ 4 tới' },
 
-  { phone: '0912 345 678', date: '2026-10-13', content: 'Buổi tập số 15 - Leg day, PR squat 80kg', nextAction: 'Tăng 5kg cho buổi tới' },
-  { phone: '0912 345 678', date: '2026-10-06', content: 'Check form deadlift - cần sửa lưng gù', nextAction: 'Tập core thêm 3 bài' },
+  { phone: '0912345678', daysAgo: 65, content: 'Buổi tập số 15 - Leg day, PR squat 80kg', nextAction: 'Tăng 5kg cho buổi tới' },
+  { phone: '0912345678', daysAgo: 72, content: 'Check form deadlift - cần sửa lưng gù', nextAction: 'Tập core thêm 3 bài' },
 
-  { phone: '0923 456 789', date: '2026-10-06', content: 'Buổi tập số 22 - Full body maintenance', nextAction: 'Nhắc gia hạn gói tập' },
-  { phone: '0923 456 789', date: '2026-09-29', content: 'Buổi tập số 21 - Cardio + Core', nextAction: 'Đặt lịch buổi cuối cùng' },
+  { phone: '0923456789', daysAgo: 72, content: 'Buổi tập số 22 - Full body maintenance', nextAction: 'Nhắc gia hạn gói tập' },
+  { phone: '0923456789', daysAgo: 79, content: 'Buổi tập số 21 - Cardio + Core', nextAction: 'Đặt lịch buổi cuối cùng' },
 
-  { phone: '0934 567 890', date: '2026-10-04', content: 'Thông báo tạm nghỉ do deadline dự án', nextAction: 'Liên hệ lại 20/10' },
-  { phone: '0934 567 890', date: '2026-09-27', content: 'Buổi tập số 3 - HIIT cường độ nhẹ', nextAction: 'Hướng dẫn bài tập tại nhà' },
+  { phone: '0934567890', daysAgo: 74, content: 'Thông báo tạm nghỉ do deadline dự án', nextAction: 'Liên hệ lại 20/10' },
+  { phone: '0934567890', daysAgo: 81, content: 'Buổi tập số 3 - HIIT cường độ nhẹ', nextAction: 'Hướng dẫn bài tập tại nhà' },
 
-  { phone: '0945 678 901', date: '2026-10-07', content: 'Hoàn thành buổi cuối của gói 24 buổi', nextAction: 'Tư vấn gia hạn gói 36 buổi' },
-  { phone: '0945 678 901', date: '2026-09-30', content: 'Buổi tập số 23 - Thân trên', nextAction: 'Theo dõi phục hồi cơ' },
+  { phone: '0945678901', daysAgo: 71, content: 'Hoàn thành buổi cuối của gói 24 buổi', nextAction: 'Tư vấn gia hạn gói 36 buổi' },
+  { phone: '0945678901', daysAgo: 78, content: 'Buổi tập số 23 - Thân trên', nextAction: 'Theo dõi phục hồi cơ' },
 ];
+
+// Tìm ngày làm việc gần nhất (theo lịch mặc định T2-T7, CN nghỉ) có đủ 3 khung giờ
+// còn ở tương lai so với `now`. Ưu tiên hôm nay nếu còn đủ 3 ca; nếu không sang
+// ngày làm việc kế tiếp và dùng 3 khung chuẩn đầu tiên.
+function pickSeedSessionPlan(now: Date): { ymd: string; slots: string[] } {
+  const todayYmd = getVietnamTodayYmd(now);
+
+  for (let offset = 0; offset < 14; offset += 1) {
+    const ymd = addDaysYmd(todayYmd, offset);
+    const business = resolveBusinessDate(ymd, now);
+    const schedule = DEFAULT_WORK_SCHEDULES.find(
+      (item) => item.dayOfWeek === business.dayOfWeek,
+    );
+    if (!schedule || !schedule.isWorking) continue;
+
+    const validSlots = schedule.activeSlots.filter((slot) => {
+      if (!STANDARD_TIME_SLOTS.includes(slot)) return false;
+      try {
+        return getSlotDateRange(ymd, slot).start.getTime() > now.getTime();
+      } catch {
+        return false;
+      }
+    });
+
+    if (offset === 0) {
+      if (validSlots.length >= 3) {
+        return { ymd, slots: validSlots.slice(0, 3) };
+      }
+      continue;
+    }
+
+    if (schedule.activeSlots.length >= 3) {
+      return {
+        ymd,
+        slots: schedule.activeSlots
+          .filter((slot) => STANDARD_TIME_SLOTS.includes(slot))
+          .slice(0, 3),
+      };
+    }
+  }
+
+  throw new Error('Không tìm được ngày làm việc hợp lệ cho seed');
+}
+
+// Timestamp 12:00 giờ VN cho ngày cách `now` đúng `daysAgo` ngày lịch VN.
+function pastVnNoon(now: Date, daysAgo: number): Date {
+  const targetInstant = new Date(now.getTime() - daysAgo * MS_PER_DAY);
+  const ymd = getVietnamDateFromInstant(targetInstant);
+  if (!ymd) {
+    throw new Error('Không tính được ngày seed');
+  }
+  return vnNoonInstant(ymd);
+}
 
 // ============================================================
 // Hàm seed 5 học viên gốc + dữ liệu mẫu.
 // Idempotent: upsert theo phone, sau đó tạo lại dữ liệu con.
-// Dùng chung cho prisma/seed.ts và endpoint demo/reset.
+// Mật khẩu tài khoản seed là mật khẩu demo cố định (khác với mật khẩu
+// ngẫu nhiên một lần của tài khoản học viên mới tạo qua UC-02/D01).
 // ============================================================
-export async function seedDefaultClients(prisma: PrismaClient): Promise<number> {
-  // Băm mật khẩu mặc định ĐÚNG 1 LẦN rồi dùng lại cho cả 5 tài khoản học viên
+export async function seedDefaultClients(
+  prisma: SeedPrisma,
+  now: Date = new Date(),
+): Promise<number> {
+  // Băm mật khẩu demo của tài khoản seed ĐÚNG 1 LẦN cho cả 5 tài khoản mẫu
   const passwordHash = await hash(DEFAULT_PASSWORD, 10);
+  const sessionPlan = pickSeedSessionPlan(now);
 
   for (const client of seedClients) {
     // Tính theo thời điểm seed để inactiveDays giữ đúng ý nghĩa dữ liệu mẫu
     const lastInteractionAt = new Date(
-      Date.now() - client.inactiveDays * 86_400_000,
+      now.getTime() - client.inactiveDays * MS_PER_DAY,
     );
 
     // Upsert theo phone: chạy lại không tạo trùng học viên
@@ -275,6 +308,7 @@ export async function seedDefaultClients(prisma: PrismaClient): Promise<number> 
         hasUnreadZalo: client.hasUnreadZalo,
         lastZaloMessage: client.lastZaloMessage,
         lastZaloTime: client.lastZaloTime,
+        zaloRevision: 0,
         isArchived: false,
       },
       create: {
@@ -290,10 +324,11 @@ export async function seedDefaultClients(prisma: PrismaClient): Promise<number> 
         hasUnreadZalo: client.hasUnreadZalo,
         lastZaloMessage: client.lastZaloMessage,
         lastZaloTime: client.lastZaloTime,
+        zaloRevision: 0,
       },
     });
 
-    // Tài khoản đăng nhập của học viên: cùng SĐT, mật khẩu mặc định 123456
+    // Tài khoản đăng nhập mẫu dùng mật khẩu demo cố định (tài liệu rõ là seed account)
     await prisma.user.upsert({
       where: { phone: client.phone },
       update: {
@@ -316,31 +351,50 @@ export async function seedDefaultClients(prisma: PrismaClient): Promise<number> 
     await prisma.inBodyRecord.deleteMany({ where: { clientId: savedClient.id } });
     await prisma.interactionLog.deleteMany({ where: { clientId: savedClient.id } });
 
-    // Buổi tập mẫu
-    const clientSessions = seedSessions.filter((item) => item.phone === client.phone);
-    if (clientSessions.length > 0) {
-      await prisma.session.createMany({
-        data: clientSessions.map((item) => ({
+    // Buổi tập mẫu: chỉ tạo nếu học viên đang tập, còn đủ buổi và có slot hợp lệ
+    const sessionTemplate = seedSessions.find(
+      (item) => item.phone === client.phone,
+    );
+    const sessionIndex = seedSessions.findIndex(
+      (item) => item.phone === client.phone,
+    );
+    const remaining = client.packageTotal - client.packageUsed;
+    if (
+      sessionTemplate &&
+      client.status === 'Đang tập' &&
+      remaining > 0 &&
+      sessionPlan.slots[sessionIndex]
+    ) {
+      const ymd = sessionPlan.ymd;
+      const canonicalDate = toPrismaDate(ymd);
+      const slot = sessionPlan.slots[sessionIndex];
+
+      await prisma.session.create({
+        data: {
           clientId: savedClient.id,
-          dateLabel: item.dateLabel,
-          sessionDate: isoToDate(item.sessionDate),
-          time: item.time,
-          workoutType: item.workoutType,
-          exercises: item.exercises,
-          progressText: item.progressText,
-          status: item.status,
-          note: item.note,
-        })),
+          dateLabel: ymdToDisplayDate(ymd),
+          sessionDate: canonicalDate,
+          sessionDateCanonical: canonicalDate,
+          reminderStatus: REMINDER_STATUS.NOT_REMINDED,
+          time: slot,
+          workoutType: sessionTemplate.workoutType,
+          exercises: sessionTemplate.exercises,
+          progressText: `Buổi ${client.packageUsed}/${client.packageTotal}`,
+          status: SESSION_STATUS.SCHEDULED,
+          note: sessionTemplate.note,
+        },
       });
     }
 
-    // Bản ghi InBody (đổi DD/MM/YYYY -> Date)
-    const clientRecords = seedInBodyRecords.filter((item) => item.phone === client.phone);
+    // Bản ghi InBody: ngày đo lùi theo số ngày so với thời điểm seed (giờ VN)
+    const clientRecords = seedInBodyRecords.filter(
+      (item) => item.phone === client.phone,
+    );
     if (clientRecords.length > 0) {
       await prisma.inBodyRecord.createMany({
         data: clientRecords.map((item) => ({
           clientId: savedClient.id,
-          measuredAt: isoToDate(displayDateToIso(item.measuredAt)),
+          measuredAt: pastVnNoon(now, item.daysAgo),
           weight: item.weight,
           bodyFat: item.bodyFat,
           muscleMass: item.muscleMass,
@@ -350,15 +404,19 @@ export async function seedDefaultClients(prisma: PrismaClient): Promise<number> 
       });
     }
 
-    // Lịch sử tương tác
-    const clientLogs = seedInteractionLogs.filter((item) => item.phone === client.phone);
+    // Lịch sử tương tác mới: ghi rõ kind/eventType (không tạo log legacy NULL mới)
+    const clientLogs = seedInteractionLogs.filter(
+      (item) => item.phone === client.phone,
+    );
     if (clientLogs.length > 0) {
       await prisma.interactionLog.createMany({
         data: clientLogs.map((item) => ({
           clientId: savedClient.id,
           content: item.content,
           nextAction: item.nextAction,
-          createdAt: isoToDate(item.date),
+          kind: 'INTERNAL_NOTE',
+          eventType: 'NOTE_CREATED',
+          createdAt: pastVnNoon(now, item.daysAgo),
         })),
       });
     }
@@ -371,7 +429,7 @@ export async function seedDefaultClients(prisma: PrismaClient): Promise<number> 
 // Seed 7 dòng giờ làm việc mặc định: T2-T7 làm việc, CN nghỉ.
 // Upsert theo dayOfWeek nên chạy lại nhiều lần vẫn đúng 7 dòng.
 // ============================================================
-export async function seedWorkSchedules(prisma: PrismaClient): Promise<void> {
+export async function seedWorkSchedules(prisma: SeedPrisma): Promise<void> {
   for (const schedule of DEFAULT_WORK_SCHEDULES) {
     await prisma.workSchedule.upsert({
       where: { dayOfWeek: schedule.dayOfWeek },
@@ -389,7 +447,7 @@ export async function seedWorkSchedules(prisma: PrismaClient): Promise<void> {
 // Seed tài khoản PT mặc định (quản trị viên hệ thống).
 // Upsert theo SĐT nên chạy lại nhiều lần vẫn chỉ có 1 tài khoản PT.
 // ============================================================
-export async function seedPtAccount(prisma: PrismaClient): Promise<void> {
+export async function seedPtAccount(prisma: SeedPrisma): Promise<void> {
   const passwordHash = await hash(DEFAULT_PASSWORD, 10);
 
   await prisma.user.upsert({

@@ -44,6 +44,8 @@ model Client {
   hasUnreadZalo   Boolean @default(false)
   lastZaloMessage String  @default("")
   lastZaloTime    String  @default("")
+  // Revision nội dung liên hệ Phase 1B
+  zaloRevision    Int     @default(0)
 
   // Xóa mềm: giữ lại dữ liệu lịch sử thay vì xóa cứng khỏi database
   isArchived Boolean @default(false)
@@ -75,6 +77,8 @@ model Session {
   dateLabel String
   // Ngày thật (tùy chọn) để sắp xếp / kiểm tra trùng khung giờ
   sessionDate DateTime?
+  // Ngày chuẩn Phase 1B/1D (bắt buộc; không dùng timestamp legacy để suy đoán)
+  sessionDateCanonical DateTime @db.Date
 
   // Khung giờ chuẩn, khớp STANDARD_TIME_SLOTS ở frontend (vd: "06:30 - 07:30")
   time String
@@ -87,6 +91,8 @@ model Session {
 
   // "Sắp tới" | "Cần nhắc lịch" | "Đã hoàn thành" | "Đã hủy" | "Vắng mặt"
   status String @default("Sắp tới")
+  // Trạng thái nhắc lịch Phase 1B (Chưa nhắc | Đã nhắc)
+  reminderStatus String @default("Chưa nhắc")
   note   String @default("")
 
   createdAt DateTime @default(now())
@@ -94,6 +100,8 @@ model Session {
 
   // Một buổi tập có thể nhận nhiều yêu cầu đổi lịch
   rescheduleRequests RescheduleRequest[]
+
+  @@index([sessionDateCanonical, time])
 }
 
 // ------------------------------------------------------------
@@ -127,6 +135,9 @@ model InteractionLog {
 
   // Nội dung trao đổi / tình trạng khách hàng
   content String
+  // Phân loại Phase 1B (nullable; dữ liệu cũ giữ NULL, không suy đoán)
+  kind      String?
+  eventType String?
   // Công việc cần làm tiếp theo
   nextAction String @default("")
   // Đánh dấu đã xử lý xong việc tiếp theo hay chưa
@@ -169,17 +180,29 @@ model RescheduleRequest {
 
   // Nhãn ngày mong muốn: "Hôm nay" | "Ngày mai" | "DD/MM/YYYY"
   requestedDateLabel String
+  // Ngày mong muốn chuẩn Phase 1B/1D (bắt buộc)
+  requestedDate DateTime @db.Date
   // Khung giờ mong muốn, khớp STANDARD_TIME_SLOTS
   requestedTime      String
+
+  // Snapshot buổi gốc Phase 1B/1D (bắt buộc cho yêu cầu mới)
+  originalSessionDate DateTime @db.Date
+  originalTime        String
+
   reason             String @default("")
 
   // "PENDING" | "APPROVED" | "REJECTED"
   status String @default("PENDING")
   // Ghi chú phản hồi của PT khi duyệt / từ chối
   ptNote String @default("")
+  // Thông tin khi yêu cầu chuyển INVALIDATED (Phase 1B)
+  invalidatedReason String?
+  invalidatedAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([sessionId, status])
 }
 
 // ------------------------------------------------------------
@@ -211,12 +234,17 @@ model BlockedSlot {
 
   // Ngày bị chặn, ví dụ "03/12/2026"
   normalizedDate String
+  // Ngày chặn chuẩn Phase 1B/1D (bắt buộc)
+  blockedDate DateTime @db.Date
   // "ALL" = nghỉ cả ngày, hoặc 1 khung giờ chuẩn (vd "18:00 - 19:00")
   time           String
   reason         String @default("PT bận / Nghỉ")
 
   createdAt DateTime @default(now())
 
-  // Không cho chặn trùng cùng một ngày + cùng một khung giờ
+  // Không cho chặn trùng cùng một ngày + cùng một khung giờ (legacy)
   @@unique([normalizedDate, time])
+  // Unique theo ngày chuẩn + khung giờ (Phase 1D)
+  @@unique([blockedDate, time])
+  @@index([blockedDate])
 }

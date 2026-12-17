@@ -8,6 +8,16 @@ import {
   markForwardNavigation,
 } from "../context/AppContext";
 import { saveScroll, restoreScroll } from "../utils/scroll";
+import {
+  formatSessionDateDisplay,
+  formatZaloTimeLabel,
+  getSessionTimeEligibility,
+} from "../utils/dateHelper";
+import { fetchSlotAvailability } from "../services/api";
+import {
+  normalizeSessionStatus,
+  SESSION_STATUS,
+} from "../utils/sessionStatus";
 
 // ============================================
 // Dữ liệu học viên nằm trong src/context/AppContext.jsx
@@ -56,12 +66,48 @@ function pillClasses(type, inactiveDays) {
   return "bg-emerald-50 text-emerald-700 border border-emerald-200";
 }
 
+// Nhãn loại lịch sử tương tác theo kind/eventType (D13).
+// Log legacy kind/eventType = null không bị tự suy diễn phân loại.
+function getInteractionKindBadge(log) {
+  const eventType = log?.eventType;
+  if (eventType === "NOTE_CREATED") {
+    return { label: "Ghi chú nội bộ", className: "bg-slate-100 text-slate-700 border-slate-200" };
+  }
+  if (eventType === "CONTACT_SENT") {
+    return { label: "Yêu cầu liên hệ", className: "bg-blue-50 text-blue-700 border-blue-200" };
+  }
+  if (eventType === "CONTACT_CONFIRMED") {
+    return { label: "Đã xác nhận liên hệ", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+  }
+  if (eventType === "SESSION_COMPLETED") {
+    return { label: "Hoàn thành buổi tập", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+  }
+  if (eventType === "REMINDER_CONFIRMED") {
+    return { label: "Xác nhận nhắc lịch", className: "bg-indigo-50 text-indigo-700 border-indigo-200" };
+  }
+  if (eventType === "RESCHEDULE_APPROVED") {
+    return { label: "Duyệt đổi lịch", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+  }
+  if (eventType === "RESCHEDULE_REJECTED") {
+    return { label: "Từ chối đổi lịch", className: "bg-red-50 text-red-700 border-red-200" };
+  }
+  return { label: "Chưa phân loại", className: "bg-slate-100 text-slate-600 border-slate-200" };
+}
+
 // 3 tin nhắn mẫu để bấm nhanh trong bộ giả lập webhook
 const quickMessages = [
   "Xin đổi lịch tập tối nay",
   "Gửi ảnh thực đơn bữa trưa",
   "Hỏi gia hạn gói tập mới",
 ];
+
+// Định dạng lý do không khả dụng của slot do backend trả về (không bao giờ hiện "null")
+function formatSlotUnavailable(slot) {
+  if (slot.unavailableReason === "Đã có lịch" && slot.bookedBy) {
+    return `Đã có lịch (${slot.bookedBy})`;
+  }
+  return slot.unavailableReason || "Không khả dụng";
+}
 
 // ============================================
 // (2) PANEL "ĐỔI LỊCH NHANH" (INLINE TRONG THẺ HỌC VIÊN)
@@ -71,7 +117,6 @@ function ReschedulePanel({ client, onClose }) {
   const {
     clients,
     sessions,
-    getSlotAvailability,
     rescheduleClientSession,
     contactClientViaZalo,
   } = useAppContext();
@@ -85,16 +130,53 @@ function ReschedulePanel({ client, onClose }) {
   // Lỗi backend (khung giờ đã kín, mất kết nối...) hiển thị ngay trong panel
   const [rescheduleError, setRescheduleError] = useState("");
 
-  // Danh sách 7 khung giờ kèm trạng thái Trống / Đã kín của ngày đang chọn
-  const slots = getSlotAvailability(selectedRescheduleDay);
+  // 7 khung giờ lấy trực tiếp từ backend Availability Engine theo ngày đang chọn
+  const [slots, setSlots] = useState([]);
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [slotError, setSlotError] = useState("");
+  const [isSubmittingSlot, setIsSubmittingSlot] = useState(false);
+  const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
 
-  // Buổi tập sắp tới hiện tại của học viên (nếu đã có lịch)
-  const currentSession = sessions.find(
-    (s) =>
-      String(s.clientId) === String(client.id) &&
-      s.status !== "Đã hoàn thành" &&
-      s.status !== "Đã dời lịch"
-  );
+  useEffect(() => {
+    let isActive = true;
+    async function loadSlots() {
+      try {
+        setIsLoadingSlots(true);
+        setSlotError("");
+        setSlots([]);
+        const data = await fetchSlotAvailability(selectedRescheduleDay);
+        if (isActive) setSlots(Array.isArray(data) ? data : []);
+      } catch (error) {
+        if (isActive) {
+          setSlots([]);
+          setSlotError(
+            error.message || "Không tải được lịch trống của PT."
+          );
+        }
+      } finally {
+        if (isActive) setIsLoadingSlots(false);
+      }
+    }
+    loadSlots();
+    return () => {
+      isActive = false;
+    };
+  }, [selectedRescheduleDay, slotsRefreshKey]);
+
+  // Buổi Sắp tới chưa bắt đầu hiện tại của học viên (nếu đã có lịch)
+  const currentSession =
+    sessions
+      .filter(
+        (s) =>
+          String(s.clientId) === String(client.id) &&
+          normalizeSessionStatus(s.status) === SESSION_STATUS.SCHEDULED &&
+          getSessionTimeEligibility(s).canReschedule
+      )
+      .sort((a, b) => {
+        const dateDiff = String(a.date || "").localeCompare(String(b.date || ""));
+        if (dateDiff !== 0) return dateDiff;
+        return String(a.time || "").localeCompare(String(b.time || ""));
+      })[0] || null;
 
   // Ngày cụ thể (không phải 2 pill Hôm nay / Ngày mai) thì highlight ô lịch
   const isCustomRescheduleDay =
@@ -110,8 +192,13 @@ function ReschedulePanel({ client, onClose }) {
 
   // Chạm vào 1 khung giờ trống: gọi API đổi lịch + lấy tin nhắn xác nhận
   const handlePickSlot = async (slot) => {
+    if (isSubmittingSlot || isLoadingSlots || slotError || !slot.isAvailable) {
+      return;
+    }
     setRescheduleError("");
+    setRescheduleNotice(null);
     try {
+      setIsSubmittingSlot(true);
       const message = await rescheduleClientSession(
         client.id,
         selectedRescheduleDay,
@@ -123,10 +210,14 @@ function ReschedulePanel({ client, onClose }) {
         day: selectedRescheduleDay,
         message: message,
       });
+      setSlotsRefreshKey((previous) => previous + 1);
     } catch (error) {
       // Hiện đúng message từ NestJS, ví dụ "Khung giờ này đã có học viên đặt"
       setRescheduleNotice(null);
       setRescheduleError(error.message || "Không thể đổi lịch. Vui lòng thử lại.");
+      setSlotsRefreshKey((previous) => previous + 1);
+    } finally {
+      setIsSubmittingSlot(false);
     }
   };
 
@@ -185,34 +276,51 @@ function ReschedulePanel({ client, onClose }) {
       {/* Lịch hiện tại của học viên */}
       <p className="text-[11px] text-slate-500 mb-2">
         {currentSession
-          ? `Lịch hiện tại: ${currentSession.dateLabel} | ${currentSession.time}`
+          ? `Lịch hiện tại: ${formatSessionDateDisplay(currentSession)} | ${currentSession.time}`
           : "Lịch hiện tại: Chưa có buổi tập sắp tới"}
       </p>
 
-      {/* Lưới khung giờ: xanh = còn trống, xám = đã kín */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {slots.map((slot) =>
-          slot.isAvailable ? (
-            <button
-              key={slot.time}
-              type="button"
-              onClick={() => handlePickSlot(slot)}
-              className="bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center"
-            >
-              <span className="font-bold">{slot.time}</span>
-              <span className="text-[10px] mt-0.5">Còn trống - Chạm để chốt</span>
-            </button>
-          ) : (
-            <div
-              key={slot.time}
-              className="bg-slate-100 border border-slate-200 text-slate-400 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center cursor-not-allowed"
-            >
-              <span className="font-bold">{slot.time}</span>
-              <span className="text-[10px] mt-0.5">Đã kín ({slot.bookedBy})</span>
-            </div>
-          )
-        )}
-      </div>
+      {/* Lưới khung giờ: chỉ dùng dữ liệu chính thức từ Availability Engine */}
+      {isLoadingSlots ? (
+        <p className="text-xs text-slate-400 py-2 text-center">
+          Đang tải lịch trống...
+        </p>
+      ) : slotError ? (
+        <p className="text-xs text-red-600 font-medium py-2 text-center">
+          {slotError}
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {slots.map((slot) =>
+            slot.isAvailable ? (
+              <button
+                key={slot.time}
+                type="button"
+                disabled={isSubmittingSlot}
+                onClick={() => handlePickSlot(slot)}
+                className={`bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center ${
+                  isSubmittingSlot ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+              >
+                <span className="font-bold">{slot.time}</span>
+                <span className="text-[10px] mt-0.5">
+                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống - Chạm để chốt"}
+                </span>
+              </button>
+            ) : (
+              <div
+                key={slot.time}
+                className="bg-slate-100 border border-slate-200 text-slate-400 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center cursor-not-allowed"
+              >
+                <span className="font-bold">{slot.time}</span>
+                <span className="text-[10px] mt-0.5">
+                  {formatSlotUnavailable(slot)}
+                </span>
+              </div>
+            )
+          )}
+        </div>
+      )}
 
       {/* Lỗi từ backend khi đổi lịch (khoảng giờ đã kín / mất kết nối) */}
       {rescheduleError && (
@@ -255,21 +363,42 @@ function ReschedulePanel({ client, onClose }) {
 // ============================================
 // (3) DÒNG HỌC VIÊN CRM (LEFT-RIGHT, MẬT ĐỘ CAO)
 // ============================================
-function ClientRow({ client, onClick, onContactZalo, isRescheduling, onToggleReschedule }) {
+function ClientRow({
+  client,
+  onClick,
+  onContactZalo,
+  onConfirmContact,
+  isRescheduling,
+  onToggleReschedule,
+}) {
   // Số buổi còn lại + số điện thoại sạch để tạo link zalo.me
   const remainingSessions = Math.max(0, client.packageTotal - client.packageUsed);
   const cleanPhone = String(client.phone || "").replace(/\D/g, "");
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  // Ưu tiên trạng thái: tin Zalo mới -> vắng lâu -> số buổi còn lại
+  // Ưu tiên trạng thái: yêu cầu liên hệ mới -> vắng lâu -> số buổi còn lại
   let statusText = `Còn ${remainingSessions}/${client.packageTotal} buổi`;
   let statusClass = "bg-emerald-50 text-emerald-700 border border-emerald-200";
   if (client.hasUnreadZalo === true) {
-    statusText = "Tin nhắn mới";
+    statusText = `Chờ liên hệ (#${client.zaloRevision})`;
     statusClass = "bg-blue-50 text-blue-700 border border-blue-200";
   } else if (client.inactiveDays >= 7) {
     statusText = `Vắng ${client.inactiveDays} ngày`;
     statusClass = "bg-red-50 text-red-700 border border-red-200";
   }
+
+  const handleConfirmContact = async (event) => {
+    event.stopPropagation();
+    if (isConfirming || !onConfirmContact) return;
+    try {
+      setIsConfirming(true);
+      await onConfirmContact(client.id, client.zaloRevision);
+    } catch (error) {
+      // Lỗi đã được Context hiển thị ở banner chung
+    } finally {
+      setIsConfirming(false);
+    }
+  };
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 mb-2 overflow-hidden">
@@ -313,15 +442,28 @@ function ClientRow({ client, onClick, onContactZalo, isRescheduling, onToggleRes
               target="_blank"
               rel="noopener noreferrer"
               onClick={(event) => {
-                // Tránh click lan lên dòng cha (không mở trang chi tiết)
+                // Chỉ mở Zalo, không tự động xác nhận liên hệ
                 event.stopPropagation();
-                // Đánh dấu đã trả lời trong Context, link vẫn tự mở nhờ thẻ <a>
                 onContactZalo(client.id, client.phone);
               }}
               className="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center justify-center text-center"
             >
-              {client.hasUnreadZalo === true ? "Trả lời" : "Nhắn Zalo"}
+              Mở Zalo
             </a>
+            {client.hasUnreadZalo === true && (
+              <button
+                type="button"
+                disabled={isConfirming}
+                onClick={handleConfirmContact}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                  isConfirming
+                    ? "bg-emerald-50 text-emerald-300 border-emerald-200"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-300"
+                }`}
+              >
+                {isConfirming ? "Đang xác nhận..." : "Đã liên hệ"}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -358,6 +500,11 @@ export function ClientAddView() {
 
   // Lỗi backend (trùng SĐT, validation...) hiển thị ngay trên form
   const [submitError, setSubmitError] = useState("");
+  // Trạng thái đang gửi để chặn submit lặp
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // Tài khoản vừa tạo: chỉ giữ trong bộ nhớ tạm để hiển thị mật khẩu đúng một lần
+  const [createdAccount, setCreatedAccount] = useState(null);
+  const [copiedAccount, setCopiedAccount] = useState(false);
 
   // Danh sách lựa chọn cho ô Mục tiêu và Gói tập
   const goals = ["Giảm mỡ", "Tăng cơ", "Duy trì vóc dáng", "Phục hồi chấn thương"];
@@ -366,6 +513,7 @@ export function ClientAddView() {
   // Bấm "Thêm học viên": gọi API, lỗi 409 trùng SĐT sẽ hiện ngay trên form
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!formData.name.trim() || !formData.phone.trim()) {
       setSubmitError("Vui lòng nhập họ tên và số điện thoại.");
       return;
@@ -380,10 +528,32 @@ export function ClientAddView() {
 
     try {
       setSubmitError("");
-      await addClient({ ...formData, packageTotal: packageTotal });
-      navigate(-1);
+      setIsSubmitting(true);
+      const created = await addClient({ ...formData, packageTotal: packageTotal });
+      setCopiedAccount(false);
+      setCreatedAccount({
+        name: created.name,
+        phone: created.phone,
+        initialPassword: created.initialPassword,
+      });
     } catch (error) {
       setSubmitError(error.message || "Không thể thêm học viên. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Sao chép thông tin đăng nhập vừa tạo (không lưu vào persistent storage)
+  const handleCopyAccount = async () => {
+    if (!createdAccount) return;
+    const text = `Số điện thoại: ${createdAccount.phone}\nMật khẩu: ${createdAccount.initialPassword}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        setCopiedAccount(true);
+      }
+    } catch (error) {
+      setCopiedAccount(false);
     }
   };
 
@@ -403,6 +573,66 @@ export function ClientAddView() {
       </div>
 
       <div className="p-3 sm:p-4 md:px-8">
+      {createdAccount ? (
+        <div className="bg-white rounded-xl border border-emerald-200 p-4 space-y-4">
+          <div className="text-center">
+            <p className="text-base font-bold text-emerald-700">
+              Đã tạo học viên thành công
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+              Mật khẩu khởi tạo chỉ hiển thị một lần. Hãy sao chép và gửi cho học viên ngay bây giờ.
+            </p>
+          </div>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+            <p className="text-xs text-slate-700">
+              <span className="font-semibold">Họ tên:</span> {createdAccount.name}
+            </p>
+            <p className="text-xs text-slate-700">
+              <span className="font-semibold">Số điện thoại:</span> {createdAccount.phone}
+            </p>
+            <div>
+              <p className="text-xs font-semibold text-slate-700 mb-1">Mật khẩu khởi tạo</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={createdAccount.initialPassword || ""}
+                  aria-label="Mật khẩu khởi tạo"
+                  className="flex-1 min-w-0 h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handleCopyAccount}
+                  className="shrink-0 px-3 h-10 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
+                >
+                  {copiedAccount ? "Đã sao chép" : "Sao chép"}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setCreatedAccount(null);
+                setCopiedAccount(false);
+                setSubmitError("");
+                setFormData({ name: "", phone: "", goal: "Giảm mỡ", packageTotal: 24, note: "" });
+              }}
+              className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+            >
+              Thêm học viên khác
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center justify-center text-center h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
+            >
+              Về danh sách học viên
+            </button>
+          </div>
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
         <div>
           <Text className="text-sm text-gray-500 mb-1 block">Họ tên <span className="text-red-500">*</span></Text>
@@ -428,9 +658,9 @@ export function ClientAddView() {
             placeholder="0901 234 567"
             className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          {/* Thông báo tài khoản học viên được tạo tự động (Phase 4B) */}
+          {/* Thông báo tài khoản học viên được tạo tự động với mật khẩu ngẫu nhiên */}
           <Text className="text-[11px] text-slate-500 mt-1 leading-snug block">
-            Tài khoản học viên sẽ được tạo tự động bằng Số điện thoại này và mật khẩu mặc định: 123456
+            Tài khoản học viên sẽ được tạo tự động bằng số điện thoại này. Hệ thống sinh mật khẩu ngẫu nhiên và hiển thị một lần sau khi tạo.
           </Text>
         </div>
         <div>
@@ -510,10 +740,13 @@ export function ClientAddView() {
           </div>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <Button className="inline-flex items-center justify-center text-center" variant="outline" type="button" onClick={() => navigate(-1)}>Hủy</Button>
-          <Button className="inline-flex items-center justify-center text-center" variant="primary" htmlType="submit">Thêm học viên</Button>
+          <Button className="inline-flex items-center justify-center text-center" variant="outline" type="button" onClick={() => navigate(-1)} disabled={isSubmitting}>Hủy</Button>
+          <Button className="inline-flex items-center justify-center text-center" variant="primary" htmlType="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Đang tạo..." : "Thêm học viên"}
+          </Button>
         </div>
       </form>
+      )}
       </div>
       </div>
     </Page>
@@ -528,11 +761,13 @@ export function ClientDetailView() {
   const {
     selectedClient: client,
     updateClient,
+    renewClientPackage,
     archiveClient,
     addInteractionLog,
     toggleInteractionAction,
     deleteInteractionLog,
     contactClientViaZalo,
+    confirmClientContact,
   } = useAppContext();
 
   // Scroll ref riêng biệt cho màn hình này
@@ -547,6 +782,7 @@ export function ClientDetailView() {
 
   // Nội dung ghi chú tương tác đang nhập
   const [newInteraction, setNewInteraction] = useState({ content: "", nextAction: "" });
+  const [isAddingInteraction, setIsAddingInteraction] = useState(false);
 
   // Bật/tắt panel đổi lịch nhanh ngay trong trang chi tiết
   const [showReschedule, setShowReschedule] = useState(false);
@@ -554,21 +790,33 @@ export function ClientDetailView() {
   // Lỗi backend khi thêm ghi chú / cộng buổi tập / sửa hồ sơ
   const [actionError, setActionError] = useState("");
 
+  // Xác nhận liên hệ Zalo theo zaloRevision
+  const [isConfirmingContact, setIsConfirmingContact] = useState(false);
+  const [contactError, setContactError] = useState("");
+
   // ----- CHỈNH SỬA HỒ SƠ HỌC VIÊN -----
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [editForm, setEditForm] = useState({
     name: "",
     phone: "",
     goal: "",
-    packageTotal: 24,
-    packageUsed: 0,
     status: "Đang tập",
     note: "",
   });
   const [editError, setEditError] = useState("");
 
+  // ----- GIA HẠN GÓI TẬP -----
+  const [showRenewForm, setShowRenewForm] = useState(false);
+  const [renewAdditional, setRenewAdditional] = useState("");
+  const [renewError, setRenewError] = useState("");
+  const [isRenewing, setIsRenewing] = useState(false);
+  const [renewNotice, setRenewNotice] = useState("");
+
   // Xác nhận lưu trữ (xóa mềm) ngay trong trang chi tiết
   const [showArchiveConfirm, setShowArchiveConfirm] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
+  const [archiveAffectedSessions, setArchiveAffectedSessions] = useState([]);
 
   // Ghi chú đang xử lý toggle/xóa + lỗi tương tác
   const [busyLogId, setBusyLogId] = useState(null);
@@ -580,13 +828,13 @@ export function ClientDetailView() {
       name: client.name || "",
       phone: client.phone || "",
       goal: client.goal || "",
-      packageTotal: client.packageTotal || 24,
-      packageUsed: client.packageUsed || 0,
       status: client.status || "Đang tập",
       note: client.note || "",
     });
     setEditError("");
     setShowArchiveConfirm(false);
+    setShowRenewForm(false);
+    setRenewError("");
     setIsEditingProfile(true);
   };
 
@@ -596,50 +844,23 @@ export function ClientDetailView() {
     setEditError("");
   };
 
-  // Gia hạn nhanh: cộng thêm buổi và mở lại trạng thái "Đang tập" nếu đã hết hạn
-  const handleRenewPackage = (amount) => {
-    setEditForm((previous) => {
-      const nextTotal = Math.max(1, Number(previous.packageTotal || 0) + amount);
-      return {
-        ...previous,
-        packageTotal: nextTotal,
-        status: previous.status === "Hết hạn" ? "Đang tập" : previous.status,
-      };
-    });
-    setEditError("");
-  };
-
-  // Lưu hồ sơ: validate số buổi rồi gọi PATCH /api/clients/:id
+  // Lưu hồ sơ: chỉ cập nhật các trường whitelist (không sửa gói trực tiếp)
   const handleEditSubmit = async (e) => {
     e.preventDefault();
-    const packageTotal = Number(editForm.packageTotal);
-    const packageUsed = Number(editForm.packageUsed);
+    if (isSavingProfile) return;
 
     if (!editForm.name.trim() || !editForm.phone.trim()) {
       setEditError("Vui lòng nhập họ tên và số điện thoại.");
       return;
     }
-    if (!Number.isInteger(packageTotal) || packageTotal < 1) {
-      setEditError("Tổng số buổi phải là số nguyên lớn hơn 0.");
-      return;
-    }
-    if (
-      !Number.isInteger(packageUsed) ||
-      packageUsed < 0 ||
-      packageUsed > packageTotal
-    ) {
-      setEditError("Số buổi đã tập phải từ 0 đến tổng số buổi.");
-      return;
-    }
 
     try {
       setEditError("");
+      setIsSavingProfile(true);
       await updateClient(client.id, {
         name: editForm.name.trim(),
         phone: editForm.phone.trim(),
         goal: editForm.goal.trim() || "Giảm mỡ",
-        packageTotal,
-        packageUsed,
         status: editForm.status,
         note: editForm.note.trim(),
       });
@@ -647,23 +868,57 @@ export function ClientDetailView() {
     } catch (error) {
       // Hiện lỗi 409 trùng SĐT hoặc lỗi validate từ NestJS
       setEditError(error.message || "Không thể cập nhật hồ sơ học viên.");
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  // Gia hạn gói: gọi endpoint riêng, backend cộng atomic packageTotal
+  const handleRenewSubmit = async (e) => {
+    e.preventDefault();
+    if (isRenewing) return;
+    const amount = Number(renewAdditional);
+    if (!Number.isInteger(amount) || amount <= 0) {
+      setRenewError("Số buổi mua thêm phải là số nguyên dương.");
+      return;
+    }
+
+    try {
+      setRenewError("");
+      setIsRenewing(true);
+      await renewClientPackage(client.id, amount);
+      setShowRenewForm(false);
+      setRenewAdditional("");
+      setRenewNotice(`Đã gia hạn thêm ${amount} buổi cho học viên.`);
+    } catch (error) {
+      setRenewError(error.message || "Không thể gia hạn gói tập.");
+    } finally {
+      setIsRenewing(false);
     }
   };
 
   // Xác nhận lưu trữ mềm rồi quay về danh sách học viên
   const handleArchiveClient = async () => {
+    if (isArchiving) return;
     try {
       setActionError("");
+      setArchiveAffectedSessions([]);
+      setIsArchiving(true);
       await archiveClient(client.id);
       navigate("/clients");
     } catch (error) {
       setActionError(error.message || "Không thể lưu trữ học viên.");
+      const affected = error?.data?.affectedSessions;
+      setArchiveAffectedSessions(Array.isArray(affected) ? affected : []);
+    } finally {
+      setIsArchiving(false);
     }
   };
 
   // Lưu ghi chú tương tác mới (POST /api/interactions rồi tải lại hồ sơ)
   const handleAddInteraction = async (e) => {
     e.preventDefault();
+    if (isAddingInteraction) return;
     if (!newInteraction.content.trim()) {
       setInteractionError("Vui lòng nhập nội dung trao đổi.");
       return;
@@ -671,6 +926,7 @@ export function ClientDetailView() {
 
     try {
       setInteractionError("");
+      setIsAddingInteraction(true);
       await addInteractionLog({
         clientId: client.id,
         content: newInteraction.content.trim(),
@@ -679,6 +935,24 @@ export function ClientDetailView() {
       setNewInteraction({ content: "", nextAction: "" });
     } catch (error) {
       setInteractionError(error.message || "Không thể lưu ghi chú. Vui lòng thử lại.");
+    } finally {
+      setIsAddingInteraction(false);
+    }
+  };
+
+  // Xác nhận đã liên hệ thủ công theo đúng zaloRevision đang xem
+  const handleConfirmContact = async () => {
+    if (isConfirmingContact) return;
+    try {
+      setContactError("");
+      setIsConfirmingContact(true);
+      await confirmClientContact(client.id, client.zaloRevision);
+    } catch (error) {
+      setContactError(
+        error.message || "Không thể xác nhận liên hệ. Vui lòng tải lại dữ liệu."
+      );
+    } finally {
+      setIsConfirmingContact(false);
     }
   };
 
@@ -708,17 +982,6 @@ export function ClientDetailView() {
     }
   };
 
-  // Bấm nút "+": tăng số buổi đã tập thêm 1 (gọi PATCH /clients/:id)
-  const handleAddSession = async () => {
-    const next = Math.min(client.packageUsed + 1, client.packageTotal);
-    try {
-      setActionError("");
-      await updateClient(client.id, { packageUsed: next });
-    } catch (error) {
-      setActionError(error.message || "Không thể cập nhật số buổi tập.");
-    }
-  };
-
   // Chưa chọn học viên (ví dụ tải lại trang): hiện nút quay lại
   if (!client) {
     return (
@@ -728,7 +991,14 @@ export function ClientDetailView() {
     );
   }
 
+  const isArchived = Boolean(client.isArchived);
   const progress = Math.round((client.packageUsed / client.packageTotal) * 100);
+  const remainingSessions = Math.max(0, client.packageTotal - client.packageUsed);
+  const additionalPreview = Number(renewAdditional);
+  const renewPreviewTotal =
+    Number.isInteger(additionalPreview) && additionalPreview > 0
+      ? client.packageTotal + additionalPreview
+      : client.packageTotal;
   const statusInfo = getStatusBadge(client.status);
   // Số điện thoại chỉ giữ chữ số để tạo link zalo.me chính xác
   const cleanPhone = String(client.phone || "").replace(/\D/g, "");
@@ -761,8 +1031,25 @@ export function ClientDetailView() {
       <div className="p-3 sm:p-4 md:px-8 space-y-4">
       {/* Lỗi API hiển thị ngay trên cùng nội dung */}
       {actionError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-          {actionError}
+        <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center space-y-2">
+          <p>{actionError}</p>
+          {archiveAffectedSessions.length > 0 && (
+            <div className="text-left bg-white border border-red-200 rounded-lg p-2 space-y-1">
+              <p className="text-[11px] font-bold text-red-700">
+                Buổi tập cần xử lý trước khi lưu trữ:
+              </p>
+              {archiveAffectedSessions.map((session) => (
+                <p key={session.id} className="text-[11px] text-red-700 leading-snug">
+                  • {formatSessionDateDisplay(session)} · {session.time} – {session.workoutType}: {session.reason}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {isArchived && (
+        <div className="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg p-3 text-center">
+          Học viên đã được lưu trữ. Hồ sơ chỉ còn xem lịch sử, không thể chỉnh sửa hoặc gia hạn.
         </div>
       )}
       {/* 3 ô tóm tắt: mục tiêu, gói tập, số ngày chưa tương tác */}
@@ -782,6 +1069,7 @@ export function ClientDetailView() {
       </div>
 
       {/* Hành động hồ sơ: chỉnh sửa thông tin hoặc lưu trữ mềm */}
+      {!isArchived && (
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -796,7 +1084,11 @@ export function ClientDetailView() {
           {!isEditingProfile && (
             <button
               type="button"
-              onClick={() => setShowArchiveConfirm(true)}
+              onClick={() => {
+                setShowArchiveConfirm(true);
+                setArchiveAffectedSessions([]);
+                setActionError("");
+              }}
               className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"
             >
               Lưu trữ học viên
@@ -808,19 +1100,23 @@ export function ClientDetailView() {
         {showArchiveConfirm && !isEditingProfile && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 space-y-2">
             <p className="text-xs font-semibold text-red-700 text-center leading-snug">
-              Xác nhận lưu trữ? Lịch sử tập và InBody vẫn được giữ lại
+              Xác nhận lưu trữ? Học viên sẽ không thể đăng nhập, các buổi tập tương lai chưa bắt đầu sẽ bị hủy và yêu cầu đổi lịch chờ duyệt sẽ hết hiệu lực. Lịch sử tập và InBody vẫn được giữ lại.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={handleArchiveClient}
-                className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
+                disabled={isArchiving}
+                className={`inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold ${
+                  isArchiving ? "bg-red-300" : "bg-red-600"
+                }`}
               >
-                Xác nhận lưu trữ
+                {isArchiving ? "Đang lưu trữ..." : "Xác nhận lưu trữ"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowArchiveConfirm(false)}
+                disabled={isArchiving}
                 className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
               >
                 Hủy
@@ -862,52 +1158,10 @@ export function ClientDetailView() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Text className="text-xs font-semibold text-slate-600 mb-1 block">Tổng số buổi</Text>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="1"
-                  value={editForm.packageTotal}
-                  onChange={(e) => setEditField("packageTotal", e.target.value)}
-                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <Text className="text-xs font-semibold text-slate-600 mb-1 block">Đã tập</Text>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  step="1"
-                  value={editForm.packageUsed}
-                  onChange={(e) => setEditField("packageUsed", e.target.value)}
-                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            {/* Gia hạn nhanh: cộng buổi và tự mở lại trạng thái Đang tập */}
-            <div>
-              <Text className="text-xs font-semibold text-slate-600 mb-1 block">Gia hạn nhanh</Text>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleRenewPackage(12)}
-                  className="inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-semibold"
-                >
-                  +12 buổi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRenewPackage(24)}
-                  className="inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-semibold"
-                >
-                  +24 buổi
-                </button>
-              </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <Text className="text-[11px] text-slate-600 block">
+                Gói tập: đã dùng {client.packageUsed}/{client.packageTotal} buổi. Tổng số buổi chỉ thay đổi qua chức năng Gia hạn gói, số buổi đã dùng chỉ tăng khi hoàn thành buổi tập.
+              </Text>
             </div>
 
             <div>
@@ -951,61 +1205,100 @@ export function ClientDetailView() {
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
+                disabled={isSavingProfile}
                 className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center text-center h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
+                disabled={isSavingProfile}
+                className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
+                  isSavingProfile ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
+                }`}
               >
-                Lưu thay đổi
+                {isSavingProfile ? "Đang lưu..." : "Lưu thay đổi"}
               </button>
             </div>
           </form>
         )}
       </div>
+      )}
 
-      {/* Khối Zalo: tin nhắn mới nhất + nút mở Zalo trả lời */}
+      {/* Khối Zalo: yêu cầu liên hệ + 2 hành động tách biệt (mở Zalo / xác nhận) */}
       <div className={`bg-white rounded-xl border p-4 ${client.hasUnreadZalo ? "border-blue-400" : "border-slate-200"}`}>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <Text className="font-medium text-gray-900">Tin nhắn Zalo gần nhất</Text>
+          <Text className="font-medium text-gray-900">Yêu cầu liên hệ Zalo</Text>
           <span className="inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium flex-shrink-0">
-            {client.lastZaloTime || "Chưa có"}
+            {formatZaloTimeLabel(client.lastZaloTime) || "Chưa có"}
           </span>
         </div>
-        {client.hasUnreadZalo && (
-          <span className="flex items-center justify-center text-center whitespace-nowrap w-full px-2 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold mb-2">
-            Tin nhắn Zalo mới
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span
+            className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+              client.hasUnreadZalo
+                ? "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+            }`}
+          >
+            {client.hasUnreadZalo ? "Đang chờ liên hệ" : "Đã xác nhận liên hệ"}
           </span>
-        )}
+          <span className="text-[10px] font-semibold text-slate-500">
+            Yêu cầu #{client.zaloRevision ?? 0}
+          </span>
+        </div>
         <Text className="text-sm text-gray-700 mb-3 leading-snug">
           {client.lastZaloMessage || "Chưa có tin nhắn nào."}
         </Text>
-        {/* Thẻ <a> thật: iOS/Zalo WebView sẽ mở link ngay khi chạm, không bị chặn như window.open */}
-        <a
-          href={"https://zalo.me/" + cleanPhone}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-2.5 px-4 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center text-center no-underline"
-          onClick={() => contactClientViaZalo(client.id, client.phone)}
-        >
-          {client.hasUnreadZalo ? "Mở Zalo trả lời" : "Nhắn tin Zalo"}
-        </a>
-
-        {/* Nút đổi lịch nhanh: mở panel chọn khung giờ trống ngay bên dưới */}
-        <button
-          type="button"
-          onClick={() => setShowReschedule(!showReschedule)}
-          className="mt-2 w-full py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold text-sm flex items-center justify-center text-center"
-        >
-          {showReschedule ? "Đóng đổi lịch nhanh" : "Đổi lịch nhanh"}
-        </button>
-
-        {showReschedule && (
-          <div className="mt-2">
-            <ReschedulePanel client={client} onClose={() => setShowReschedule(false)} />
+        {contactError && (
+          <div className="mb-2 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
+            {contactError}
           </div>
+        )}
+        {!isArchived && (
+          <>
+            {/* Thẻ <a> thật: chỉ mở Zalo, KHÔNG tự động xác nhận liên hệ */}
+            <a
+              href={"https://zalo.me/" + cleanPhone}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center text-center no-underline"
+              onClick={() => contactClientViaZalo(client.id, client.phone)}
+            >
+              Mở Zalo
+            </a>
+            {client.hasUnreadZalo && (
+              <button
+                type="button"
+                onClick={handleConfirmContact}
+                disabled={isConfirmingContact}
+                className={`mt-2 w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center text-center ${
+                  isConfirmingContact
+                    ? "bg-emerald-300"
+                    : "bg-emerald-600 active:bg-emerald-700"
+                }`}
+              >
+                {isConfirmingContact
+                  ? "Đang xác nhận..."
+                  : "Xác nhận đã liên hệ"}
+              </button>
+            )}
+
+            {/* Nút đổi lịch nhanh: mở panel chọn khung giờ trống ngay bên dưới */}
+            <button
+              type="button"
+              onClick={() => setShowReschedule(!showReschedule)}
+              className="mt-2 w-full py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold text-sm flex items-center justify-center text-center"
+            >
+              {showReschedule ? "Đóng đổi lịch nhanh" : "Đổi lịch nhanh"}
+            </button>
+
+            {showReschedule && (
+              <div className="mt-2">
+                <ReschedulePanel client={client} onClose={() => setShowReschedule(false)} />
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -1013,24 +1306,120 @@ export function ClientDetailView() {
       <div className="bg-white rounded-xl border border-slate-200 p-4">
         <div className="flex items-center justify-between mb-2">
           <Text className="font-medium text-gray-900">Tiến độ buổi tập</Text>
-          <div className="flex items-center gap-2">
-            <Text className="font-semibold text-gray-900">{client.packageUsed}/{client.packageTotal}</Text>
-            <Button
-              size="small"
-              variant="primary"
-              className="text-center w-8 h-8 p-0 flex items-center justify-center rounded-full"
-              onClick={handleAddSession}
-              disabled={client.packageUsed >= client.packageTotal}
-            >
-              <span className="text-white text-xl font-bold leading-none">+</span>
-            </Button>
-          </div>
+          <Text className="font-semibold text-gray-900">{client.packageUsed}/{client.packageTotal}</Text>
         </div>
         <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
           <div className="h-full bg-blue-600 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
         </div>
-        <Text className="text-xs text-gray-500 mt-1 text-right">{progress}% hoàn thành</Text>
+        <Text className="text-xs text-gray-500 mt-1 text-right">
+          {progress}% hoàn thành · còn {remainingSessions} buổi
+        </Text>
       </div>
+
+      {/* Gia hạn gói tập: thao tác riêng, không sửa trực tiếp packageTotal/packageUsed */}
+      {!isArchived && (
+        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <Text className="font-medium text-gray-900">Gia hạn gói tập</Text>
+              <Text className="text-xs text-gray-500 block mt-0.5">
+                Hiện tại: {client.packageTotal} buổi · đã dùng {client.packageUsed} · còn {remainingSessions}
+              </Text>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowRenewForm(!showRenewForm);
+                setRenewError("");
+                setRenewNotice("");
+                setRenewAdditional("");
+                setShowArchiveConfirm(false);
+                setIsEditingProfile(false);
+              }}
+              className="shrink-0 inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-semibold"
+            >
+              {showRenewForm ? "Đóng gia hạn" : "Gia hạn gói"}
+            </button>
+          </div>
+
+          {renewNotice && (
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-lg p-2.5 text-center">
+              {renewNotice}
+            </div>
+          )}
+
+          {showRenewForm && (
+            <form onSubmit={handleRenewSubmit} className="border-t border-slate-100 pt-3 space-y-3">
+              <div>
+                <Text className="text-xs font-semibold text-slate-600 mb-1 block">
+                  Số buổi mua thêm
+                </Text>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {[12, 24].map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setRenewAdditional(String(option));
+                        setRenewError("");
+                      }}
+                      className={`inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                        String(renewAdditional) === String(option)
+                          ? "bg-indigo-600 text-white border-indigo-600"
+                          : "bg-indigo-50 border-indigo-300 text-indigo-800"
+                      }`}
+                    >
+                      +{option} buổi
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="1"
+                  value={renewAdditional}
+                  onChange={(e) => {
+                    setRenewAdditional(e.target.value);
+                    setRenewError("");
+                  }}
+                  placeholder="Ví dụ: 12"
+                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-700 space-y-1">
+                <p>Tổng hiện tại: <span className="font-semibold">{client.packageTotal}</span> buổi</p>
+                <p>Mua thêm: <span className="font-semibold">{Number.isInteger(additionalPreview) && additionalPreview > 0 ? additionalPreview : 0}</span> buổi</p>
+                <p>Tổng sau gia hạn: <span className="font-semibold text-indigo-700">{renewPreviewTotal}</span> buổi</p>
+              </div>
+              {renewError && (
+                <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
+                  {renewError}
+                </div>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowRenewForm(false)}
+                  disabled={isRenewing}
+                  className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isRenewing}
+                  className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
+                    isRenewing ? "bg-indigo-300" : "bg-indigo-600 active:bg-indigo-700"
+                  }`}
+                >
+                  {isRenewing ? "Đang gia hạn..." : "Xác nhận gia hạn"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
 
       {/* Ghi chú chung của học viên */}
       {client.note && (
@@ -1051,42 +1440,51 @@ export function ClientDetailView() {
           </Text>
         </div>
 
-        {/* Form thêm ghi chú luôn hiển thị ngay trong section */}
-        <form onSubmit={handleAddInteraction} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <div>
-            <Text className="text-sm text-gray-500 mb-1 block">Nội dung trao đổi <span className="text-red-500">*</span></Text>
-            <textarea
-              value={newInteraction.content}
-              onChange={(e) =>
-                setNewInteraction({ ...newInteraction, content: e.target.value })
-              }
-              rows={2}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
-              placeholder="Nội dung trao đổi / tình trạng học viên, VD: Báo đau khớp gối..."
-              required
-            />
+        {/* Form thêm ghi chú chỉ hiển thị với học viên chưa lưu trữ */}
+        {!isArchived ? (
+          <form onSubmit={handleAddInteraction} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+            <div>
+              <Text className="text-sm text-gray-500 mb-1 block">Nội dung trao đổi <span className="text-red-500">*</span></Text>
+              <textarea
+                value={newInteraction.content}
+                onChange={(e) =>
+                  setNewInteraction({ ...newInteraction, content: e.target.value })
+                }
+                rows={2}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+                placeholder="Nội dung trao đổi / tình trạng học viên, VD: Báo đau khớp gối..."
+                required
+              />
+            </div>
+            <div>
+              <Text className="text-sm text-gray-500 mb-1 block">Việc cần làm tiếp theo</Text>
+              <textarea
+                value={newInteraction.nextAction}
+                onChange={(e) =>
+                  setNewInteraction({ ...newInteraction, nextAction: e.target.value })
+                }
+                rows={2}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+                placeholder="Việc cần làm tiếp theo, VD: Giảm 20% mức tạ buổi tới"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isAddingInteraction}
+                className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
+                  isAddingInteraction ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
+                }`}
+              >
+                {isAddingInteraction ? "Đang lưu..." : "Lưu ghi chú"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 text-center">
+            Học viên đã lưu trữ: lịch sử tương tác chỉ được xem, không thể thêm/sửa/xóa.
           </div>
-          <div>
-            <Text className="text-sm text-gray-500 mb-1 block">Việc cần làm tiếp theo</Text>
-            <textarea
-              value={newInteraction.nextAction}
-              onChange={(e) =>
-                setNewInteraction({ ...newInteraction, nextAction: e.target.value })
-              }
-              rows={2}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
-              placeholder="Việc cần làm tiếp theo, VD: Giảm 20% mức tạ buổi tới"
-            />
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center text-center h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
-            >
-              Lưu ghi chú
-            </button>
-          </div>
-        </form>
+        )}
 
         {interactionError && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
@@ -1105,6 +1503,11 @@ export function ClientDetailView() {
             {client.interactionLogs.map((log) => {
               const isDone = Boolean(log.isActionDone);
               const isBusy = String(busyLogId) === String(log.id);
+              const kindBadge = getInteractionKindBadge(log);
+              const canMutateLog =
+                !isArchived &&
+                log.kind === "INTERNAL_NOTE" &&
+                log.eventType === "NOTE_CREATED";
 
               return (
                 <div
@@ -1112,17 +1515,26 @@ export function ClientDetailView() {
                   className="bg-white rounded-xl border border-slate-200 p-4"
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <Text className="text-xs text-gray-500 font-medium">
-                      {formatLogTime(log)}
-                    </Text>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteInteraction(log.id)}
-                      disabled={isBusy}
-                      className="inline-flex items-center justify-center text-center text-xs font-semibold text-red-600 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 active:bg-red-100 disabled:opacity-50"
-                    >
-                      Xóa
-                    </button>
+                    <div className="min-w-0">
+                      <span
+                        className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold mb-1 ${kindBadge.className}`}
+                      >
+                        {kindBadge.label}
+                      </span>
+                      <Text className="text-xs text-gray-500 font-medium block">
+                        {formatLogTime(log)}
+                      </Text>
+                    </div>
+                    {canMutateLog && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteInteraction(log.id)}
+                        disabled={isBusy}
+                        className="inline-flex items-center justify-center text-center text-xs font-semibold text-red-600 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 active:bg-red-100 disabled:opacity-50"
+                      >
+                        Xóa
+                      </button>
+                    )}
                   </div>
 
                   <Text className="text-sm text-gray-900 leading-snug">
@@ -1137,42 +1549,50 @@ export function ClientDetailView() {
                           : "bg-amber-50 border-amber-200"
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => handleToggleAction(log.id)}
-                        disabled={isBusy}
-                        className="w-full flex items-start gap-2 text-left disabled:opacity-50"
-                      >
-                        <span
-                          className={`mt-0.5 shrink-0 w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
-                            isDone
-                              ? "bg-emerald-600 border-emerald-600 text-white"
-                              : "bg-white border-amber-400 text-transparent"
-                          }`}
+                      {canMutateLog ? (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAction(log.id)}
+                          disabled={isBusy}
+                          className="w-full flex items-start gap-2 text-left disabled:opacity-50"
                         >
-                          ✓
-                        </span>
-                        <span className="flex-1 min-w-0">
                           <span
-                            className={`block text-xs font-medium leading-snug ${
+                            className={`mt-0.5 shrink-0 w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
                               isDone
-                                ? "text-emerald-800 line-through"
-                                : "text-amber-900"
+                                ? "bg-emerald-600 border-emerald-600 text-white"
+                                : "bg-white border-amber-400 text-transparent"
                             }`}
                           >
+                            ✓
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span
+                              className={`block text-xs font-medium leading-snug ${
+                                isDone
+                                  ? "text-emerald-800 line-through"
+                                  : "text-amber-900"
+                              }`}
+                            >
+                              {log.nextAction}
+                            </span>
+                          </span>
+                          <span
+                            className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              isDone
+                                ? "bg-emerald-100 text-emerald-700 border-emerald-300"
+                                : "bg-amber-100 text-amber-800 border-amber-300"
+                            }`}
+                          >
+                            {isDone ? "Đã xong" : "Cần làm"}
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="w-full flex items-start gap-2 text-left">
+                          <span className="flex-1 min-w-0 block text-xs font-medium leading-snug text-slate-700">
                             {log.nextAction}
                           </span>
-                        </span>
-                        <span
-                          className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            isDone
-                              ? "bg-emerald-100 text-emerald-700 border-emerald-300"
-                              : "bg-amber-100 text-amber-800 border-amber-300"
-                          }`}
-                        >
-                          {isDone ? "Đã xong" : "Cần làm"}
-                        </span>
-                      </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <Text className="text-[11px] text-slate-400 mt-2 block">
@@ -1203,10 +1623,9 @@ export default function ClientsPage() {
     setSelectedClient,
     activeClientFilter: activeFilter,
     setActiveClientFilter: setActiveFilter,
-    generateBulkClients,
-    resetDefaultClients,
     simulateIncomingZaloWebhook,
     contactClientViaZalo,
+    confirmClientContact,
   } = useAppContext();
 
   // Scroll ref riêng biệt cho danh sách học viên
@@ -1367,34 +1786,6 @@ export default function ClientsPage() {
     contactClientViaZalo(clientId, phone);
   };
 
-  // Tạo 500 học viên mẫu để demo dữ liệu lớn (chờ API hoàn tất rồi mới báo)
-  const handleGenerateBulk = async () => {
-    try {
-      setDemoError("");
-      const result = await generateBulkClients(500);
-      setVisibleCount(20);
-      setDemoNotice(
-        `Đã tạo ${result ? result.inserted : 0} học viên mẫu. Danh sách ưu tiên đã sẵn sàng để demo.`
-      );
-    } catch (error) {
-      setDemoNotice("");
-      setDemoError(error.message || "Không thể tạo dữ liệu mẫu.");
-    }
-  };
-
-  // Khôi phục lại 5 học viên gốc
-  const handleResetClients = async () => {
-    try {
-      setDemoError("");
-      await resetDefaultClients();
-      setVisibleCount(20);
-      setDemoNotice("Đã khôi phục 5 học viên gốc.");
-    } catch (error) {
-      setDemoNotice("");
-      setDemoError(error.message || "Không thể khôi phục dữ liệu mẫu.");
-    }
-  };
-
   // Giả lập webhook "user_send_text" do Zalo Official Account gửi về khi khách nhắn tin
   const handleSimulateWebhook = async (e) => {
     e.preventDefault();
@@ -1462,7 +1853,7 @@ export default function ClientsPage() {
             className="w-full flex flex-col items-center justify-center text-center px-3 py-2 rounded-lg border border-blue-300 bg-blue-50 text-blue-800 active:bg-blue-100"
             onClick={() => setShowDemoPanel(!showDemoPanel)}
           >
-            <span className="text-xs font-bold">Công cụ Demo Đồ Án (Zalo &amp; 500 KH)</span>
+            <span className="text-xs font-bold">Công cụ Demo Zalo</span>
             <span className="text-[10px] font-medium text-blue-600">
               {showDemoPanel ? "Đang mở — nhấn để đóng" : "Nhấn để mở"}
             </span>
@@ -1474,33 +1865,9 @@ export default function ClientsPage() {
         {/* ----- BẢNG CÔNG CỤ DEMO: TẠO DỮ LIỆU LỚN + GIẢ LẬP WEBHOOK ZALO ----- */}
         {showDemoPanel && (
           <div className="bg-white rounded-xl border border-blue-200 shadow-sm p-4 space-y-4">
-            {/* 1. Quy mô dữ liệu */}
-            <div>
-              <Text.Title size="medium" className="font-bold text-gray-900 mb-1">1. Quy mô dữ liệu</Text.Title>
-              <Text className="text-xs text-gray-500 mb-2 block">Đang có {clients.length} học viên trong hệ thống.</Text>
-              <div className="flex flex-col gap-2">
-                <Button
-                  variant="primary"
-                  className="inline-flex items-center justify-center text-center w-full"
-                  onClick={handleGenerateBulk}
-                >
-                  Tạo 500 học viên mẫu
-                </Button>
-                <Button
-                  variant="outline"
-                  className="inline-flex items-center justify-center text-center w-full"
-                  onClick={handleResetClients}
-                >
-                  Khôi phục 5 học viên gốc
-                </Button>
-              </div>
-            </div>
-
-            <div className="border-t border-slate-100" />
-
-            {/* 2. Giả lập khách nhắn tin từ Zalo OA */}
+            {/* Giả lập khách nhắn tin từ Zalo OA */}
             <form onSubmit={handleSimulateWebhook} className="space-y-2">
-              <Text.Title size="medium" className="font-bold text-gray-900 mb-1">2. Giả lập khách nhắn tin từ Zalo OA</Text.Title>
+              <Text.Title size="medium" className="font-bold text-gray-900 mb-1">Giả lập khách nhắn tin từ Zalo OA</Text.Title>
               <Text className="text-xs text-gray-500 mb-2 block">Chọn học viên, chọn tin nhắn mẫu rồi bấm giả lập.</Text>
 
               <select
@@ -1619,6 +1986,7 @@ export default function ClientsPage() {
                 client={c}
                 onClick={handleOpenDetail}
                 onContactZalo={handleContactZalo}
+                onConfirmContact={confirmClientContact}
                 isRescheduling={String(reschedulingClientId) === String(c.id)}
                 onToggleReschedule={handleToggleReschedule}
               />

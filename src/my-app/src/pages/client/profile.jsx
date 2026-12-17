@@ -39,6 +39,14 @@ export default function ClientProfilePage({ onOpenZaloMessage }) {
     profile && typeof profile.remainingSessions === "number"
       ? profile.remainingSessions
       : Math.max(packageTotal - packageUsed, 0);
+  const scheduledSessions =
+    profile && typeof profile.scheduledSessions === "number"
+      ? profile.scheduledSessions
+      : 0;
+  const availableToBook =
+    profile && typeof profile.availableToBook === "number"
+      ? profile.availableToBook
+      : Math.max(0, packageTotal - packageUsed - scheduledSessions);
   // Phần trăm gói đã dùng (giới hạn 0-100 để thanh tiến độ luôn hợp lệ)
   const usedPercent =
     packageTotal > 0
@@ -126,6 +134,22 @@ export default function ClientProfilePage({ onOpenZaloMessage }) {
                 </span>
                 <span className="text-[10px] font-semibold text-slate-500">
                   Buổi còn lại
+                </span>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
+                <span className="text-lg font-bold text-slate-900">
+                  {scheduledSessions}
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500">
+                  Đã đặt chưa kết thúc
+                </span>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
+                <span className="text-lg font-bold text-emerald-700">
+                  {availableToBook}
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500">
+                  Có thể đặt thêm
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">

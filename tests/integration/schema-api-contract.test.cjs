@@ -130,9 +130,11 @@ test("Phân quyền ở mức controller/route đúng cho 2 vai trò", () => {
   assert.match(reschedule, /@Roles\('PT'\)\s*@Patch\(':id\/reject'\)/);
 
   const workSchedule = readController("work-schedule/work-schedule.controller.ts");
-  assert.match(workSchedule, /@Roles\('PT', 'CLIENT'\)\s*@Get\(\)/);
+  // GET work-schedule chỉ dành cho PT; CLIENT xem khả dụng qua /sessions/availability
+  assert.match(workSchedule, /@Roles\('PT'\)\s*@Get\(\)/);
   assert.match(workSchedule, /@Roles\('PT'\)\s*@Put\(\)/);
   assert.match(workSchedule, /@Roles\('PT'\)\s*@Post\('blocked-slots'\)/);
+  assert.match(workSchedule, /@Roles\('PT'\)\s*@Delete\('blocked-slots\/:id'\)/);
 });
 
 // ------------------------------------------------------------

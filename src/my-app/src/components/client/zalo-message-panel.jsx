@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useAppContext } from "../../context/AppContext";
+import { formatZaloTimeLabel } from "../../utils/dateHelper";
 
 // 3 tin nhắn mẫu để học viên bấm nhanh trong lúc demo
 const SAMPLE_MESSAGES = [
@@ -114,7 +115,7 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
               </p>
               {clientPortalProfile && clientPortalProfile.lastZaloTime && (
                 <p className="text-[10px] text-slate-400 mt-1">
-                  {clientPortalProfile.lastZaloTime}
+                  {formatZaloTimeLabel(clientPortalProfile.lastZaloTime)}
                 </p>
               )}
             </div>

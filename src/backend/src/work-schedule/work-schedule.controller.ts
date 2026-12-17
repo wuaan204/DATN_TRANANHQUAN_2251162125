@@ -1,6 +1,6 @@
 // ============================================================
 // WorkScheduleController - Route gốc: /api/work-schedule
-// PT quản lý giờ làm + ngày nghỉ, CLIENT chỉ được xem
+// PT quản lý giờ làm + ngày nghỉ; học viên xem khung giờ qua /sessions/availability
 // ============================================================
 import {
   Body,
@@ -26,8 +26,9 @@ import { WorkScheduleService } from './work-schedule.service';
 export class WorkScheduleController {
   constructor(private readonly workScheduleService: WorkScheduleService) {}
 
-  // GET /api/work-schedule - PT và CLIENT đều xem được lịch làm việc
-  @Roles('PT', 'CLIENT')
+  // GET /api/work-schedule - chỉ PT xem cấu hình đầy đủ (gồm lý do/ID khung chặn nội bộ).
+  // Học viên chỉ xem khả dụng qua GET /sessions/availability với lý do an toàn.
+  @Roles('PT')
   @Get()
   findAll() {
     return this.workScheduleService.findAll();

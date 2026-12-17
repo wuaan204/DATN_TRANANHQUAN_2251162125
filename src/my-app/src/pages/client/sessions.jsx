@@ -5,44 +5,62 @@ import { fetchSlotAvailability } from "../../services/api";
 import {
   formatDateLabelToInputValue,
   formatDateToDateLabel,
+  formatRequestedDateDisplay,
+  formatSessionDateDisplay,
   getNext7DaysCalendar,
+  getSessionDateYmd,
+  getSessionTimeEligibility,
   parseYMDToLocalDate,
   resolveDisplayDayInfo,
 } from "../../utils/dateHelper";
+import {
+  getReminderStatus,
+  normalizeSessionStatus,
+  REMINDER_STATUS,
+  REQUEST_STATUS,
+  SESSION_STATUS,
+} from "../../utils/sessionStatus";
 
 // ----- Hàm hỗ trợ hiển thị -----
 
-// Màu badge theo trạng thái buổi tập
+// Màu badge theo trạng thái buổi tập (chuẩn hóa legacy khi đọc)
 function getStatusClass(status) {
-  if (status === "Cần nhắc lịch") return "bg-amber-100 text-amber-800 border-amber-200";
-  if (status === "Đã hoàn thành") return "bg-emerald-100 text-emerald-800 border-emerald-200";
-  if (status === "Đã hủy") return "bg-red-50 text-red-700 border-red-200";
-  if (status === "Vắng mặt") return "bg-slate-100 text-slate-600 border-slate-200";
+  const normalized = normalizeSessionStatus(status);
+  if (normalized === SESSION_STATUS.COMPLETED)
+    return "bg-emerald-100 text-emerald-800 border-emerald-200";
+  if (normalized === SESSION_STATUS.CANCELLED)
+    return "bg-red-50 text-red-700 border-red-200";
+  if (normalized === SESSION_STATUS.ABSENT)
+    return "bg-slate-100 text-slate-600 border-slate-200";
   return "bg-blue-100 text-blue-800 border-blue-200";
 }
 
 // Màu badge theo trạng thái yêu cầu đổi lịch
 function getRequestStatus(request) {
-  if (request.status === "APPROVED")
+  if (request.status === REQUEST_STATUS.APPROVED)
     return { label: "Đã duyệt", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
-  if (request.status === "REJECTED")
+  if (request.status === REQUEST_STATUS.REJECTED)
     return { label: "Từ chối", className: "bg-red-50 text-red-700 border-red-200" };
-  return { label: "Chờ PT duyệt", className: "bg-amber-50 text-amber-700 border-amber-200" };
+  if (request.status === REQUEST_STATUS.INVALIDATED)
+    return { label: "Không còn hiệu lực", className: "bg-slate-100 text-slate-600 border-slate-200" };
+  if (request.status === REQUEST_STATUS.PENDING)
+    return { label: "Chờ PT duyệt", className: "bg-amber-50 text-amber-700 border-amber-200" };
+  return { label: "Không xác định", className: "bg-slate-100 text-slate-600 border-slate-200" };
 }
 
 // Sắp xếp: buổi chưa xong lên trên, đã hoàn thành xuống dưới
 function sessionWeight(status) {
-  if (status === "Cần nhắc lịch") return 1;
-  if (status === "Sắp tới") return 2;
-  if (status === "Vắng mặt") return 3;
-  if (status === "Đã hủy") return 4;
-  if (status === "Đã hoàn thành") return 5;
-  return 2;
+  const normalized = normalizeSessionStatus(status);
+  if (normalized === SESSION_STATUS.SCHEDULED) return 1;
+  if (normalized === SESSION_STATUS.ABSENT) return 2;
+  if (normalized === SESSION_STATUS.CANCELLED) return 3;
+  if (normalized === SESSION_STATUS.COMPLETED) return 4;
+  return 1;
 }
 
 // Buổi tập còn được phép xin đổi lịch
 function canReschedule(status) {
-  return status === "Sắp tới" || status === "Cần nhắc lịch";
+  return normalizeSessionStatus(status) === SESSION_STATUS.SCHEDULED;
 }
 
 // Lý do an toàn cho học viên: không bao giờ lộ tên học viên khác
@@ -65,6 +83,8 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
 
   // Scroll ref riêng cho trang này
   const scrollRef = useRef(null);
+  // Tăng mỗi lần tải slot để bỏ qua response cũ khi chuyển ngày nhanh
+  const slotsRequestRef = useRef(0);
 
   // Buổi tập đang mở panel "Xin đổi lịch" (null = đóng)
   const [requestSessionId, setRequestSessionId] = useState(null);
@@ -84,17 +104,25 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, []);
 
-  // Tải 7 khung giờ của ngày đang chọn
+  // Tải 7 khung giờ của ngày đang chọn; bỏ qua response cũ nếu đã đổi ngày
   const loadSlots = async (dateLabel) => {
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
     try {
       setIsLoadingSlots(true);
       setPanelError("");
+      setSlotList([]);
       const data = await fetchSlotAvailability(dateLabel);
+      if (slotsRequestRef.current !== requestId) return;
       setSlotList(Array.isArray(data) ? data : []);
     } catch (error) {
+      if (slotsRequestRef.current !== requestId) return;
+      setSlotList([]);
       setPanelError(error.message || "Không tải được lịch trống của PT.");
     } finally {
-      setIsLoadingSlots(false);
+      if (slotsRequestRef.current === requestId) {
+        setIsLoadingSlots(false);
+      }
     }
   };
 
@@ -129,6 +157,7 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
 
   // Gửi yêu cầu đổi lịch (backend kiểm tra lại quyền sở hữu + ca trống)
   const handleSubmitRequest = async (sessionId) => {
+    if (isSubmitting) return;
     if (!requestTime) {
       setPanelError("Vui lòng chọn một khung giờ còn trống.");
       return;
@@ -152,17 +181,25 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
     }
   };
 
-  // Danh sách buổi tập: chưa hoàn thành lên đầu, hoàn thành xuống cuối
+  // Danh sách buổi tập: chưa hoàn thành lên đầu, cùng nhóm theo ngày/giờ thực tế
   const orderedSessions = [...clientPortalSessions].sort((a, b) => {
     const weightDiff = sessionWeight(a.status) - sessionWeight(b.status);
     if (weightDiff !== 0) return weightDiff;
-    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    const dateDiff = String(getSessionDateYmd(a) || "").localeCompare(
+      String(getSessionDateYmd(b) || "")
+    );
+    if (dateDiff !== 0) return dateDiff;
+    return String(a.time || "").localeCompare(String(b.time || ""));
   });
 
-  // Yêu cầu đổi lịch mới nhất trước
-  const orderedRequests = [...rescheduleRequests].sort((a, b) =>
-    String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
-  );
+  // Yêu cầu đổi lịch mới nhất trước (ngày mong muốn chuẩn giảm dần, fallback createdAt)
+  const orderedRequests = [...rescheduleRequests].sort((a, b) => {
+    const dateDiff = String(b.requestedDate || "").localeCompare(
+      String(a.requestedDate || "")
+    );
+    if (dateDiff !== 0) return dateDiff;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
 
   // Dải 7 ngày thật để học viên chọn ngày xin đổi lịch
   const calendarDays = getNext7DaysCalendar();
@@ -229,7 +266,7 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-xs font-semibold text-slate-700">
-                        {resolveDisplayDayInfo(request.requestedDateLabel)} · {request.requestedTime}
+                        {formatRequestedDateDisplay(request)} · {request.requestedTime}
                       </span>
                       <span
                         className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${badge.className}`}
@@ -239,7 +276,7 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                     </div>
                     {request.session && (
                       <p className="text-[11px] text-slate-500 mt-1">
-                        Buổi hiện tại: {request.session.dateLabel} · {request.session.time}
+                        Buổi hiện tại: {formatSessionDateDisplay(request.session)} · {request.session.time}
                       </p>
                     )}
                     {request.reason && (
@@ -247,9 +284,22 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                         Lý do: {request.reason}
                       </p>
                     )}
-                    {request.ptNote && (
-                      <p className="text-[11px] text-indigo-700 mt-1">
-                        PT phản hồi: {request.ptNote}
+                    {request.status === REQUEST_STATUS.REJECTED &&
+                      request.ptNote && (
+                        <p className="text-[11px] text-red-600 mt-1">
+                          Lý do từ chối: {request.ptNote}
+                        </p>
+                      )}
+                    {request.status === REQUEST_STATUS.APPROVED &&
+                      request.ptNote && (
+                        <p className="text-[11px] text-indigo-700 mt-1">
+                          PT phản hồi: {request.ptNote}
+                        </p>
+                      )}
+                    {request.status === REQUEST_STATUS.INVALIDATED && (
+                      <p className="text-[11px] text-slate-600 mt-1">
+                        Không còn hiệu lực:{" "}
+                        {request.invalidatedReason || "Yêu cầu đã hết hiệu lực"}
                       </p>
                     )}
                   </div>
@@ -283,6 +333,18 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
             {orderedSessions.map((session) => {
               const isOpen =
                 String(requestSessionId) === String(session.id);
+              const eligibility = getSessionTimeEligibility(session);
+              const hasPendingRequest = rescheduleRequests.some(
+                (request) =>
+                  String(request.sessionId) === String(session.id) &&
+                  request.status === REQUEST_STATUS.PENDING
+              );
+              // Chỉ hiện nút xin đổi lịch khi buổi Sắp tới, chưa bắt đầu
+              // và chưa có yêu cầu PENDING cho chính buổi này.
+              const canRequestReschedule =
+                canReschedule(session.status) &&
+                eligibility.canReschedule &&
+                !hasPendingRequest;
 
               return (
                 <div
@@ -296,22 +358,44 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                         {session.time}
                       </p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        {session.dateLabel} · {session.workoutType}
+                        {formatSessionDateDisplay(session)} · {session.workoutType}
                       </p>
                     </div>
-                    <span
-                      className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2.5 py-1 rounded-full border text-[10px] font-bold ${getStatusClass(
-                        session.status
-                      )}`}
-                    >
-                      {session.status}
-                    </span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span
+                        className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2.5 py-1 rounded-full border text-[10px] font-bold ${getStatusClass(
+                          session.status
+                        )}`}
+                      >
+                        {normalizeSessionStatus(session.status)}
+                      </span>
+                      {normalizeSessionStatus(session.status) ===
+                        SESSION_STATUS.SCHEDULED && (
+                        <span
+                          className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[9px] font-bold ${
+                            getReminderStatus(session) ===
+                            REMINDER_STATUS.REMINDED
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }`}
+                        >
+                          {getReminderStatus(session)}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Tiến độ gói tập của buổi */}
                   {session.progressText && (
                     <p className="text-[11px] text-slate-500 mt-1">
                       {session.progressText}
+                    </p>
+                  )}
+
+                  {/* Buổi Sắp tới đã qua giờ kết thúc nhưng PT chưa ghi nhận kết quả */}
+                  {eligibility.isOverdue && (
+                    <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 mt-2 text-center">
+                      Quá giờ chưa ghi nhận kết quả
                     </p>
                   )}
 
@@ -322,8 +406,22 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                     </p>
                   )}
 
-                  {/* Nút mở panel xin đổi lịch cho buổi chưa hoàn thành */}
-                  {canReschedule(session.status) && (
+                  {/* Thông báo khi buổi tập không đủ điều kiện / đã có yêu cầu chờ duyệt */}
+                  {canReschedule(session.status) && hasPendingRequest && (
+                    <p className="mt-3 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 text-center">
+                      Buổi tập này đang có yêu cầu đổi lịch chờ PT duyệt.
+                    </p>
+                  )}
+                  {canReschedule(session.status) &&
+                    !hasPendingRequest &&
+                    !eligibility.canReschedule && (
+                      <p className="mt-3 text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-center">
+                        Không thể xin đổi lịch khi buổi tập đã bắt đầu.
+                      </p>
+                    )}
+
+                  {/* Nút mở panel xin đổi lịch cho buổi đủ điều kiện */}
+                  {canRequestReschedule && (
                     <button
                       type="button"
                       onClick={() => toggleRequestPanel(session.id)}
@@ -334,7 +432,7 @@ export default function ClientSessionsPage({ onOpenZaloMessage }) {
                   )}
 
                   {/* Panel đổi lịch inline */}
-                  {isOpen && (
+                  {isOpen && canRequestReschedule && (
                     <div className="mt-3 border-t border-slate-100 pt-3 space-y-3">
                       {/* Bước 1: chọn ngày theo lịch thật 7 ngày */}
                       <div>

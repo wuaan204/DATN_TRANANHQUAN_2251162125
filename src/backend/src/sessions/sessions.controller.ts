@@ -29,10 +29,18 @@ import { SessionsService } from './sessions.service';
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
-  // GET /api/sessions - toàn bộ lịch tập kèm tên/SĐT học viên
+  // GET /api/sessions?date=&clientId=&status= - lịch tập kèm tên/SĐT học viên
   @Get()
-  findAll() {
-    return this.sessionsService.findAll();
+  findAll(
+    @Query('date') date?: string,
+    @Query('clientId') clientId?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.sessionsService.findAll({
+      date,
+      clientId: clientId !== undefined ? Number(clientId) : undefined,
+      status,
+    });
   }
 
   // GET /api/sessions/availability?dateLabel=Hôm nay - 7 khung giờ trống/kín

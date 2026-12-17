@@ -1,6 +1,9 @@
 // ============================================================
 // Script seed thủ công: npm run prisma:seed
-// Dữ liệu thật nằm ở src/common/seed-data.ts để dùng chung với endpoint demo/reset
+// Dữ liệu fixture nằm ở src/common/seed-data.ts.
+// Lưu ý: seed tạo tài khoản demo với mật khẩu cố định (khác mật khẩu
+// ngẫu nhiên PT cấp một lần cho học viên mới qua UC-02/D01).
+// Chỉ chạy trên database đích đã được xác nhận (không tự chạy trên production).
 // ============================================================
 import { PrismaClient } from '@prisma/client';
 import { DEFAULT_PT } from '../src/common/auth-constants';
@@ -13,11 +16,20 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Bắt đầu seed dữ liệu mẫu...');
+  if (
+    process.env.NODE_ENV === 'production' &&
+    process.env.SEED_ALLOW_PRODUCTION !== 'true'
+  ) {
+    throw new Error(
+      'Từ chối seed khi NODE_ENV=production (đặt SEED_ALLOW_PRODUCTION=true nếu thực sự được duyệt).',
+    );
+  }
 
-  // Tài khoản quản trị PT: 0900000000 / 123456
+  console.log('Bắt đầu seed dữ liệu mẫu trên database đích đã cấu hình...');
+
+  // Tài khoản quản trị PT dùng mật khẩu demo seed cố định (không in ra log)
   await seedPtAccount(prisma);
-  console.log(`Đã seed tài khoản PT: ${DEFAULT_PT.phone} / 123456`);
+  console.log(`Đã seed tài khoản PT demo: ${DEFAULT_PT.phone}`);
 
   const count = await seedDefaultClients(prisma);
   console.log(

@@ -10,8 +10,23 @@ import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RolesGuard } from './roles.guard';
 
-// Khóa dự phòng khi .env chưa có JWT_SECRET (chỉ dùng cho môi trường demo)
-const DEFAULT_JWT_SECRET = 'pt-manager-thesis-secret-change-in-prod';
+// Secret cũ từng hardcode fallback: không được dùng nữa.
+const INVALID_LEGACY_JWT_SECRET = 'pt-manager-thesis-secret-change-in-prod';
+const MIN_JWT_SECRET_LENGTH = 16;
+
+function resolveJwtSecret(config: ConfigService): string {
+  const secret = (config.get<string>('JWT_SECRET') ?? '').trim();
+  if (
+    !secret ||
+    secret === INVALID_LEGACY_JWT_SECRET ||
+    secret.length < MIN_JWT_SECRET_LENGTH
+  ) {
+    throw new Error(
+      `JWT_SECRET chưa được cấu hình hợp lệ (tối thiểu ${MIN_JWT_SECRET_LENGTH} ký tự, không dùng secret mặc định).`,
+    );
+  }
+  return secret;
+}
 
 @Global()
 @Module({
@@ -21,7 +36,7 @@ const DEFAULT_JWT_SECRET = 'pt-manager-thesis-secret-change-in-prod';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         // Token sống 7 ngày, ký bằng JWT_SECRET thống nhất với guard
-        secret: config.get<string>('JWT_SECRET') || DEFAULT_JWT_SECRET,
+        secret: resolveJwtSecret(config),
         signOptions: { expiresIn: '7d' },
       }),
     }),

@@ -19,6 +19,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import type { RequestWithUser } from '../auth/auth.types';
 import { CreateRescheduleRequestDto } from './dto/create-reschedule-request.dto';
 import { ResolveRescheduleRequestDto } from './dto/resolve-reschedule-request.dto';
+import { RejectRescheduleRequestDto } from './dto/reject-reschedule-request.dto';
 import { RescheduleRequestsService } from './reschedule-requests.service';
 
 // Mọi route đều phải đăng nhập; quyền cụ thể khai báo bằng @Roles
@@ -60,7 +61,7 @@ export class RescheduleRequestsController {
   @Patch(':id/reject')
   reject(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: ResolveRescheduleRequestDto,
+    @Body() dto: RejectRescheduleRequestDto,
   ) {
     return this.rescheduleRequestsService.reject(id, dto);
   }

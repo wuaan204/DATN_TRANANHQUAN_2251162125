@@ -1,8 +1,12 @@
 // ============================================================
 // Availability Engine dùng chung cho PT và CLIENT
-// Thứ tự ưu tiên khi xét 1 khung giờ:
-//   1. Ngày PT nghỉ  -> 2. Ngoài giờ làm việc
-//   3. PT chặn giờ   -> 4. Đã có học viên đặt
+// Thứ tự kiểm tra:
+//   1. Ngày/giờ hợp lệ và chưa qua
+//   2. Ngày PT nghỉ
+//   3. Ngoài khung giờ làm việc
+//   4. Khung giờ bị chặn
+//   5. Đang có buổi tập Sắp tới chiếm chỗ
+//   6. Khả dụng
 // ============================================================
 import {
   BadRequestException,
@@ -10,8 +14,13 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { UserRole } from '../auth/auth.types';
-import { STANDARD_TIME_SLOTS, INACTIVE_SESSION_STATUSES } from './sessions.constants';
-import { getSameDayLabels, resolveDateLabel } from './date-utils';
+import { STANDARD_TIME_SLOTS, SESSION_STATUS } from './sessions.constants';
+import {
+  formatDisplayDateLabel,
+  getSlotDateRange,
+  resolveBusinessDate,
+  toPrismaDate,
+} from './date-utils';
 
 // Chỉ cần 3 bảng này nên dùng được cả PrismaService và transaction client
 type PrismaLike = Pick<
@@ -35,24 +44,31 @@ export type SlotAvailability = {
 // ============================================================
 // Tính trạng thái 7 khung giờ của một ngày.
 // excludeSessionId dùng khi đổi lịch để bỏ qua chính buổi đang đổi.
+// now tùy chọn giúp test dùng clock cố định.
 // ============================================================
 export async function buildSlotAvailability(
   prisma: PrismaLike,
   dateLabel: string,
   userRole: UserRole,
   excludeSessionId?: number,
+  now: Date = new Date(),
 ): Promise<SlotAvailability[]> {
-  // Bước 1: đổi nhãn ngày sang ngày chuẩn DD/MM/YYYY + thứ 0..6
-  const { normalizedDate, dayOfWeek } = resolveDateLabel(dateLabel);
+  // Bước 1: quy đổi input ngày thành ngày tuyệt đối chuẩn (YYYY-MM-DD)
+  const { ymd, normalizedDate, dayOfWeek } = resolveBusinessDate(
+    dateLabel,
+    now,
+  );
+  const canonicalDate = toPrismaDate(ymd);
+  const displayDateLabel = formatDisplayDateLabel(ymd, now);
 
-  // Bước 2: lấy cấu hình giờ làm, các khung bị chặn và buổi tập đang hoạt động
+  // Bước 2: lấy cấu hình giờ làm, khung bị chặn và chỉ buổi Sắp tới đang giữ chỗ
   const [workSchedule, blockedSlots, activeSessions] = await Promise.all([
     prisma.workSchedule.findUnique({ where: { dayOfWeek } }),
-    prisma.blockedSlot.findMany({ where: { normalizedDate } }),
+    prisma.blockedSlot.findMany({ where: { blockedDate: canonicalDate } }),
     prisma.session.findMany({
       where: {
-        dateLabel: { in: getSameDayLabels(normalizedDate) },
-        status: { notIn: INACTIVE_SESSION_STATUSES },
+        sessionDateCanonical: canonicalDate,
+        status: SESSION_STATUS.SCHEDULED,
         ...(excludeSessionId ? { id: { not: excludeSessionId } } : {}),
       },
       include: { client: { select: { name: true } } },
@@ -61,6 +77,15 @@ export async function buildSlotAvailability(
 
   // Bước 3: xét từng khung giờ theo đúng thứ tự ưu tiên
   return STANDARD_TIME_SLOTS.map((time) => {
+    const timeRange = getSlotDateRange(ymd, time);
+
+    // 3.0 Ngày/giờ đã qua hoặc đã bắt đầu
+    if (timeRange.start.getTime() <= now.getTime()) {
+      return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
+        unavailableReason: 'Thời gian đã qua',
+      });
+    }
+
     const blockedSlot =
       blockedSlots.find((item) => item.time === 'ALL') ??
       blockedSlots.find((item) => item.time === time);
@@ -68,38 +93,52 @@ export async function buildSlotAvailability(
 
     // 3.1 PT nghỉ cả ngày hoặc chưa cấu hình thứ này
     if (!workSchedule || !workSchedule.isWorking) {
-      return buildResult(time, dateLabel, normalizedDate, dayOfWeek, {
+      return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
         unavailableReason: 'PT nghỉ ngày này',
       });
     }
 
     // 3.2 Khung giờ không nằm trong giờ làm việc của ngày đó
     if (!workSchedule.activeSlots.includes(time)) {
-      return buildResult(time, dateLabel, normalizedDate, dayOfWeek, {
+      return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
         unavailableReason: 'Ngoài giờ làm việc',
       });
     }
 
     // 3.3 PT chặn cả ngày ("ALL") hoặc chặn riêng khung giờ này
     if (blockedSlot) {
-      return buildResult(time, dateLabel, normalizedDate, dayOfWeek, {
+      if (userRole === 'CLIENT') {
+        return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
+          unavailableReason: 'PT đã chặn giờ',
+          // Không lộ ID/lý do nội bộ cho CLIENT
+          blockedSlotId: null,
+        });
+      }
+      return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
         unavailableReason: blockedSlot.reason || 'PT đã chặn giờ',
         blockedSlotId: blockedSlot.id,
       });
     }
 
-    // 3.4 Đã có buổi tập đang hoạt động chiếm khung giờ
+    // 3.4 Đã có buổi tập Sắp tới chiếm khung giờ
     if (bookedSession) {
-      return buildResult(time, dateLabel, normalizedDate, dayOfWeek, {
+      if (userRole === 'CLIENT') {
+        return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
+          unavailableReason: 'Đã có lịch',
+          bookedBy: 'Đã có lịch',
+          // Không lộ ID/tên học viên khác cho CLIENT
+          sessionId: null,
+        });
+      }
+      return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
         unavailableReason: 'Đã có lịch',
-        bookedBy:
-          userRole === 'CLIENT' ? 'Đã có lịch' : bookedSession.client.name,
+        bookedBy: bookedSession.client.name,
         sessionId: bookedSession.id,
       });
     }
 
     // 3.5 Còn trống
-    return buildResult(time, dateLabel, normalizedDate, dayOfWeek, {
+    return buildResult(time, displayDateLabel, normalizedDate, dayOfWeek, {
       unavailableReason: '',
     });
   });
@@ -136,12 +175,14 @@ export async function assertSlotBookable(
   time: string,
   userRole: UserRole,
   excludeSessionId?: number,
+  now: Date = new Date(),
 ): Promise<void> {
   const slots = await buildSlotAvailability(
     prisma,
     dateLabel,
     userRole,
     excludeSessionId,
+    now,
   );
 
   const slot = slots.find((item) => item.time === time);
@@ -152,11 +193,15 @@ export async function assertSlotBookable(
     return;
   }
 
+  if (slot.unavailableReason === 'Thời gian đã qua') {
+    throw new BadRequestException('Thời gian đã qua');
+  }
+
   // Giữ thông báo 409 quen thuộc khi khung giờ đã có người đặt
   if (slot.unavailableReason === 'Đã có lịch') {
     throw new ConflictException('Khung giờ này đã có học viên đặt');
   }
 
-  // PT nghỉ / ngoài giờ / bị chặn -> trả đúng lý do để frontend hiển thị
+  // PT nghỉ / ngoài giờ / bị chặn -> trả đúng lý do (CLIENT chỉ nhận lý do an toàn)
   throw new ConflictException(slot.unavailableReason);
 }

@@ -89,7 +89,11 @@ export async function apiRequest(endpoint, options = {}) {
         ? data.message
         : `Lỗi API (${response.status})`;
     if (Array.isArray(message)) message = message.join(", ");
-    throw new Error(message);
+    const error = new Error(message);
+    // Giữ status + payload để UI xử lý lỗi nghiệp vụ có cấu trúc (affectedSessions...)
+    error.status = response.status;
+    error.data = data;
+    throw error;
   }
 
   return data;
@@ -102,6 +106,11 @@ export const createClientApi = (data) =>
   apiRequest("/clients", { method: "POST", body: JSON.stringify(data) });
 export const updateClientApi = (id, data) =>
   apiRequest(`/clients/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+export const renewClientPackageApi = (id, additionalSessions) =>
+  apiRequest(`/clients/${id}/renew`, {
+    method: "PATCH",
+    body: JSON.stringify({ additionalSessions }),
+  });
 export const archiveClientApi = (id) =>
   apiRequest(`/clients/${id}`, { method: "DELETE" });
 export const simulateZaloWebhookApi = (id, messageText) =>
@@ -109,12 +118,12 @@ export const simulateZaloWebhookApi = (id, messageText) =>
     method: "POST",
     body: JSON.stringify({ messageText }),
   });
-export const contactClientZaloApi = (id) =>
-  apiRequest(`/clients/${id}/zalo-contact`, { method: "POST" });
-export const bulkSeedClientsApi = () =>
-  apiRequest("/clients/demo/bulk-seed", { method: "POST" });
-export const resetDemoClientsApi = () =>
-  apiRequest("/clients/demo/reset", { method: "POST" });
+// PT xác nhận đã liên hệ theo đúng zaloRevision đang xem (D12)
+export const contactClientZaloApi = (id, zaloRevision) =>
+  apiRequest(`/clients/${id}/zalo-contact`, {
+    method: "POST",
+    body: JSON.stringify({ zaloRevision }),
+  });
 
 // ----- SESSIONS -----
 export const fetchSessions = () => apiRequest("/sessions");

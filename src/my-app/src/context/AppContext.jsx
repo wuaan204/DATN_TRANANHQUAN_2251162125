@@ -7,7 +7,6 @@ import {
   AUTH_EXPIRED_EVENT,
   archiveClientApi,
   approveRescheduleRequestApi,
-  bulkSeedClientsApi,
   cancelSessionApi,
   clearAuthToken,
   completeSessionApi,
@@ -31,13 +30,12 @@ import {
   fetchMeApi,
   fetchRescheduleRequestsApi,
   fetchSessions,
-  fetchSlotAvailability,
   fetchWorkScheduleApi,
   getAuthToken,
   loginApi,
   rejectRescheduleRequestApi,
   remindSessionApi,
-  resetDemoClientsApi,
+  renewClientPackageApi,
   rescheduleSessionApi,
   sendClientZaloMessageApi,
   setAuthToken,
@@ -47,6 +45,21 @@ import {
   updateInBodyApi,
   updateWorkScheduleApi,
 } from "../services/api";
+import {
+  displayDateToYmd,
+  extractYmd,
+  formatInstantDateVn,
+  formatYmdToDisplayDate,
+  getSessionDateYmd,
+  getSessionTimeEligibility,
+  resolveInputDateToYmd,
+  vnDateToNoonInstantIso,
+} from "../utils/dateHelper";
+import {
+  normalizeSessionStatus,
+  REMINDER_STATUS,
+  SESSION_STATUS,
+} from "../utils/sessionStatus";
 
 // Danh sách các khung giờ dạy tiêu chuẩn trong ngày của PT
 export const STANDARD_TIME_SLOTS = [
@@ -59,54 +72,27 @@ export const STANDARD_TIME_SLOTS = [
   "19:30 - 20:30",
 ];
 
-// Mốc ngày của dữ liệu mẫu, giữ nguyên để các nhãn "Hôm nay"/"Ngày mai"
-// và logic gom nhóm lịch hiện tại hoạt động không đổi
-export const today = "2026-10-15";
-export const tomorrow = "2026-10-16";
-
-// Đổi "2026-11-20" -> "20/11/2026" để lưu vào dateLabel
+// Đổi "YYYY-MM-DD" -> "DD/MM/YYYY" cho các chỗ còn dùng dạng hiển thị cũ.
 export function formatDateInputToDisplay(isoDate) {
-  if (!isoDate) return "";
-  const parts = String(isoDate).split("-");
-  if (parts.length !== 3) return "";
-  const [year, month, day] = parts;
-  if (!year || !month || !day) return "";
-  return `${day}/${month}/${year}`;
+  return formatYmdToDisplayDate(extractYmd(isoDate));
 }
 
-// Đổi dateLabel ("Hôm nay", "Ngày mai", "20/11/2026") -> "YYYY-MM-DD" cho input date
+// Đổi input ngày ("Hôm nay", "Ngày mai", "DD/MM/YYYY", "YYYY-MM-DD")
+// -> "YYYY-MM-DD" theo giờ Việt Nam tại thời điểm gọi.
 export function formatDisplayDateToInput(dateLabel) {
-  if (!dateLabel) return "";
-  if (dateLabel === "Hôm nay") return today;
-  if (dateLabel === "Ngày mai") return tomorrow;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateLabel)) return dateLabel;
-  if (dateLabel === "Ngày trước") return "";
-
-  const parts = String(dateLabel).split("/");
-  if (parts.length !== 3) return "";
-  const [day, month, year] = parts;
-  if (!day || !month || !year) return "";
-  return `${year}-${month}-${day}`;
+  return resolveInputDateToYmd(dateLabel);
 }
 
 // ----- CÁC HÀM CHUẨN HÓA DỮ LIỆU BACKEND -> ĐÚNG SHAPE MÀ UI ĐANG DÙNG -----
 
 // Đổi "DD/MM/YYYY" -> "YYYY-MM-DD" (dùng khi gửi ngày đo InBody lên backend)
 function displayDateToIso(displayDate) {
-  const parts = String(displayDate || "").split("/");
-  if (parts.length !== 3) return "";
-  const [day, month, year] = parts;
-  return `${year}-${month}-${day}`;
+  return displayDateToYmd(displayDate);
 }
 
-// Đổi Date/ISO string -> "DD/MM/YYYY" để hiển thị trong trang Tiến độ
+// Đổi Date/ISO string -> "DD/MM/YYYY" theo ngày Việt Nam để hiển thị Tiến độ
 function isoToDisplayDate(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  return `${day}/${month}/${date.getFullYear()}`;
+  return formatInstantDateVn(value);
 }
 
 // Lấy message lỗi dễ đọc từ Error của lớp api.js
@@ -136,17 +122,19 @@ function normalizeClient(client) {
     inactiveDays:
       typeof client.inactiveDays === "number" ? client.inactiveDays : 0,
     avatar: client.avatar || `https://i.pravatar.cc/150?u=${client.id}`,
-    // Tin Zalo chưa đọc mới nhất được ưu tiên lên đầu danh sách
+    // Tin Zalo chưa đọc mới nhất được ưu tiên lên đầu danh sách.
+    // Ưu tiên thời điểm gửi lastZaloTime (ISO) nếu có, fallback lastInteractionAt.
     unreadTimestamp: client.hasUnreadZalo
-      ? new Date(
-          client.lastInteractionAt || client.updatedAt || Date.now()
-        ).getTime()
+      ? (() => {
+          const zaloTime = Date.parse(String(client.lastZaloTime || ""));
+          if (!Number.isNaN(zaloTime)) return zaloTime;
+          const fallback = new Date(
+            client.lastInteractionAt || client.updatedAt || Date.now()
+          ).getTime();
+          return Number.isNaN(fallback) ? 0 : fallback;
+        })()
       : 0,
-    lastWorkoutDate:
-      client.lastWorkoutDate ||
-      client.createdAt ||
-      client.lastInteractionAt ||
-      null,
+    lastWorkoutDate: client.lastWorkoutDate || null,
     interactionLogs: Array.isArray(client.interactionLogs)
       ? client.interactionLogs.map(normalizeInteractionLog)
       : [],
@@ -167,20 +155,21 @@ function normalizeInteractionLog(log) {
   };
 }
 
-// Chuẩn hóa buổi tập: UI cần date (YYYY-MM-DD), focus, sessionNumber, notes
+// Chuẩn hóa buổi tập: UI cần date (YYYY-MM-DD), trạng thái nghiệp vụ và nhắc lịch.
 function normalizeSession(session) {
   if (!session) return null;
 
-  // Ưu tiên dateLabel ("Hôm nay"/"Ngày mai"/"DD/MM/YYYY") vì đây là nhãn
-  // backend cập nhật khi duyệt đổi lịch; sessionDate có thể còn là ngày cũ.
+  // Nguồn ngày chuẩn là sessionDateCanonical; chỉ fallback ngày legacy dạng tuyệt đối.
+  // Không diễn giải nhãn "Hôm nay"/"Ngày mai" của dữ liệu cũ và không dùng today hardcode.
   const isoDate =
-    formatDisplayDateToInput(session.dateLabel) ||
-    (session.sessionDate ? String(session.sessionDate).slice(0, 10) : "") ||
-    today;
+    getSessionDateYmd(session) ||
+    extractYmd(session.date);
 
   return {
     ...session,
-    date: session.date || isoDate,
+    date: isoDate,
+    status: normalizeSessionStatus(session.status),
+    reminderStatus: session.reminderStatus || REMINDER_STATUS.NOT_REMINDED,
     focus: session.workoutType || session.focus || "",
     sessionNumber: session.progressText || session.sessionNumber || "",
     notes: Array.isArray(session.notes)
@@ -192,27 +181,17 @@ function normalizeSession(session) {
 }
 
 // Chuẩn hóa bản ghi InBody sang shape của trang Tiến độ.
-// Backend chỉ lưu 4 chỉ số lõi; các chỉ số mở rộng (BMR, TBW...) để trống.
+// Backend chỉ lưu 4 chỉ số lõi (cân nặng, PBF, SMM, BMI) + ngày đo + ghi chú;
+// không suy diễn/lưu thêm chiều cao hay khối lượng mỡ như dữ liệu đo.
 function normalizeInBodyRecord(record) {
-  const weight = Number(record.weight) || 0;
-  const pbf = Number(record.bodyFat) || 0;
-  const bmi = Number(record.bmi) || 0;
-  const height =
-    bmi > 0 && weight > 0
-      ? Math.round(Math.sqrt(weight / bmi) * 100)
-      : null;
-
   return {
     ...record,
     date: record.date || isoToDisplayDate(record.measuredAt),
     measuredAt: record.measuredAt,
-    weight,
+    weight: Number(record.weight) || 0,
     smm: Number(record.muscleMass) || 0,
-    pbf,
-    bmi,
-    height,
-    // Khối lượng mỡ (kg) suy ra từ cân nặng và tỷ lệ mỡ
-    bodyFatMass: Math.round((weight * pbf) / 10) / 10,
+    pbf: Number(record.bodyFat) || 0,
+    bmi: Number(record.bmi) || 0,
   };
 }
 
@@ -223,28 +202,22 @@ function buildProgressClients(clients, records) {
       .filter((record) => String(record.clientId) === String(client.id))
       .map(normalizeInBodyRecord);
 
-    // Chiều cao suy ra từ BMI của lần đo mới nhất; mặc định 170cm nếu chưa có
-    const height =
-      (clientRecords.find((record) => record.height) || {}).height || 170;
-
     return {
       id: client.id,
       name: client.name,
       phone: client.phone,
       goal: client.goal,
-      height,
-      inbodyRecords: clientRecords.map((record) => ({ ...record, height })),
+      inbodyRecords: clientRecords,
     };
   });
 }
 
 // Chỉ giữ các trường backend cho phép cập nhật ở PATCH /clients/:id
+// (packageTotal/packageUsed chỉ thay đổi qua gia hạn gói và hoàn thành buổi tập)
 const CLIENT_UPDATE_FIELDS = [
   "name",
   "phone",
   "goal",
-  "packageTotal",
-  "packageUsed",
   "status",
   "note",
 ];
@@ -334,10 +307,7 @@ export function AppProvider({ children }) {
   // Đếm phiên đăng nhập: response cũ về muộn sẽ bị bỏ qua để không lộ dữ liệu
   const authVersionRef = useRef(0);
 
-  // Cache 7 khung giờ của Hôm nay / Ngày mai lấy từ /sessions/availability
-  const [slotCache, setSlotCache] = useState({});
-
-  // Giờ làm việc 7 ngày (T2..CN) + các ngày/khung giờ PT chặn
+  // Giờ làm việc 7 ngày (T2..CN) + các ngày/khung giờ PT chặn (chỉ PT tải)
   const [workSchedules, setWorkSchedules] = useState([]);
   const [blockedSlots, setBlockedSlots] = useState([]);
 
@@ -378,7 +348,6 @@ export function AppProvider({ children }) {
     setSessions([]);
     setInBodyRecords([]);
     setDashboard(null);
-    setSlotCache({});
     setWorkSchedules([]);
     setBlockedSlots([]);
     setRescheduleRequests([]);
@@ -436,18 +405,6 @@ export function AppProvider({ children }) {
     return data;
   }
 
-  // Làm mới cache ca trống Hôm nay / Ngày mai để các màn hình cũ đồng bộ ngay
-  async function refreshAvailabilityCache() {
-    const [todaySlots, tomorrowSlots] = await Promise.all([
-      fetchSlotAvailability("Hôm nay"),
-      fetchSlotAvailability("Ngày mai"),
-    ]);
-    setSlotCache({
-      "Hôm nay": todaySlots,
-      "Ngày mai": tomorrowSlots,
-    });
-  }
-
   // Tải dữ liệu theo vai trò:
   // - PT: toàn bộ dữ liệu quản trị
   // - CLIENT: chỉ 4 endpoint của khu vực học viên
@@ -464,14 +421,12 @@ export function AppProvider({ children }) {
 
     try {
       if (userObj.role === "CLIENT") {
-        const [profile, portalSessions, inbody, requests, workScheduleData] =
-          await Promise.all([
-            fetchClientPortalProfileApi(),
-            fetchClientPortalSessionsApi(),
-            fetchClientPortalInBodyApi(),
-            fetchRescheduleRequestsApi(),
-            fetchWorkScheduleApi(),
-          ]);
+        const [profile, portalSessions, inbody, requests] = await Promise.all([
+          fetchClientPortalProfileApi(),
+          fetchClientPortalSessionsApi(),
+          fetchClientPortalInBodyApi(),
+          fetchRescheduleRequestsApi(),
+        ]);
 
         // Response của phiên đăng nhập cũ -> bỏ qua hoàn toàn
         if (requestVersion !== authVersionRef.current) return;
@@ -479,12 +434,11 @@ export function AppProvider({ children }) {
         setClientPortalProfile(profile || null);
         setClientPortalSessions(
           portalSessions && Array.isArray(portalSessions.sessions)
-            ? portalSessions.sessions
+            ? portalSessions.sessions.map(normalizeSession)
             : []
         );
         setClientPortalInBody(Array.isArray(inbody) ? inbody : []);
         setRescheduleRequests(Array.isArray(requests) ? requests : []);
-        storeWorkScheduleData(workScheduleData);
         setApiError("");
         return;
       }
@@ -496,8 +450,6 @@ export function AppProvider({ children }) {
         recordList,
         dashboardData,
         requestList,
-        todaySlots,
-        tomorrowSlots,
         workScheduleData,
       ] = await Promise.all([
         fetchClients(),
@@ -505,8 +457,6 @@ export function AppProvider({ children }) {
         fetchInBodyRecords(),
         fetchDashboardApi(),
         fetchRescheduleRequestsApi(),
-        fetchSlotAvailability("Hôm nay"),
-        fetchSlotAvailability("Ngày mai"),
         fetchWorkScheduleApi(),
       ]);
 
@@ -520,10 +470,6 @@ export function AppProvider({ children }) {
       setInBodyRecords(recordList || []);
       setDashboard(dashboardData || null);
       setRescheduleRequests(Array.isArray(requestList) ? requestList : []);
-      setSlotCache({
-        "Hôm nay": todaySlots,
-        "Ngày mai": tomorrowSlots,
-      });
       storeWorkScheduleData(workScheduleData);
 
       // Giữ học viên đang xem ở trang Tiến độ; nếu bị xóa thì chọn người đầu tiên
@@ -575,6 +521,8 @@ export function AppProvider({ children }) {
 
       setApiError("");
     } catch (error) {
+      // 401 đã được api.js xóa token + phát sự kiện về màn hình đăng nhập
+      if (error && error.status === 401) return;
       // Backend tắt / Neon chưa thức -> hiện banner lỗi thân thiện
       if (requestVersion === authVersionRef.current) {
         setApiError(toErrorMessage(error));
@@ -680,7 +628,8 @@ export function AppProvider({ children }) {
 
   // ----- HANDLERS: HỌC VIÊN -----
 
-  // Thêm học viên mới - lỗi 409 trùng SĐT sẽ được ném về trang để hiện inline
+  // Thêm học viên mới - backend sinh mật khẩu khởi tạo ngẫu nhiên
+  // và chỉ trả về đúng một lần trong response tạo tài khoản.
   const addClient = async (newClient) => {
     try {
       setApiError("");
@@ -689,12 +638,13 @@ export function AppProvider({ children }) {
         phone: newClient.phone,
         goal: newClient.goal || "Giảm mỡ",
         packageTotal: newClient.packageTotal || 24,
-        packageUsed: newClient.packageUsed || 0,
-        status: newClient.status || "Đang tập",
         note: newClient.note || "",
       });
       await refreshAllData();
-      return normalizeClient(created);
+      return {
+        ...normalizeClient(created),
+        initialPassword: created.initialPassword,
+      };
     } catch (error) {
       setApiError(toErrorMessage(error));
       throw error;
@@ -717,7 +667,23 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Xóa mềm học viên (backend giữ lại lịch sử tập & InBody)
+  // Gia hạn gói tập: chỉ cộng thêm tổng số buổi, backend quyết định trạng thái
+  const renewClientPackage = async (id, additionalSessions) => {
+    try {
+      setApiError("");
+      const updated = await renewClientPackageApi(id, additionalSessions);
+      await refreshAllData();
+      if (selectedClient && String(selectedClient.id) === String(id)) {
+        await loadClientDetail(id);
+      }
+      return normalizeClient(updated);
+    } catch (error) {
+      setApiError(toErrorMessage(error));
+      throw error;
+    }
+  };
+
+  // Xóa mềm học viên (backend giữ lại lịch sử tập & InBody, hủy buổi tương lai)
   const archiveClient = async (id) => {
     try {
       setApiError("");
@@ -791,39 +757,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  // ----- HANDLERS: ZALO CRM & DỮ LIỆU LỚN -----
-
-  // Tạo 500 học viên mẫu (backend tự sinh dữ liệu, chống trùng bằng skipDuplicates)
-  const generateBulkClients = async () => {
-    try {
-      setApiError("");
-      const result = await bulkSeedClientsApi();
-      await refreshAllData();
-      setSelectedClientState(null);
-      setSelectedInactiveClient(null);
-      setActiveClientFilter("all");
-      return result;
-    } catch (error) {
-      setApiError(toErrorMessage(error));
-      throw error;
-    }
-  };
-
-  // Khôi phục 5 học viên gốc + dữ liệu mẫu
-  const resetDefaultClients = async () => {
-    try {
-      setApiError("");
-      const result = await resetDemoClientsApi();
-      await refreshAllData();
-      setSelectedClientState(null);
-      setSelectedInactiveClient(null);
-      setActiveClientFilter("all");
-      return result;
-    } catch (error) {
-      setApiError(toErrorMessage(error));
-      throw error;
-    }
-  };
+  // ----- HANDLERS: ZALO CRM (demo webhook) -----
 
   // Giả lập webhook Zalo: backend lưu tin nhắn + tạo InteractionLog
   const simulateIncomingZaloWebhook = async (clientId, messageText) => {
@@ -841,8 +775,8 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Đánh dấu đã liên hệ Zalo + mở link Zalo (nút bấm ở UI là thẻ <a> thật).
-  // Hàm này không ném lỗi để không chặn việc mở Universal Link của Zalo.
+  // Mở đường dẫn Zalo để PT liên hệ học viên.
+  // KHÔNG cập nhật database (không xóa hasUnreadZalo, không đổi zaloRevision, không ghi log).
   const contactClientViaZalo = (clientId, phone) => {
     const target = clients.find(
       (client) => String(client.id) === String(clientId)
@@ -851,7 +785,6 @@ export function AppProvider({ children }) {
       phone || (target ? target.phone : "")
     ).replace(/\D/g, "");
 
-    // Mở Zalo ngay lập tức (giữ nguyên hành vi cũ)
     if (cleanPhone) {
       try {
         openWebview({ url: "https://zalo.me/" + cleanPhone }).catch(() => {});
@@ -859,11 +792,29 @@ export function AppProvider({ children }) {
         // Chạy ngoài Zalo Mini App -> thẻ <a> phía UI vẫn tự mở link
       }
     }
+  };
 
-    // Cập nhật backend chạy nền; lỗi chỉ hiện banner, không chặn điều hướng
-    contactClientZaloApi(clientId)
-      .then(() => refreshAllData())
-      .catch((error) => setApiError(toErrorMessage(error)));
+  // PT xác nhận thủ công đã liên hệ, gửi đúng zaloRevision đang xem.
+  // Nếu revision lệch (409): refresh dữ liệu để thấy yêu cầu mới nhất và báo lỗi.
+  const confirmClientContact = async (clientId, zaloRevision) => {
+    try {
+      setApiError("");
+      const result = await contactClientZaloApi(clientId, zaloRevision);
+      await refreshAllData();
+      if (selectedClient && String(selectedClient.id) === String(clientId)) {
+        await loadClientDetail(clientId);
+      }
+      return result;
+    } catch (error) {
+      if (error && error.status === 409) {
+        await refreshAllData().catch(() => {});
+        if (selectedClient && String(selectedClient.id) === String(clientId)) {
+          await loadClientDetail(clientId);
+        }
+      }
+      setApiError(toErrorMessage(error));
+      throw error;
+    }
   };
 
   // ----- HANDLERS: BUỔI TẬP -----
@@ -876,17 +827,15 @@ export function AppProvider({ children }) {
       let dateLabel = newSessionData.dateLabel || "Hôm nay";
       if (!formatDisplayDateToInput(dateLabel)) dateLabel = "Hôm nay";
 
-      const sessionDate =
-        newSessionData.date || formatDisplayDateToInput(dateLabel);
-
       const timeSlot = STANDARD_TIME_SLOTS.includes(newSessionData.time)
         ? newSessionData.time
         : STANDARD_TIME_SLOTS[0];
 
+      // Backend quy đổi dateLabel thành ngày tuyệt đối và tự sinh trường legacy;
+      // frontend không gửi thêm sessionDate độc lập để tránh mâu thuẫn ngày.
       const created = await createSessionApi({
         clientId: Number(newSessionData.clientId),
         dateLabel,
-        sessionDate: sessionDate || undefined,
         time: timeSlot,
         workoutType: newSessionData.workoutType || "Buổi tập",
         exercises: newSessionData.exercises || [],
@@ -926,8 +875,7 @@ export function AppProvider({ children }) {
           if (
             result.client &&
             String(session.clientId) === String(result.client.id) &&
-            (session.status === "Sắp tới" ||
-              session.status === "Cần nhắc lịch")
+            normalizeSessionStatus(session.status) === SESSION_STATUS.SCHEDULED
           ) {
             return { ...session, progressText: livePackageText };
           }
@@ -986,7 +934,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Đánh dấu đã nhắc lịch: "Cần nhắc lịch" -> "Sắp tới"
+  // Xác nhận đã nhắc lịch: chỉ đổi reminderStatus, không đổi trạng thái nghiệp vụ
   const remindSession = async (id) => {
     try {
       setApiError("");
@@ -999,56 +947,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Cập nhật cục bộ (dùng cho ghi chú buổi tập - backend chưa có API riêng)
-  const updateSession = (id, updates) => {
-    setSessions((previous) =>
-      previous.map((session) =>
-        String(session.id) === String(id)
-          ? { ...session, ...updates }
-          : session
-      )
-    );
-    setSelectedSession((current) =>
-      current && String(current.id) === String(id)
-        ? { ...current, ...updates }
-        : current
-    );
-  };
-
-  // Xóa cục bộ 1 buổi tập khỏi danh sách (giữ tương thích UI cũ)
-  const deleteSession = (id) => {
-    setSessions((previous) =>
-      previous.filter((session) => String(session.id) !== String(id))
-    );
-  };
-
-  // Trạng thái Trống / Đã kín của 7 khung giờ.
-  // Ưu tiên cache từ API /sessions/availability, ngày khác thì tính từ sessions.
-  const getSlotAvailability = (dateLabel = "Hôm nay") => {
-    if (slotCache[dateLabel]) return slotCache[dateLabel];
-
-    const isoDate = formatDisplayDateToInput(dateLabel);
-
-    return STANDARD_TIME_SLOTS.map((slot) => {
-      const bookedSession = sessions.find(
-        (session) =>
-          session.time === slot &&
-          session.status !== "Đã hủy" &&
-          session.status !== "Vắng mặt" &&
-          (session.dateLabel === dateLabel ||
-            (isoDate && session.date === isoDate))
-      );
-      return {
-        time: slot,
-        dateLabel,
-        isAvailable: !bookedSession,
-        bookedBy: bookedSession ? bookedSession.clientName : null,
-        sessionId: bookedSession ? bookedSession.id : null,
-      };
-    });
-  };
-
-  // Đổi lịch cho 1 học viên: có buổi sắp tới thì PATCH, chưa có thì tạo mới
+  // Đổi lịch cho 1 học viên: có buổi Sắp tới chưa bắt đầu thì PATCH, chưa có thì tạo mới
   const rescheduleClientSession = async (
     clientId,
     newDateLabel,
@@ -1061,13 +960,21 @@ export function AppProvider({ children }) {
       );
       if (!client) throw new Error("Không tìm thấy học viên");
 
-      const upcomingSession = sessions.find(
-        (session) =>
-          String(session.clientId) === String(client.id) &&
-          session.status !== "Đã hoàn thành" &&
-          session.status !== "Đã hủy" &&
-          session.status !== "Vắng mặt"
-      );
+      const upcomingSession = sessions
+        .filter(
+          (session) =>
+            String(session.clientId) === String(client.id) &&
+            normalizeSessionStatus(session.status) ===
+              SESSION_STATUS.SCHEDULED &&
+            getSessionTimeEligibility(session).canReschedule
+        )
+        .sort((a, b) => {
+          const dateDiff = String(getSessionDateYmd(a) || "").localeCompare(
+            String(getSessionDateYmd(b) || "")
+          );
+          if (dateDiff !== 0) return dateDiff;
+          return String(a.time || "").localeCompare(String(b.time || ""));
+        })[0];
 
       let confirmationMessage = "";
 
@@ -1081,19 +988,21 @@ export function AppProvider({ children }) {
         await createSessionApi({
           clientId: Number(client.id),
           dateLabel: newDateLabel,
-          sessionDate: formatDisplayDateToInput(newDateLabel) || undefined,
           time: newTimeSlot,
           workoutType: "Buổi tập cá nhân",
           exercises: [],
           note: "",
         });
+        const absoluteDate =
+          formatYmdToDisplayDate(resolveInputDateToYmd(newDateLabel)) ||
+          newDateLabel;
         confirmationMessage =
           "Chào " +
           client.name +
           ", mình đã kiểm tra lịch trống và đổi buổi tập của bạn sang khung giờ " +
           newTimeSlot +
           " (" +
-          newDateLabel +
+          absoluteDate +
           ") nhé!";
       }
 
@@ -1145,9 +1054,7 @@ export function AppProvider({ children }) {
 
       const created = await createInBodyApi({
         clientId,
-        measuredAt: isoDate
-          ? new Date(`${isoDate}T12:00:00`).toISOString()
-          : undefined,
+        measuredAt: isoDate ? vnDateToNoonInstantIso(isoDate) : undefined,
         weight: Number(record.weight),
         bodyFat: Number(record.pbf),
         muscleMass: Number(record.smm),
@@ -1175,9 +1082,7 @@ export function AppProvider({ children }) {
       if (updates.date) {
         const isoDate = displayDateToIso(updates.date);
         if (isoDate) {
-          payload.measuredAt = new Date(
-            `${isoDate}T12:00:00`
-          ).toISOString();
+          payload.measuredAt = vnDateToNoonInstantIso(isoDate);
         }
       }
       if (updates.weight !== undefined) payload.weight = Number(updates.weight);
@@ -1259,7 +1164,6 @@ export function AppProvider({ children }) {
       setApiError("");
       const updated = await updateWorkScheduleApi(schedules);
       await refreshWorkScheduleData();
-      await refreshAvailabilityCache();
       return updated;
     } catch (error) {
       setApiError(toErrorMessage(error));
@@ -1267,13 +1171,12 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Chặn một ngày / một khung giờ rồi làm mới ca trống
+  // Chặn một ngày / một khung giờ rồi làm mới cấu hình lịch
   const addBlockedSlot = async (payload) => {
     try {
       setApiError("");
       const created = await createBlockedSlotApi(payload);
       await refreshWorkScheduleData();
-      await refreshAvailabilityCache();
       return created;
     } catch (error) {
       setApiError(toErrorMessage(error));
@@ -1287,7 +1190,6 @@ export function AppProvider({ children }) {
       setApiError("");
       const result = await deleteBlockedSlotApi(id);
       await refreshWorkScheduleData();
-      await refreshAvailabilityCache();
       return result;
     } catch (error) {
       setApiError(toErrorMessage(error));
@@ -1351,6 +1253,7 @@ export function AppProvider({ children }) {
     setSelectedClient,
     addClient,
     updateClient,
+    renewClientPackage,
     deleteClient,
     archiveClient,
     addNote,
@@ -1360,22 +1263,18 @@ export function AppProvider({ children }) {
     activeClientFilter,
     setActiveClientFilter,
     unreadZaloCount,
-    generateBulkClients,
-    resetDefaultClients,
     simulateIncomingZaloWebhook,
     contactClientViaZalo,
+    confirmClientContact,
     selectedInactiveClient,
     setSelectedInactiveClient,
 
     selectedSession,
     setSelectedSession,
     addSession,
-    updateSession,
-    deleteSession,
     completeSession,
     cancelSession,
     remindSession,
-    getSlotAvailability,
     rescheduleClientSession,
     rescheduleSessionById,
     prefillWorkoutSlot,

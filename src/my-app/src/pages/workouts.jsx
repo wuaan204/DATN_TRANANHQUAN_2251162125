@@ -4,22 +4,34 @@ import { BackButton, SearchIcon } from "../components/icons";
 import WorkSchedulePanel from "../components/work-schedule-panel";
 import {
   useAppContext,
-  today,
-  tomorrow,
   STANDARD_TIME_SLOTS,
-  formatDisplayDateToInput,
   markForwardNavigation,
   markBackNavigation,
 } from "../context/AppContext";
 import { fetchSlotAvailability } from "../services/api";
 import {
+  extractYmd,
   formatDateLabelToInputValue,
   formatDateToDateLabel,
   formatDateToDDMMYYYY,
+  formatDisplayDateLabelFromYmd,
+  formatRequestedDateDisplay,
+  formatSessionDateDisplay,
   getNext7DaysCalendar,
+  getSessionDateYmd,
+  getSessionTimeEligibility,
+  getVietnamTodayYmd,
+  getVietnamTomorrowYmd,
   parseYMDToLocalDate,
   resolveDisplayDayInfo,
 } from "../utils/dateHelper";
+import {
+  getReminderStatus,
+  normalizeSessionStatus,
+  REMINDER_STATUS,
+  REQUEST_STATUS,
+  SESSION_STATUS,
+} from "../utils/sessionStatus";
 import { saveScroll, restoreScroll } from "../utils/scroll";
 
 // ============================================
@@ -28,31 +40,22 @@ import { saveScroll, restoreScroll } from "../utils/scroll";
 // ============================================
 
 // Các hàm hỗ trợ (helpers)
-function formatDateLabel(dateStr) {
-  if (!dateStr) return "--";
-  if (dateStr === today || dateStr === "Hôm nay") return "Hôm nay";
-  if (dateStr === tomorrow || dateStr === "Ngày mai") return "Ngày mai";
-
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return dateStr;
-
-  return date.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
+function formatDateLabel(dateStr, fallbackLabel) {
+  const ymd = extractYmd(dateStr);
+  if (ymd) return formatDisplayDateLabelFromYmd(ymd);
+  return fallbackLabel || dateStr || "--";
 }
 
 function getStatusStyle(status) {
-  switch (status) {
-    case "Đã hoàn thành":
+  switch (normalizeSessionStatus(status)) {
+    case SESSION_STATUS.COMPLETED:
       return { bg: "bg-green-100 text-green-800", dot: "bg-green-500" };
-    case "Sắp tới":
+    case SESSION_STATUS.SCHEDULED:
       return { bg: "bg-blue-100 text-blue-800", dot: "bg-blue-500" };
-    case "Cần nhắc lịch":
-      return { bg: "bg-amber-100 text-amber-800", dot: "bg-amber-500" };
-    case "Đã hủy":
+    case SESSION_STATUS.CANCELLED:
       return { bg: "bg-red-50 text-red-700", dot: "bg-red-500" };
-    case "Vắng mặt":
+    case SESSION_STATUS.ABSENT:
       return { bg: "bg-slate-100 text-slate-600", dot: "bg-slate-400" };
-    case "Đã dời lịch":
-      return { bg: "bg-gray-100 text-gray-800", dot: "bg-gray-500" };
     default:
       return { bg: "bg-gray-100 text-gray-800", dot: "bg-gray-500" };
   }
@@ -70,25 +73,49 @@ function getDatePillStyle() {
   return "bg-teal-50 text-teal-700 border border-teal-200";
 }
 
-function getDayGroup(session) {
-  // dateLabel là nguồn đúng sau khi PT duyệt đổi lịch; sessionDate có thể cũ
-  if (session.dateLabel === "Hôm nay") return "today";
-  if (session.dateLabel === "Ngày mai") return "tomorrow";
-  if (session.date === today) return "today";
-  if (session.date === tomorrow) return "tomorrow";
+// Nhãn hiển thị cho 4 trạng thái yêu cầu đổi lịch
+function getRequestStatusBadge(status) {
+  if (status === REQUEST_STATUS.APPROVED) {
+    return {
+      label: "Đã duyệt",
+      className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    };
+  }
+  if (status === REQUEST_STATUS.REJECTED) {
+    return {
+      label: "Từ chối",
+      className: "bg-red-50 text-red-700 border-red-200",
+    };
+  }
+  if (status === REQUEST_STATUS.INVALIDATED) {
+    return {
+      label: "Không còn hiệu lực",
+      className: "bg-slate-100 text-slate-600 border-slate-200",
+    };
+  }
+  return {
+    label: "Chờ PT duyệt",
+    className: "bg-amber-50 text-amber-700 border-amber-200",
+  };
+}
 
-  // Ngày cụ thể: so sánh với hôm nay để tách "Ngày trước" và "Ngày khác"
-  const isoDate = formatDisplayDateToInput(session.dateLabel) || session.date;
-  if (isoDate && isoDate < today) return "past";
+function getDayGroup(session) {
+  const todayYmd = getVietnamTodayYmd();
+  const tomorrowYmd = getVietnamTomorrowYmd();
+  const isoDate = getSessionDateYmd(session) || extractYmd(session.date);
+  if (!isoDate) return "other";
+  if (isoDate === todayYmd) return "today";
+  if (isoDate === tomorrowYmd) return "tomorrow";
+  if (isoDate < todayYmd) return "past";
   return "other";
 }
 
 // Quy định thứ tự ưu tiên hiển thị: chưa hoàn thành lên đầu, đã hoàn thành xuống cuối
 const getSessionSortWeight = (status) => {
-  if (status === "Cần nhắc lịch") return 1;
-  if (status === "Sắp tới") return 2;
-  if (status === "Đã hoàn thành") return 3;
-  return 4; // "Vắng mặt" hoặc "Đã hủy"
+  const normalized = normalizeSessionStatus(status);
+  if (normalized === SESSION_STATUS.SCHEDULED) return 1;
+  if (normalized === SESSION_STATUS.COMPLETED) return 2;
+  return 3; // "Vắng mặt" hoặc "Đã hủy"
 };
 
 // ============================================
@@ -164,11 +191,14 @@ function RescheduleWorkoutPanel({ session, onClose }) {
     rescheduleSessionById,
     contactClientViaZalo,
   } = useAppContext();
+  const [isSubmittingSlot, setIsSubmittingSlot] = useState(false);
+  const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
 
-  // Ngày đang chọn trong panel (mặc định theo ngày hiện tại của buổi tập)
+  // Ngày đang chọn trong panel (mặc định theo ngày chuẩn của buổi tập)
+  const initialSessionYmd = getSessionDateYmd(session);
   const [selectedDay, setSelectedDay] = useState(
-    session.dateLabel && session.dateLabel !== "Ngày trước"
-      ? session.dateLabel
+    initialSessionYmd
+      ? formatDisplayDateLabelFromYmd(initialSessionYmd)
       : "Hôm nay"
   );
 
@@ -190,10 +220,12 @@ function RescheduleWorkoutPanel({ session, onClose }) {
       try {
         setIsLoadingSlots(true);
         setRescheduleError("");
+        setSlots([]);
         const data = await fetchSlotAvailability(selectedDay);
         if (isActive) setSlots(Array.isArray(data) ? data : []);
       } catch (error) {
         if (isActive) {
+          setSlots([]);
           setRescheduleError(
             error.message || "Không tải được lịch trống của PT."
           );
@@ -207,7 +239,7 @@ function RescheduleWorkoutPanel({ session, onClose }) {
     return () => {
       isActive = false;
     };
-  }, [selectedDay]);
+  }, [selectedDay, slotsRefreshKey]);
 
   // Tìm học viên thật trong Context để lấy đúng ID và số điện thoại mới nhất
   const targetClient =
@@ -228,8 +260,11 @@ function RescheduleWorkoutPanel({ session, onClose }) {
 
   // Bấm 1 ca trống: gọi API đổi lịch đúng buổi tập này
   const handlePickSlot = async (slot) => {
+    if (isSubmittingSlot || isLoadingSlots || !slot.isAvailable) return;
     setRescheduleError("");
+    setNotice(null);
     try {
+      setIsSubmittingSlot(true);
       const message = await rescheduleSessionById(
         session.id,
         selectedDay,
@@ -237,12 +272,16 @@ function RescheduleWorkoutPanel({ session, onClose }) {
       );
       if (!message) return;
       setNotice({ time: slot.time, day: selectedDay, message: message });
+      setSlotsRefreshKey((previous) => previous + 1);
     } catch (error) {
       // Hiện message từ NestJS, ví dụ "Khung giờ này đã có học viên đặt"
       setNotice(null);
       setRescheduleError(
         error.message || "Không thể đổi lịch. Vui lòng thử lại."
       );
+      setSlotsRefreshKey((previous) => previous + 1);
+    } finally {
+      setIsSubmittingSlot(false);
     }
   };
 
@@ -269,7 +308,7 @@ function RescheduleWorkoutPanel({ session, onClose }) {
 
       {/* Lịch hiện tại + ngày đang chọn theo lịch thật */}
       <p className="text-[11px] text-slate-500 mb-1">
-        Lịch hiện tại: {session.dateLabel} | {session.time}
+        Lịch hiện tại: {formatSessionDateDisplay(session)} | {session.time}
       </p>
       <p className="text-[11px] font-bold text-blue-700 mb-2">
         {resolveDisplayDayInfo(selectedDay)}
@@ -296,12 +335,15 @@ function RescheduleWorkoutPanel({ session, onClose }) {
               <button
                 key={slot.time}
                 type="button"
+                disabled={isSubmittingSlot}
                 onClick={() => handlePickSlot(slot)}
-                className="bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center"
+                className={`bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center ${
+                  isSubmittingSlot ? "opacity-50 cursor-not-allowed" : ""
+                }`}
               >
                 <span className="font-bold">{slot.time}</span>
                 <span className="text-[10px] mt-0.5">
-                  Còn trống - Chạm để chốt
+                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống - Chạm để chốt"}
                 </span>
               </button>
             ) : (
@@ -369,15 +411,19 @@ function SessionCard({
   onCancel,
   isRescheduling,
   onToggleReschedule,
+  isBusy = false,
 }) {
-  const statusStyle = getStatusStyle(session.status);
-  const isUpcoming = session.status === "Sắp tới" || session.status === "Cần nhắc lịch";
+  const businessStatus = normalizeSessionStatus(session.status);
+  const statusStyle = getStatusStyle(businessStatus);
+  const reminderStatus = getReminderStatus(session);
+  const isUpcoming = businessStatus === SESSION_STATUS.SCHEDULED;
+  const eligibility = getSessionTimeEligibility(session);
 
   // Khóa thao tác với buổi đã chốt lịch sử (hoàn thành / hủy / vắng)
   const isLocked =
-    session.status === "Đã hoàn thành" ||
-    session.status === "Đã hủy" ||
-    session.status === "Vắng mặt";
+    businessStatus === SESSION_STATUS.COMPLETED ||
+    businessStatus === SESSION_STATUS.CANCELLED ||
+    businessStatus === SESSION_STATUS.ABSENT;
 
   // Trạng thái mở xác nhận hủy và cảnh báo hết buổi
   const [showCancelOptions, setShowCancelOptions] = useState(false);
@@ -391,6 +437,7 @@ function SessionCard({
 
   // Chặn hoàn thành khi gói đã hết buổi và hiện cảnh báo ngay trong thẻ
   const handleCompleteClick = () => {
+    if (isBusy) return;
     if (
       client &&
       Number(client.packageUsed) >= Number(client.packageTotal)
@@ -414,15 +461,33 @@ function SessionCard({
       <div className="flex items-start gap-3">
         <Avatar size="medium" src={`https://i.pravatar.cc/150?u=${session.id}`} alt={session.clientName} />
         <div className="flex-1 min-w-0">
-          {/* Top row: Time badge + Status */}
+          {/* Top row: Time badge + Status + trạng thái nhắc lịch riêng */}
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold flex-shrink-0">
               {session.time}
             </div>
-            <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-full ${statusStyle.bg} flex-shrink-0`}>
-              {session.status}
-            </span>
+            <div className="flex items-center justify-end gap-1.5 flex-wrap">
+              <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-full ${statusStyle.bg} flex-shrink-0`}>
+                {businessStatus}
+              </span>
+              {isUpcoming && (
+                <span
+                  className={`inline-flex items-center justify-center whitespace-nowrap px-2 py-1 text-[10px] font-semibold rounded-full border ${
+                    reminderStatus === REMINDER_STATUS.REMINDED
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-700 border-amber-200"
+                  }`}
+                >
+                  {reminderStatus}
+                </span>
+              )}
+            </div>
           </div>
+          {isUpcoming && eligibility.isOverdue && (
+            <div className="mb-2 text-[11px] font-semibold text-amber-700">
+              Quá giờ chưa ghi nhận kết quả
+            </div>
+          )}
 
           {/* Client Name & Phone */}
           <div className="flex flex-col items-start gap-1 mb-2">
@@ -442,7 +507,7 @@ function SessionCard({
             </div>
             <div className={`flex flex-col items-center justify-center text-center p-2 rounded-xl min-w-0 ${getDatePillStyle()}`}>
               <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight mb-0.5">NGÀY TẬP</span>
-              <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{formatDateLabel(session.date)}</span>
+              <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{formatDateLabel(session.date, session.dateLabel)}</span>
             </div>
           </div>
 
@@ -450,10 +515,11 @@ function SessionCard({
           {!isLocked && (
             <>
               <div className="flex flex-wrap justify-center gap-2 mt-3">
-                {isUpcoming && (
+                {isUpcoming && eligibility.canComplete && (
                   <Button
                     variant="primary"
                     size="small"
+                    disabled={isBusy}
                     className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -463,26 +529,29 @@ function SessionCard({
                     Hoàn thành
                   </Button>
                 )}
-                {isUpcoming && (
+                {isUpcoming && eligibility.canRemind && (
                   <Button
                     variant="outline"
                     size="small"
+                    disabled={isBusy}
                     className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onRemindDone(session.id);
+                      if (!isBusy) onRemindDone(session.id);
                     }}
                   >
                     Đã nhắc lịch
                   </Button>
                 )}
-                {isUpcoming && (
+                {isUpcoming && (eligibility.canCancel || eligibility.canAbsent) && (
                   <Button
                     variant="outline"
                     size="small"
+                    disabled={isBusy}
                     className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (isBusy) return;
                       setActionWarning("");
                       setShowCancelOptions((previous) => !previous);
                     }}
@@ -490,7 +559,7 @@ function SessionCard({
                     Hủy / Vắng
                   </Button>
                 )}
-                {isUpcoming && (
+                {isUpcoming && eligibility.canReschedule && (
                   <Button
                     variant="outline"
                     size="small"
@@ -519,28 +588,36 @@ function SessionCard({
                     Chọn cách xử lý buổi tập
                   </p>
                   <div className="flex flex-wrap justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowCancelOptions(false);
-                        onCancel(session.id, "Đã hủy");
-                      }}
-                      className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold"
-                    >
-                      Hủy buổi (Trả lịch trống)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowCancelOptions(false);
-                        onCancel(session.id, "Vắng mặt");
-                      }}
-                      className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-semibold"
-                    >
-                      Khách vắng mặt (No-show)
-                    </button>
+                    {eligibility.canCancel && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isBusy) return;
+                          setShowCancelOptions(false);
+                          onCancel(session.id, "Đã hủy");
+                        }}
+                        className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold disabled:opacity-50"
+                      >
+                        Hủy buổi (Trả lịch trống)
+                      </button>
+                    )}
+                    {eligibility.canAbsent && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isBusy) return;
+                          setShowCancelOptions(false);
+                          onCancel(session.id, "Vắng mặt");
+                        }}
+                        className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-semibold disabled:opacity-50"
+                      >
+                        Khách vắng mặt (No-show)
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -569,7 +646,7 @@ function SessionCard({
       </div>
 
       {/* Panel đổi lịch mở ngay trong thẻ buổi tập (không cho buổi đã chốt) */}
-      {isRescheduling && !isLocked && (
+      {isRescheduling && !isLocked && !isBusy && (
         <RescheduleWorkoutPanel
           session={session}
           onClose={() => onToggleReschedule(session.id)}
@@ -586,6 +663,7 @@ export function WorkoutAddView() {
   const navigate = useNavigate();
   const {
     clients,
+    sessions,
     addSession,
     prefillWorkoutSlot,
     setPrefillWorkoutSlot,
@@ -601,10 +679,57 @@ export function WorkoutAddView() {
     }
   }, []);
 
-  // Học viên đang chọn (mặc định lấy học viên đầu tiên trong CRM)
-  const [selectedClientId, setSelectedClientId] = useState(() =>
-    clients[0] ? String(clients[0].id) : ""
+  // Kiểm tra điều kiện đặt lịch giống backend (học viên Đang tập + còn buổi trống)
+  const getClientBookingState = (client) => {
+    if (!client) {
+      return { eligible: false, reason: "Không tìm thấy học viên", remaining: 0, scheduled: 0, available: 0 };
+    }
+    const remainingRaw =
+      Number(client.packageTotal) - Number(client.packageUsed);
+    const scheduled = sessions.filter(
+      (session) =>
+        String(session.clientId) === String(client.id) &&
+        normalizeSessionStatus(session.status) === SESSION_STATUS.SCHEDULED
+    ).length;
+    const availableRaw = remainingRaw - scheduled;
+    const remaining = Math.max(0, remainingRaw);
+    const available = Math.max(0, availableRaw);
+    if (client.status !== "Đang tập") {
+      return {
+        eligible: false,
+        reason: `Học viên đang ở trạng thái "${client.status}"`,
+        remaining,
+        scheduled,
+        available,
+      };
+    }
+    if (availableRaw <= 0) {
+      return {
+        eligible: false,
+        reason: "Học viên không còn buổi có thể đặt",
+        remaining,
+        scheduled,
+        available,
+      };
+    }
+    return { eligible: true, reason: "", remaining, scheduled, available };
+  };
+
+  // Học viên đang chọn: mặc định học viên đầu tiên đủ điều kiện
+  const [selectedClientId, setSelectedClientId] = useState(() => {
+    const firstEligible = clients.find(
+      (client) => getClientBookingState(client).eligible
+    );
+    return firstEligible ? String(firstEligible.id) : "";
+  });
+
+  const selectedClient = clients.find(
+    (client) => String(client.id) === String(selectedClientId)
   );
+  const selectedBookingState = getClientBookingState(selectedClient);
+  const remainingSessions = selectedBookingState.remaining;
+  const scheduledSessions = selectedBookingState.scheduled;
+  const availableToBook = selectedBookingState.available;
 
   // Ngày tập + khung giờ lấy từ ca trống PT vừa bấm
   const [dateLabel, setDateLabel] = useState(prefillWorkoutSlot?.dateLabel || "Hôm nay");
@@ -616,6 +741,8 @@ export function WorkoutAddView() {
 
   // Thông báo lỗi nhỏ khi thiếu dữ liệu
   const [formError, setFormError] = useState("");
+  // Chặn submit lặp
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Gợi ý nội dung buổi tập để PT bấm nhanh, không cần gõ
   const workoutPresets = [
@@ -626,12 +753,19 @@ export function WorkoutAddView() {
     "Full Body tổng hợp",
   ];
 
-  // Nếu danh sách học viên vừa tải xong thì tự chọn học viên đầu tiên
+  // Giữ lựa chọn là học viên đủ điều kiện; nếu không còn thì chọn người đầu tiên đủ điều kiện
   useEffect(() => {
-    if (!selectedClientId && clients.length > 0) {
-      setSelectedClientId(String(clients[0].id));
-    }
-  }, [clients]);
+    const currentStillEligible = clients.some(
+      (client) =>
+        String(client.id) === String(selectedClientId) &&
+        getClientBookingState(client).eligible
+    );
+    if (currentStillEligible) return;
+    const firstEligible = clients.find(
+      (client) => getClientBookingState(client).eligible
+    );
+    setSelectedClientId(firstEligible ? String(firstEligible.id) : "");
+  }, [clients, sessions, selectedClientId]);
 
   // Khi PT bấm ca trống ở trang Lịch -> cập nhật lại ngày + giờ trong form
   useEffect(() => {
@@ -669,6 +803,7 @@ export function WorkoutAddView() {
         });
       } catch (error) {
         if (isActive) {
+          setSlots([]);
           setSlotError(error.message || "Không tải được lịch trống của PT.");
         }
       } finally {
@@ -692,9 +827,15 @@ export function WorkoutAddView() {
   // Lưu buổi tập: kiểm tra dữ liệu -> gọi API -> quay lại trang Lịch
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    if (!selectedClientId) {
+    if (!selectedClientId || !selectedClient) {
       setFormError("Vui lòng chọn học viên.");
+      return;
+    }
+    const bookingState = getClientBookingState(selectedClient);
+    if (!bookingState.eligible) {
+      setFormError(bookingState.reason || "Học viên không đủ điều kiện đặt lịch.");
       return;
     }
     if (!workoutType.trim()) {
@@ -711,6 +852,7 @@ export function WorkoutAddView() {
 
     try {
       setFormError("");
+      setIsSubmitting(true);
       await addSession({
         clientId: selectedClientId,
         dateLabel: dateLabel,
@@ -726,6 +868,8 @@ export function WorkoutAddView() {
     } catch (error) {
       // Hiện lỗi 409 "Khung giờ này đã có học viên đặt" ngay trên form
       setFormError(error.message || "Không thể lưu buổi tập. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -753,12 +897,40 @@ export function WorkoutAddView() {
             onChange={(e) => setSelectedClientId(e.target.value)}
             className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {clients.map((c) => (
-              <option key={c.id} value={String(c.id)}>
-                {c.name} - {c.phone}
+            {!selectedClientId && (
+              <option value="" disabled>
+                Không có học viên đủ điều kiện đặt lịch
               </option>
-            ))}
+            )}
+            {clients.map((c) => {
+              const state = getClientBookingState(c);
+              return (
+                <option
+                  key={c.id}
+                  value={String(c.id)}
+                  disabled={!state.eligible}
+                >
+                  {c.name} - {c.phone}
+                  {state.eligible ? "" : ` (${state.reason})`}
+                </option>
+              );
+            })}
           </select>
+          {selectedClient && selectedBookingState.eligible && (
+            <p className="text-[11px] text-slate-500 leading-snug">
+              Còn {remainingSessions} buổi chưa dùng · Đã đặt {scheduledSessions} buổi sắp tới · Có thể đặt thêm {availableToBook} buổi
+            </p>
+          )}
+          {selectedClient && !selectedBookingState.eligible && (
+            <p className="text-[11px] text-amber-700 leading-snug">
+              Không thể đặt lịch: {selectedBookingState.reason}
+            </p>
+          )}
+          {clients.length > 0 && !clients.some((c) => getClientBookingState(c).eligible) && (
+            <p className="text-[11px] text-amber-700 leading-snug">
+              Chỉ học viên Đang tập và còn buổi trống mới được đặt lịch.
+            </p>
+          )}
         </div>
 
         {/* 2) Chọn ngày tập theo lịch thật 7 ngày */}
@@ -885,16 +1057,28 @@ export function WorkoutAddView() {
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={() => navigate(-1)}
-            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 active:bg-gray-50"
+            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 active:bg-gray-50 disabled:opacity-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg bg-blue-600 text-sm font-semibold text-white active:bg-blue-700 shadow-sm"
+            disabled={
+              isSubmitting ||
+              !selectedClientId ||
+              !selectedBookingState.eligible
+            }
+            className={`inline-flex items-center justify-center text-center h-10 px-4 rounded-lg text-sm font-semibold text-white shadow-sm ${
+              isSubmitting ||
+              !selectedClientId ||
+              !selectedBookingState.eligible
+                ? "bg-blue-300"
+                : "bg-blue-600 active:bg-blue-700"
+            }`}
           >
-            Lưu buổi tập
+            {isSubmitting ? "Đang lưu..." : "Lưu buổi tập"}
           </button>
         </div>
       </form>
@@ -911,7 +1095,6 @@ export function WorkoutDetailView() {
   const navigate = useNavigate();
   const {
     selectedSession: session,
-    updateSession: onUpdateSession,
     clients,
     completeSession,
     cancelSession,
@@ -928,17 +1111,16 @@ export function WorkoutDetailView() {
     }
   }, []);
 
-  // Bản sao buổi tập đang xem, nội dung ghi chú đang nhập và cờ báo "đã lưu"
+  // Bản sao buổi tập đang xem
   const [localSession, setLocalSession] = useState(session);
-  const [editNotes, setEditNotes] = useState('');
-  const [saved, setSaved] = useState(false);
 
   // Lỗi backend khi đổi trạng thái buổi tập
   const [detailError, setDetailError] = useState('');
+  // Chặn double submit khi hoàn thành / hủy / nhắc lịch
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   useEffect(() => {
     setLocalSession(session);
-    setEditNotes('');
   }, [session]);
 
   // Chưa chọn buổi tập (ví dụ tải lại trang): hiện nút quay lại
@@ -954,11 +1136,13 @@ export function WorkoutDetailView() {
     clients.find((c) => String(c.id) === String(localSession.clientId)) ||
     clients.find((c) => c.name === localSession.clientName);
 
-  const statusStyle = getStatusStyle(localSession.status);
+  const businessStatus = normalizeSessionStatus(localSession.status);
+  const statusStyle = getStatusStyle(businessStatus);
+  const reminderStatus = getReminderStatus(localSession);
+  const eligibility = getSessionTimeEligibility(localSession);
 
   // Buổi chưa hoàn thành hiển thị tiến độ thực tế của học viên
-  const isUpcomingDetail =
-    localSession.status === "Sắp tới" || localSession.status === "Cần nhắc lịch";
+  const isUpcomingDetail = businessStatus === SESSION_STATUS.SCHEDULED;
   const detailProgressLabel =
     isUpcomingDetail && client
       ? `Buổi ${client.packageUsed}/${client.packageTotal}`
@@ -966,11 +1150,12 @@ export function WorkoutDetailView() {
 
   // Đổi trạng thái buổi tập: hoàn thành / nhắc lịch / hủy gọi đúng API nghiệp vụ
   const handleStatusChange = async (newStatus) => {
+    if (isUpdatingStatus) return;
     setDetailError('');
 
     // Chặn hoàn thành khi gói đã hết buổi
     if (
-      newStatus === 'Đã hoàn thành' &&
+      newStatus === SESSION_STATUS.COMPLETED &&
       client &&
       Number(client.packageUsed) >= Number(client.packageTotal)
     ) {
@@ -981,50 +1166,32 @@ export function WorkoutDetailView() {
     }
 
     try {
-      if (newStatus === 'Đã hoàn thành') {
+      setIsUpdatingStatus(true);
+      if (newStatus === SESSION_STATUS.COMPLETED) {
         await completeSession(localSession.id);
-      } else if (newStatus === 'Sắp tới') {
+        setLocalSession((previous) => ({ ...previous, status: SESSION_STATUS.COMPLETED }));
+      } else if (newStatus === SESSION_STATUS.SCHEDULED) {
+        // Nút "Đã nhắc lịch": chỉ cập nhật reminderStatus, giữ nguyên business status
         await remindSession(localSession.id);
-      } else if (newStatus === 'Đã hủy' || newStatus === 'Vắng mặt') {
+        setLocalSession((previous) => ({
+          ...previous,
+          status: SESSION_STATUS.SCHEDULED,
+          reminderStatus: REMINDER_STATUS.REMINDED,
+        }));
+      } else if (
+        newStatus === SESSION_STATUS.CANCELLED ||
+        newStatus === SESSION_STATUS.ABSENT
+      ) {
         await cancelSession(localSession.id, newStatus);
-      } else {
-        // "Cần nhắc lịch" / "Đã dời lịch" chưa có endpoint riêng -> cập nhật cục bộ
-        onUpdateSession(localSession.id, {
-          ...localSession,
-          status: newStatus,
-        });
+        setLocalSession((previous) => ({ ...previous, status: newStatus }));
       }
-      setLocalSession((previous) => ({ ...previous, status: newStatus }));
     } catch (error) {
       setDetailError(
         error.message || 'Không thể cập nhật trạng thái buổi tập.'
       );
+    } finally {
+      setIsUpdatingStatus(false);
     }
-  };
-
-  // Lưu ghi chú mới cho buổi tập
-  const handleSaveNotes = () => {
-    if (!editNotes.trim()) return;
-    const newNote = {
-      id: Date.now(),
-      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-      text: editNotes.trim()
-    };
-    const updatedNotes = [...(localSession.notes || []), newNote];
-    const updated = { ...localSession, notes: updatedNotes };
-    setLocalSession(updated);
-    onUpdateSession(localSession.id, updated);
-    setEditNotes('');
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1500);
-  };
-
-  // Xóa 1 ghi chú của buổi tập
-  const handleDeleteNote = (id) => {
-    const updatedNotes = (localSession.notes || []).filter(n => n.id !== id);
-    const updated = {...localSession, notes: updatedNotes};
-    setLocalSession(updated);
-    onUpdateSession(localSession.id, updated);
   };
 
   return (
@@ -1038,7 +1205,7 @@ export function WorkoutDetailView() {
         <BackButton onClick={() => navigate(-1)} />
         <div className="flex-1 min-w-0">
           <Text.Title size="xLarge" className="font-bold text-gray-900 truncate">Chi tiết buổi tập</Text.Title>
-          <Text className="text-sm text-gray-500">{localSession.clientName} • {formatDateLabel(localSession.date)}</Text>
+          <Text className="text-sm text-gray-500">{localSession.clientName} • {formatDateLabel(localSession.date, localSession.dateLabel)}</Text>
         </div>
       </div>
 
@@ -1057,10 +1224,28 @@ export function WorkoutDetailView() {
           <div className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
             {localSession.time}
           </div>
-          <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${statusStyle.bg}`}>
-            {localSession.status}
-          </span>
+          <div className="flex items-center justify-end gap-2 flex-wrap">
+            <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${statusStyle.bg}`}>
+              {businessStatus}
+            </span>
+            {isUpcomingDetail && (
+              <span
+                className={`inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1 text-xs font-semibold rounded-full border ${
+                  reminderStatus === REMINDER_STATUS.REMINDED
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }`}
+              >
+                {reminderStatus}
+              </span>
+            )}
+          </div>
         </div>
+        {isUpcomingDetail && eligibility.isOverdue && (
+          <div className="text-xs font-semibold text-amber-700">
+            Quá giờ chưa ghi nhận kết quả
+          </div>
+        )}
 
         {/* Client Info */}
         <div className="flex items-center gap-3 pt-2">
@@ -1083,7 +1268,7 @@ export function WorkoutDetailView() {
           </div>
           <div className={`flex flex-col items-center justify-center text-center p-2 rounded-xl min-w-0 ${getDatePillStyle()}`}>
             <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight mb-0.5">NGÀY TẬP</span>
-            <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{formatDateLabel(localSession.date)}</span>
+            <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{formatDateLabel(localSession.date, localSession.dateLabel)}</span>
           </div>
         </div>
       </div>
@@ -1105,109 +1290,103 @@ export function WorkoutDetailView() {
         </div>
       )}
 
-      {/* Notes Section */}
+      {/* Ghi chú buổi tập: chỉ đọc từ Session.note (không có chỉnh sửa local-only) */}
       <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-3">
         <Text.Title size="medium" className="font-bold text-gray-900">Ghi chú buổi tập</Text.Title>
-        {/* Existing notes list */}
-        {localSession.notes && localSession.notes.length > 0 && (
+        {localSession.notes && localSession.notes.length > 0 ? (
           <div className="space-y-2">
             {localSession.notes.slice().reverse().map((note, idx) => (
-              <div key={note.id} className="bg-slate-50 rounded-lg p-3 border border-slate-200 flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] opacity-75 uppercase">{note.time}</span>
-                  <button onClick={() => handleDeleteNote(note.id)} className="inline-flex items-center justify-center text-center text-xs text-red-500 hover:text-red-700 font-medium px-2 py-0.5 rounded hover:bg-red-50">Xóa</button>
-                </div>
+              <div key={note.id ?? idx} className="bg-slate-50 rounded-lg p-3 border border-slate-200 flex flex-col gap-1">
+                <span className="text-[10px] opacity-75 uppercase">Ghi chú</span>
                 <Text className="text-xs text-gray-700 whitespace-pre-line">{note.text}</Text>
               </div>
             ))}
           </div>
+        ) : (
+          <Text className="text-xs text-slate-500">Buổi tập này chưa có ghi chú.</Text>
         )}
-        {/* Add new note */}
-        <div className="space-y-2">
-          <textarea
-            value={editNotes}
-            onChange={e => setEditNotes(e.target.value)}
-            rows={3}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
-            placeholder="Nhập ghi chú mới cho buổi tập..."
-          />
-          <div className="flex justify-end gap-2">
-            <Button className="inline-flex items-center justify-center text-center" variant="primary" onClick={handleSaveNotes}>Lưu ghi chú mới</Button>
-          </div>
-          {saved && (
-            <Text className="text-xs text-green-600">Đã lưu ghi chú!</Text>
-          )}
-        </div>
       </div>
 
       {/* Thao tác cho buổi chưa hoàn thành */}
-      {(localSession.status === "Sắp tới" || localSession.status === "Cần nhắc lịch") && (
+      {businessStatus === SESSION_STATUS.SCHEDULED && (
         <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-2">
           <Text className="font-medium text-gray-900">Cập nhật trạng thái</Text>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              variant="primary"
-              size="small"
-              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-              onClick={() => handleStatusChange("Đã hoàn thành")}
-            >
-              Hoàn thành
-            </Button>
-            <Button
-              variant="outline"
-              size="small"
-              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-              onClick={() => handleStatusChange("Sắp tới")}
-            >
-              Đã nhắc lịch
-            </Button>
-            <Button
-              variant="outline"
-              size="small"
-              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-              onClick={() => handleStatusChange("Đã hủy")}
-            >
-              Hủy buổi (Trả lịch trống)
-            </Button>
-            <Button
-              variant="outline"
-              size="small"
-              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-              onClick={() => handleStatusChange("Vắng mặt")}
-            >
-              Khách vắng mặt (No-show)
-            </Button>
+            {eligibility.canComplete && (
+              <Button
+                variant="primary"
+                size="small"
+                disabled={isUpdatingStatus}
+                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                onClick={() => handleStatusChange(SESSION_STATUS.COMPLETED)}
+              >
+                Hoàn thành
+              </Button>
+            )}
+            {eligibility.canRemind && (
+              <Button
+                variant="outline"
+                size="small"
+                disabled={isUpdatingStatus}
+                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                onClick={() => handleStatusChange(SESSION_STATUS.SCHEDULED)}
+              >
+                Đã nhắc lịch
+              </Button>
+            )}
+            {eligibility.canCancel && (
+              <Button
+                variant="outline"
+                size="small"
+                disabled={isUpdatingStatus}
+                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                onClick={() => handleStatusChange(SESSION_STATUS.CANCELLED)}
+              >
+                Hủy buổi (Trả lịch trống)
+              </Button>
+            )}
+            {eligibility.canAbsent && (
+              <Button
+                variant="outline"
+                size="small"
+                disabled={isUpdatingStatus}
+                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                onClick={() => handleStatusChange(SESSION_STATUS.ABSENT)}
+              >
+                Khách vắng mặt (No-show)
+              </Button>
+            )}
           </div>
         </div>
       )}
 
       {/* Buổi đã chốt lịch sử: khóa toàn bộ thao tác */}
-      {(localSession.status === "Đã hoàn thành" ||
-        localSession.status === "Đã hủy" ||
-        localSession.status === "Vắng mặt") && (
+      {(businessStatus === SESSION_STATUS.COMPLETED ||
+        businessStatus === SESSION_STATUS.CANCELLED ||
+        businessStatus === SESSION_STATUS.ABSENT) && (
         <div
           className={`border rounded-xl p-4 ${
-            localSession.status === "Đã hoàn thành"
+            businessStatus === SESSION_STATUS.COMPLETED
               ? "bg-green-50 border-green-200"
               : "bg-slate-50 border-slate-200"
           }`}
         >
           <Text
             className={`font-medium ${
-              localSession.status === "Đã hoàn thành"
+              businessStatus === SESSION_STATUS.COMPLETED
                 ? "text-green-800"
                 : "text-slate-700"
             }`}
           >
-            {localSession.status === "Đã hoàn thành"
+            {businessStatus === SESSION_STATUS.COMPLETED
               ? "Buổi tập đã hoàn thành"
-              : localSession.status === "Vắng mặt"
+              : businessStatus === SESSION_STATUS.ABSENT
                 ? "Khách đã vắng mặt (No-show)"
                 : "Buổi tập đã hủy"}
           </Text>
           <Text
             className={`text-sm mt-1 ${
-              localSession.status === "Đã hoàn thành"
+              businessStatus === SESSION_STATUS.COMPLETED
                 ? "text-green-700"
                 : "text-slate-500"
             }`}
@@ -1239,6 +1418,7 @@ export default function WorkoutsPage() {
     rescheduleRequests,
     approveRescheduleRequest,
     rejectRescheduleRequest,
+    refreshAllData,
     addBlockedSlot,
     removeBlockedSlot,
     prefillWorkoutSlot,
@@ -1262,12 +1442,16 @@ export default function WorkoutsPage() {
 
   // Lỗi backend khi điểm danh / nhắc lịch (hiện ngay trên danh sách)
   const [actionError, setActionError] = useState("");
+  // Chặn double submit cho hoàn thành / hủy / vắng / nhắc lịch
+  const [busySessionId, setBusySessionId] = useState(null);
 
   // Yêu cầu đổi lịch: lỗi thao tác, id đang xử lý và ô nhập ghi chú từ chối
   const [requestActionError, setRequestActionError] = useState("");
   const [processingRequestId, setProcessingRequestId] = useState(null);
   const [rejectingRequestId, setRejectingRequestId] = useState(null);
   const [rejectNote, setRejectNote] = useState("");
+  // Lịch sử yêu cầu đổi lịch mặc định thu gọn khi vào/tải lại trang
+  const [showRequestHistory, setShowRequestHistory] = useState(false);
 
   // Bảng kiểm tra ca trống / ca kín: ngày đang xem và trạng thái thu gọn
   const [selectedMatrixDay, setSelectedMatrixDay] = useState(
@@ -1350,10 +1534,14 @@ export default function WorkoutsPage() {
   const getClientForSession = (session) =>
     clients.find((client) => String(client.id) === String(session.clientId));
 
-  // Sắp xếp buổi tập theo ngày rồi theo giờ
+  const todayYmd = getVietnamTodayYmd();
+
+  // Sắp xếp buổi tập theo ngày chuẩn rồi theo giờ
   let filteredSessions = [...sessions].sort((a, b) => {
-    if (a.date !== b.date) return a.date.localeCompare(b.date);
-    return a.time.localeCompare(b.time);
+    const dateA = getSessionDateYmd(a) || extractYmd(a.date);
+    const dateB = getSessionDateYmd(b) || extractYmd(b.date);
+    if (dateA !== dateB) return dateA.localeCompare(dateB);
+    return String(a.time || "").localeCompare(String(b.time || ""));
   });
 
   // Lọc theo từ khóa tìm kiếm (tên học viên hoặc nội dung tập)
@@ -1369,12 +1557,16 @@ export default function WorkoutsPage() {
   // Lọc theo tab bộ lọc đang chọn
   if (activeFilter === "today") {
     filteredSessions = filteredSessions.filter(
-      (s) => s.date === today || s.dateLabel === "Hôm nay"
+      (s) => (getSessionDateYmd(s) || extractYmd(s.date)) === todayYmd
     );
   } else if (activeFilter === "remind") {
-    filteredSessions = filteredSessions.filter((s) => s.status === "Cần nhắc lịch");
+    filteredSessions = filteredSessions.filter(
+      (s) => getSessionTimeEligibility(s).canRemind
+    );
   } else if (activeFilter === "completed") {
-    filteredSessions = filteredSessions.filter((s) => s.status === "Đã hoàn thành");
+    filteredSessions = filteredSessions.filter(
+      (s) => normalizeSessionStatus(s.status) === SESSION_STATUS.COMPLETED
+    );
   }
 
   // Sắp xếp cuối cùng: chưa hoàn thành lên đầu, đã hoàn thành xuống cuối;
@@ -1397,58 +1589,110 @@ export default function WorkoutsPage() {
   // Các tab bộ lọc kèm số lượng buổi tập của từng tab
   const filters = [
     { key: "all", label: "Tất cả", count: sessions.length },
-    { key: "today", label: "Hôm nay", count: sessions.filter((s) => s.date === today || s.dateLabel === "Hôm nay").length },
-    { key: "remind", label: "Cần nhắc lịch", count: sessions.filter((s) => s.status === "Cần nhắc lịch").length },
-    { key: "completed", label: "Đã hoàn thành", count: sessions.filter((s) => s.status === "Đã hoàn thành").length },
+    {
+      key: "today",
+      label: "Hôm nay",
+      count: sessions.filter(
+        (s) => (getSessionDateYmd(s) || extractYmd(s.date)) === todayYmd
+      ).length,
+    },
+    {
+      key: "remind",
+      label: "Chưa nhắc",
+      count: sessions.filter((s) => getSessionTimeEligibility(s).canRemind)
+        .length,
+    },
+    {
+      key: "completed",
+      label: "Đã hoàn thành",
+      count: sessions.filter(
+        (s) => normalizeSessionStatus(s.status) === SESSION_STATUS.COMPLETED
+      ).length,
+    },
   ];
 
   // Yêu cầu đổi lịch đang chờ duyệt (mới nhất trước)
   const pendingRequests = rescheduleRequests
-    .filter((request) => request.status === "PENDING")
+    .filter((request) => request.status === REQUEST_STATUS.PENDING)
     .sort((a, b) =>
       String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
     );
+
+  // Các yêu cầu đã xử lý / không còn hiệu lực để PT theo dõi lịch sử
+  // Sắp xếp theo thời điểm xử lý gần nhất nếu dữ liệu hiện tại hỗ trợ.
+  const getRequestHandledTime = (request) => {
+    const value =
+      request.invalidatedAt || request.updatedAt || request.createdAt || "";
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  };
+  const processedRequests = rescheduleRequests
+    .filter((request) =>
+      [
+        REQUEST_STATUS.APPROVED,
+        REQUEST_STATUS.REJECTED,
+        REQUEST_STATUS.INVALIDATED,
+      ].includes(request.status)
+    )
+    .sort((a, b) => {
+      const diff = getRequestHandledTime(b) - getRequestHandledTime(a);
+      if (diff !== 0) return diff;
+      return Number(b.id || 0) - Number(a.id || 0);
+    });
 
   // ----- (3) HANDLERS -----
 
   // Đánh dấu buổi tập đã hoàn thành (backend tự cộng buổi cho học viên)
   const handleComplete = async (id) => {
+    if (busySessionId !== null) return;
     try {
+      setBusySessionId(String(id));
       setActionError("");
       await completeSession(id);
     } catch (error) {
       setActionError(
         error.message || "Không thể hoàn thành buổi tập. Vui lòng thử lại."
       );
+    } finally {
+      setBusySessionId(null);
     }
   };
 
-  // Đánh dấu đã nhắc lịch xong (chuyển về trạng thái "Sắp tới")
+  // Xác nhận đã nhắc lịch (chỉ đổi reminderStatus, giữ nguyên trạng thái nghiệp vụ)
   const handleRemindDone = async (id) => {
+    if (busySessionId !== null) return;
     try {
+      setBusySessionId(String(id));
       setActionError("");
       await remindSession(id);
     } catch (error) {
       setActionError(
         error.message || "Không thể cập nhật nhắc lịch. Vui lòng thử lại."
       );
+    } finally {
+      setBusySessionId(null);
     }
   };
 
   // Hủy buổi / khách vắng mặt -> backend trả khung giờ về trạng thái trống
   const handleCancelSession = async (id, status) => {
+    if (busySessionId !== null) return;
     try {
+      setBusySessionId(String(id));
       setActionError("");
       await cancelSession(id, status);
     } catch (error) {
       setActionError(
         error.message || "Không thể hủy buổi tập. Vui lòng thử lại."
       );
+    } finally {
+      setBusySessionId(null);
     }
   };
 
   // Duyệt yêu cầu đổi lịch: backend tự kiểm tra lại ca trống (409 nếu bị chiếm)
   const handleApproveRequest = async (requestId) => {
+    if (processingRequestId !== null) return;
     try {
       setRequestActionError("");
       setProcessingRequestId(requestId);
@@ -1458,23 +1702,32 @@ export default function WorkoutsPage() {
       setRequestActionError(
         error.message || "Không thể duyệt yêu cầu đổi lịch."
       );
+      // Backend có thể vừa chuyển yêu cầu sang INVALIDATED trước khi trả lỗi
+      await refreshAllData();
     } finally {
       setProcessingRequestId(null);
     }
   };
 
-  // Từ chối yêu cầu kèm ghi chú phản hồi cho học viên
+  // Từ chối yêu cầu: lý do từ chối là bắt buộc, không được rỗng sau trim
   const handleRejectRequest = async (requestId) => {
+    if (processingRequestId !== null) return;
+    const trimmedNote = rejectNote.trim();
+    if (!trimmedNote) {
+      setRequestActionError("Vui lòng nhập lý do từ chối.");
+      return;
+    }
     try {
       setRequestActionError("");
       setProcessingRequestId(requestId);
-      await rejectRescheduleRequest(requestId, rejectNote.trim());
+      await rejectRescheduleRequest(requestId, trimmedNote);
       setRejectingRequestId(null);
       setRejectNote("");
     } catch (error) {
       setRequestActionError(
         error.message || "Không thể từ chối yêu cầu đổi lịch."
       );
+      await refreshAllData();
     } finally {
       setProcessingRequestId(null);
     }
@@ -1833,6 +2086,13 @@ export default function WorkoutsPage() {
               </div>
             )}
 
+            {/* Lỗi duyệt/từ chối (ví dụ 409: ca vừa bị học viên khác đặt) */}
+            {requestActionError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
+                {requestActionError}
+              </div>
+            )}
+
             {/* Yêu cầu đổi lịch từ học viên đang chờ PT duyệt */}
             {pendingRequests.length > 0 && (
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-3">
@@ -1850,39 +2110,37 @@ export default function WorkoutsPage() {
                   </span>
                 </div>
 
-                {/* Lỗi duyệt/từ chối (ví dụ 409: ca vừa bị học viên khác đặt) */}
-                {requestActionError && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
-                    {requestActionError}
-                  </div>
-                )}
-
                 <div className="space-y-2">
                   {pendingRequests.map((request) => (
                     <div
                       key={request.id}
                       className="bg-white rounded-lg border border-amber-200 p-3"
                     >
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-slate-900">
-                          {request.client ? request.client.name : "Học viên"}
-                        </span>
-                        {request.client && (
-                          <span className="text-[11px] text-slate-500">
-                            {request.client.phone}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-bold text-slate-900">
+                            {request.client ? request.client.name : "Học viên"}
                           </span>
-                        )}
+                          {request.client && (
+                            <span className="text-[11px] text-slate-500">
+                              {request.client.phone}
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold bg-amber-50 text-amber-700 border-amber-200">
+                          {getRequestStatusBadge(request.status).label}
+                        </span>
                       </div>
 
                       {/* Lịch hiện tại -> khung giờ học viên mong muốn */}
                       <p className="text-xs text-slate-600 mt-1">
                         Buổi hiện tại:{" "}
                         {request.session
-                          ? `${request.session.dateLabel} · ${request.session.time}`
+                          ? `${formatSessionDateDisplay(request.session)} · ${request.session.time}`
                           : "--"}
                       </p>
                       <p className="text-xs font-bold text-amber-800 mt-1">
-                        Mong muốn: {request.requestedDateLabel} · {request.requestedTime}
+                        Mong muốn: {formatRequestedDateDisplay(request)} · {request.requestedTime}
                       </p>
                       {request.reason && (
                         <p className="text-[11px] text-slate-500 mt-1">
@@ -1897,25 +2155,31 @@ export default function WorkoutsPage() {
                             type="text"
                             value={rejectNote}
                             onChange={(e) => setRejectNote(e.target.value)}
-                            placeholder="Ghi chú gửi học viên (không bắt buộc)"
+                            placeholder="Nhập lý do từ chối (bắt buộc)"
                             className="w-full h-9 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                           />
+                          <p className="text-[10px] text-slate-500">
+                            Lý do từ chối là bắt buộc và sẽ được gửi tới học viên.
+                          </p>
                           <div className="flex gap-2">
                             <button
                               type="button"
                               onClick={() => handleRejectRequest(request.id)}
-                              disabled={processingRequestId === request.id}
+                              disabled={processingRequestId !== null}
                               className={`flex-1 h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
                                 processingRequestId === request.id
                                   ? "bg-red-300"
                                   : "bg-red-600 active:bg-red-700"
                               }`}
                             >
-                              Xác nhận từ chối
+                              {processingRequestId === request.id
+                                ? "Đang xử lý..."
+                                : "Xác nhận từ chối"}
                             </button>
                             <button
                               type="button"
                               onClick={() => setRejectingRequestId(null)}
+                              disabled={processingRequestId !== null}
                               className="px-3 h-9 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center text-center"
                             >
                               Hủy
@@ -1927,7 +2191,7 @@ export default function WorkoutsPage() {
                           <button
                             type="button"
                             onClick={() => handleApproveRequest(request.id)}
-                            disabled={processingRequestId === request.id}
+                            disabled={processingRequestId !== null}
                             className={`flex-1 h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
                               processingRequestId === request.id
                                 ? "bg-emerald-300"
@@ -1945,6 +2209,7 @@ export default function WorkoutsPage() {
                               setRejectNote("");
                               setRequestActionError("");
                             }}
+                            disabled={processingRequestId !== null}
                             className="px-3 h-9 rounded-lg bg-white border border-red-200 text-red-600 text-xs font-semibold flex items-center justify-center text-center"
                           >
                             Từ chối
@@ -2128,6 +2393,7 @@ export default function WorkoutsPage() {
                         onCancel={handleCancelSession}
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
+                        isBusy={String(busySessionId) === String(s.id)}
                       />
                     ))}
                   </div>
@@ -2152,6 +2418,7 @@ export default function WorkoutsPage() {
                         onCancel={handleCancelSession}
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
+                        isBusy={String(busySessionId) === String(s.id)}
                       />
                     ))}
                   </div>
@@ -2176,6 +2443,7 @@ export default function WorkoutsPage() {
                         onCancel={handleCancelSession}
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
+                        isBusy={String(busySessionId) === String(s.id)}
                       />
                     ))}
                   </div>
@@ -2200,6 +2468,7 @@ export default function WorkoutsPage() {
                         onCancel={handleCancelSession}
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
+                        isBusy={String(busySessionId) === String(s.id)}
                       />
                     ))}
                   </div>
@@ -2215,6 +2484,89 @@ export default function WorkoutsPage() {
                     {searchQuery ? "Thử từ khóa khác hoặc xóa bộ lọc" : "Chưa có buổi tập nào. Hãy thêm buổi tập đầu tiên!"}
                   </Text>
                 </div>
+              )}
+            </div>
+
+            {/* Lịch sử yêu cầu đổi lịch (mặc định thu gọn, đặt cuối trang) */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowRequestHistory((previous) => !previous)}
+                aria-expanded={showRequestHistory}
+                className="w-full flex items-center justify-between gap-2 text-left py-1"
+              >
+                <span className="text-sm font-bold text-slate-800">
+                  {showRequestHistory
+                    ? "Ẩn lịch sử yêu cầu"
+                    : `Hiển thị lịch sử yêu cầu (${processedRequests.length})`}
+                </span>
+                <span className="shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-600">
+                  {showRequestHistory ? "Thu gọn" : "Mở rộng"}
+                </span>
+              </button>
+
+              {showRequestHistory && (
+                processedRequests.length === 0 ? (
+                  <p className="text-xs text-slate-500 text-center py-2">
+                    Chưa có yêu cầu đổi lịch nào đã xử lý.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {processedRequests.map((request) => {
+                      const badge = getRequestStatusBadge(request.status);
+                      return (
+                        <div
+                          key={request.id}
+                          className="bg-slate-50 border border-slate-200 rounded-lg p-3"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-slate-800">
+                              {request.client ? request.client.name : "Học viên"}
+                            </span>
+                            <span
+                              className={`inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${badge.className}`}
+                            >
+                              {badge.label}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-1">
+                            Buổi hiện tại:{" "}
+                            {request.session
+                              ? `${formatSessionDateDisplay(request.session)} · ${request.session.time}`
+                              : "--"}
+                          </p>
+                          <p className="text-[11px] text-slate-600">
+                            Mong muốn: {formatRequestedDateDisplay(request)} ·{" "}
+                            {request.requestedTime}
+                          </p>
+                          {request.reason && (
+                            <p className="text-[11px] text-slate-500 mt-1">
+                              Lý do: {request.reason}
+                            </p>
+                          )}
+                          {request.status === REQUEST_STATUS.REJECTED &&
+                            request.ptNote && (
+                              <p className="text-[11px] text-red-600 mt-1">
+                                Lý do từ chối: {request.ptNote}
+                              </p>
+                            )}
+                          {request.status === REQUEST_STATUS.APPROVED &&
+                            request.ptNote && (
+                              <p className="text-[11px] text-indigo-700 mt-1">
+                                Ghi chú PT: {request.ptNote}
+                              </p>
+                            )}
+                          {request.status === REQUEST_STATUS.INVALIDATED && (
+                            <p className="text-[11px] text-slate-600 mt-1">
+                              Không còn hiệu lực:{" "}
+                              {request.invalidatedReason || "Yêu cầu đã hết hiệu lực"}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
             </div>
           </div>
