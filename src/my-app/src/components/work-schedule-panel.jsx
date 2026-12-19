@@ -195,11 +195,11 @@ export default function WorkSchedulePanel() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       {/* Tiêu đề + preset nhanh */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div className="app-card space-y-3">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Giờ làm việc</h2>
+          <h2 className="app-section-title">Giờ làm việc</h2>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">
             Thiết lập ngày và các khung giờ nhận lịch trong tuần. Mọi thay đổi
             sẽ đồng bộ trực tiếp sang màn hình đặt/đổi lịch của học viên.
@@ -208,7 +208,7 @@ export default function WorkSchedulePanel() {
         <button
           type="button"
           onClick={handleApplyWeekdayPreset}
-          className="w-full sm:w-auto h-9 px-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold flex items-center justify-center text-center"
+          className="app-btn app-btn--soft app-btn--sm w-full sm:w-auto"
         >
           Mở T2 - T6 (Tất cả 7 ca)
         </button>
@@ -216,16 +216,13 @@ export default function WorkSchedulePanel() {
 
       {/* Danh sách 7 ngày */}
       {orderedDraftSchedules.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+        <div className="app-card p-6 text-center text-sm text-slate-500">
           Đang tải giờ làm việc...
         </div>
       ) : (
         <div className="space-y-3">
           {orderedDraftSchedules.map((day) => (
-            <div
-              key={day.dayOfWeek}
-              className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2"
-            >
+            <div key={day.dayOfWeek} className="app-card p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
@@ -241,11 +238,11 @@ export default function WorkSchedulePanel() {
                     <p className="text-sm font-bold text-slate-800">
                       {day.dayLabel}
                     </p>
-                    {!day.isWorking && (
-                      <p className="text-[11px] text-slate-500">
-                        Không làm việc (Nghỉ)
-                      </p>
-                    )}
+                    <p className="text-[11px] text-slate-500">
+                      {day.isWorking
+                        ? `${day.activeSlots.length}/7 khung giờ đang mở`
+                        : "Không làm việc (Nghỉ)"}
+                    </p>
                   </div>
                 </div>
 
@@ -253,10 +250,10 @@ export default function WorkSchedulePanel() {
                   type="button"
                   aria-pressed={day.isWorking}
                   onClick={() => handleToggleDay(day.dayOfWeek)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-[11px] font-bold border flex items-center justify-center text-center whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                  className={`app-btn app-btn--sm shrink-0 ${
                     day.isWorking
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                      : "bg-slate-100 text-slate-500 border-slate-300"
+                      ? "app-btn--success-soft"
+                      : "app-btn--secondary"
                   }`}
                 >
                   {day.isWorking ? "Đang làm việc" : "Đang nghỉ"}
@@ -265,7 +262,7 @@ export default function WorkSchedulePanel() {
 
               {day.isWorking && (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {STANDARD_TIME_SLOTS.map((time) => {
                       const isActive = day.activeSlots.includes(time);
                       return (
@@ -276,11 +273,7 @@ export default function WorkSchedulePanel() {
                           onClick={() =>
                             handleToggleSlot(day.dayOfWeek, time)
                           }
-                          className={`h-8 px-2 rounded-lg border text-[11px] font-semibold flex items-center justify-center text-center whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                            isActive
-                              ? "bg-blue-600 text-white border-blue-600"
-                              : "bg-slate-50 text-slate-500 border-slate-200"
-                          }`}
+                          className="app-chip w-full px-2 text-xs"
                         >
                           {time}
                         </button>
@@ -290,7 +283,7 @@ export default function WorkSchedulePanel() {
                   <button
                     type="button"
                     onClick={() => handleCopySlots(day.dayOfWeek)}
-                    className="text-[11px] font-semibold text-blue-700 underline text-center w-full"
+                    className="app-btn app-btn--ghost app-btn--xs w-full"
                   >
                     Sao chép sang tất cả ngày làm việc
                   </button>
@@ -302,24 +295,21 @@ export default function WorkSchedulePanel() {
       )}
 
       {/* Ngày nghỉ và giờ chặn đột xuất */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div className="app-card space-y-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="app-section-title">
             Ngày nghỉ và giờ chặn đột xuất
           </h3>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
             Chặn cả ngày hoặc một khung giờ cụ thể. Học viên sẽ thấy các ca này
             là không khả dụng.
           </p>
         </div>
 
-        <form onSubmit={handleAddBlockedSlot} className="space-y-2">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="space-y-1">
-              <label
-                htmlFor="blocked-slot-date"
-                className="text-[11px] font-semibold text-slate-600"
-              >
+        <form onSubmit={handleAddBlockedSlot} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label htmlFor="blocked-slot-date" className="app-label">
                 Ngày
               </label>
               <input
@@ -328,21 +318,18 @@ export default function WorkSchedulePanel() {
                 value={blockDate}
                 onChange={(event) => setBlockDate(event.target.value)}
                 required
-                className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="app-input"
               />
             </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="blocked-slot-time"
-                className="text-[11px] font-semibold text-slate-600"
-              >
+            <div>
+              <label htmlFor="blocked-slot-time" className="app-label">
                 Thời gian
               </label>
               <select
                 id="blocked-slot-time"
                 value={blockTime}
                 onChange={(event) => setBlockTime(event.target.value)}
-                className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="app-select"
               >
                 <option value="ALL">Cả ngày (Nghỉ)</option>
                 {STANDARD_TIME_SLOTS.map((time) => (
@@ -352,11 +339,8 @@ export default function WorkSchedulePanel() {
                 ))}
               </select>
             </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="blocked-slot-reason"
-                className="text-[11px] font-semibold text-slate-600"
-              >
+            <div>
+              <label htmlFor="blocked-slot-reason" className="app-label">
                 Lý do
               </label>
               <input
@@ -365,23 +349,19 @@ export default function WorkSchedulePanel() {
                 value={blockReason}
                 onChange={(event) => setBlockReason(event.target.value)}
                 placeholder="PT bận / Nghỉ"
-                className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="app-input"
               />
             </div>
           </div>
 
           {blockError && (
-            <p className="text-[11px] text-red-600 font-medium text-center">
-              {blockError}
-            </p>
+            <p className="app-alert app-alert--danger py-2">{blockError}</p>
           )}
 
           <button
             type="submit"
             disabled={isBlocking}
-            className={`w-full h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
-              isBlocking ? "bg-amber-300" : "bg-amber-600 active:bg-amber-700"
-            }`}
+            className="app-btn app-btn--warning-soft app-btn--block"
           >
             {isBlocking ? "Đang thêm..." : "+ Thêm ngày nghỉ / chặn giờ"}
           </button>
@@ -396,10 +376,10 @@ export default function WorkSchedulePanel() {
             {blockedSlots.map((slot) => (
               <div
                 key={slot.id}
-                className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start justify-between gap-2"
+                className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-amber-800">
+                  <p className="text-xs font-bold text-amber-800 app-break">
                     {resolveDisplayDayInfo(
                       extractYmd(slot.blockedDate) || slot.normalizedDate
                     )}
@@ -408,7 +388,7 @@ export default function WorkSchedulePanel() {
                     {slot.time === "ALL" ? "Cả ngày" : slot.time}
                   </p>
                   {slot.reason && (
-                    <p className="text-[11px] text-slate-600 mt-0.5">
+                    <p className="text-[11px] text-slate-600 mt-0.5 app-break">
                       Lý do: {slot.reason}
                     </p>
                   )}
@@ -417,11 +397,7 @@ export default function WorkSchedulePanel() {
                   type="button"
                   disabled={removingId === slot.id}
                   onClick={() => handleRemoveBlockedSlot(slot.id)}
-                  className={`shrink-0 h-8 px-3 rounded-lg text-[11px] font-bold border flex items-center justify-center text-center ${
-                    removingId === slot.id
-                      ? "bg-slate-100 text-slate-400 border-slate-200"
-                      : "bg-white text-red-600 border-red-200"
-                  }`}
+                  className="app-btn app-btn--danger-soft app-btn--sm shrink-0"
                 >
                   {removingId === slot.id ? "Đang xóa..." : "Xóa"}
                 </button>
@@ -432,10 +408,10 @@ export default function WorkSchedulePanel() {
       </div>
 
       {/* Thanh lưu thay đổi */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-lg p-3 space-y-2">
+      <div className="app-card p-3 space-y-2 shadow-md">
         <div className="flex items-center justify-between gap-2">
           <span
-            className={`text-[11px] font-bold ${
+            className={`text-xs font-bold ${
               isDirty ? "text-amber-700" : "text-emerald-700"
             }`}
           >
@@ -445,24 +421,16 @@ export default function WorkSchedulePanel() {
             type="button"
             onClick={handleSave}
             disabled={isSaving || draftSchedules.length !== 7}
-            className={`h-10 px-5 rounded-lg text-sm font-bold text-white flex items-center justify-center text-center ${
-              isSaving || draftSchedules.length !== 7
-                ? "bg-blue-400"
-                : "bg-blue-600 active:bg-blue-700"
-            }`}
+            className="app-btn app-btn--primary app-btn--sm"
           >
             {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
         </div>
         {saveError && (
-          <p className="text-[11px] text-red-600 font-medium text-center">
-            {saveError}
-          </p>
+          <p className="app-alert app-alert--danger py-2">{saveError}</p>
         )}
         {saveNotice && (
-          <p className="text-[11px] text-emerald-700 font-medium text-center">
-            {saveNotice}
-          </p>
+          <p className="app-alert app-alert--success py-2">{saveNotice}</p>
         )}
       </div>
     </div>

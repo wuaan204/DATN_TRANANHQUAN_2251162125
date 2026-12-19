@@ -1,163 +1,346 @@
-# Kịch bản demo bảo vệ — DATN-K64-SV107
+# Kịch bản demo sản phẩm — PT Manager CRM (DATN-K64-SV107)
 
-**Đề tài:** Zalo Mini App hỗ trợ Personal Trainer quản lý khách hàng và theo dõi tiến độ tập luyện
-**Thời lượng:** 6–7 phút (có thể rút còn 5 phút nếu bỏ phần đối thoại)
-**Mô hình demo:** một Mini App, hai vai trò — PT (`0900000000` / `123456`) và Học viên (`0901 234 567` / `123456`)
-**Công cụ:** Zalo Dev Simulator hoặc trình duyệt ở iframe 390px, backend NestJS cổng `4000`
+**Mục đích:** Minh chứng hệ thống chạy end-to-end, bao quát 8 Use Case chính, đồng thời làm video dự phòng khi bảo vệ đồ án.
 
-> Nguyên tắc khi demo: **không đọc code**, chỉ thao tác và nói ngắn gọn giá trị nghiệp vụ.
-> Mỗi bước nêu: người dùng bấm gì → hệ thống làm gì → điều gì chứng minh được.
+**Thời lượng mục tiêu:** 3 phút 25 giây.
 
-## 0. Chuẩn bị trước khi vào phòng (làm trước 10 phút)
+**Thiết bị:** Laptop dành cho PT, điện thoại thật dành cho học viên, cùng kết nối tới một backend và cơ sở dữ liệu. Quay màn hình bằng OBS hoặc công cụ tương đương.
 
-| Việc cần làm | Lệnh / cách kiểm tra | Kỳ vọng |
-|---|---|---|
-| Backend sống | `cd src/backend && npm run start:dev` | Log `Backend đang chạy tại http://localhost:4000/api` |
-| Health + DB | Mở `http://127.0.0.1:4000/api/health` | `{"status":"ok","database":"connected"}` |
-| Nạp lại dữ liệu mẫu | `cd src/backend && npm run prisma:seed` | 5 học viên, tài khoản PT + 5 tài khoản học viên, 7 dòng lịch làm việc |
-| Frontend | `cd src/my-app && npm run start` | Mở được app ở `localhost:3000` / Zalo Simulator |
-| Tài khoản PT | `0900000000` / `123456` | Vào Dashboard |
-| Tài khoản Học viên | `0901 234 567` / `123456` | Vào Cổng Học viên, tab Tổng quan |
-| Hai cửa sổ | Cửa sổ 1: PT; Cửa sổ 2: Học viên (ẩn danh) | Chuyển vai trò không cần đăng xuất trình duyệt |
-| Bản dự phòng | Video demo đã quay + ảnh chụp 4 màn hình chính | Sẵn sàng nếu mạng/tunnel lỗi |
+**Nguyên tắc:** Trình diễn giá trị nghiệp vụ và kết quả thực tế, không đọc mã nguồn; tập trung vào quy trình đặt lịch và đổi lịch xuyên suốt giữa hai vai trò.
 
-**Mẹo:** dùng đúng dữ liệu seed để con số trong bài nói khớp với màn hình:
+## 0. Chuẩn bị trước khi quay
 
-- Học viên **Nguyễn Văn An** (`0901 234 567`): gói **8/24**, InBody mới nhất **74.2 kg – 22.8% mỡ**.
-- Học viên **Lê Văn Cường**: vắng **7 ngày**, trạng thái `Đang tập` → xuất hiện trong cảnh báo.
-- Học viên **Phạm Thị Dung**: vắng 10 ngày nhưng `Tạm nghỉ` → **không** vào cảnh báo (đúng quy tắc chỉ tính khách đang tập).
+### Môi trường
 
-## 1. Mở đầu (0:00 – 0:40)
+- Khởi động backend và frontend theo hướng dẫn trong README của repository.
+- Kiểm tra API health, kết nối PostgreSQL và URL API mà hai thiết bị đang sử dụng.
+- Kiểm tra Cloudflare Tunnel (nếu sử dụng) và khả năng truy cập Mini App trên điện thoại.
+- Đăng nhập thử hai tài khoản demo PT và học viên; sử dụng thông tin tài khoản seed trong README nếu phù hợp.
+- Chuẩn bị phương án dự phòng bằng trình duyệt có hai phiên đăng nhập độc lập (có thể dùng một cửa sổ ẩn danh) nếu thiết bị thật không truy cập được. Ghi rõ môi trường thực tế khi quay, không giới thiệu bản web giả lập là Mini App đang chạy trên Zalo.
+- Sử dụng dữ liệu giả lập, không hiển thị thông tin cá nhân thật, mật khẩu, token, chuỗi kết nối DB hoặc khóa bí mật.
+- Chạy thử toàn bộ luồng và phục hồi dữ liệu demo trước lần quay chính thức. Chỉ seed trên môi trường demo/kiểm thử phù hợp, không seed hoặc reset dữ liệu đang sử dụng nếu chưa sao lưu.
 
-**Lời nói:**
+### Dữ liệu cần chuẩn bị
 
-> “Đề tài của em là một Zalo Mini App duy nhất phục vụ hai vai trò: PT quản trị và Học viên tự tra cứu. Em sẽ demo đúng một vòng nghiệp vụ: PT cấu hình lịch → Học viên xem khung trống, xin đổi lịch và nhắn Zalo → PT duyệt và thấy lịch sử tương tác.”
+| Dữ liệu | Mục đích |
+| --- | --- |
+| Nguyễn Văn An | Học viên chính xuyên suốt video, có tài khoản học viên liên kết |
+| Trần Minh Đức | Học viên mẫu được tạo mới để demo thêm, sửa, lưu trữ, khôi phục |
+| Lê Văn Cường | Học viên có cảnh báo lâu chưa tương tác (nếu dữ liệu phù hợp) |
+| Một buổi tập đã kết thúc của An, chưa hoàn thành | Demo đánh dấu hoàn thành |
+| Một buổi tập sắp tới của An | Demo đổi lịch; ưu tiên dùng buổi vừa tạo ở cảnh 4 |
+| Một khung giờ đã đặt | Demo kiểm soát trùng lịch |
+| Một khung giờ bị chặn | Demo quản lý thời gian làm việc |
+| Một khung giờ còn trống | Demo đặt và đổi lịch |
+| Hai bản ghi InBody của An | Demo theo dõi thay đổi chỉ số |
+| Tài khoản PT và học viên | Demo đăng nhập và phân quyền |
 
-**Thao tác:** mở màn hình đăng nhập, chỉ vào hai nút điền nhanh tài khoản mẫu.
+Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm buổi tập sắp tới còn hiệu lực khi gửi và duyệt đổi lịch. Kiểm tra tên nút, trạng thái và dữ liệu mẫu theo phiên bản hiện tại.
 
-## 2. PT đăng nhập — Dashboard và cảnh báo vắng ≥ 7 ngày (0:40 – 1:40)
+### Thiết lập ghi hình
 
-1. Đăng nhập `0900000000` / `123456`.
-2. Chỉ vào Dashboard:
-   - Tổng số học viên, số đang tập.
-   - Số buổi tập trong tuần, số bản ghi InBody.
-   - Số khách đang chờ phản hồi Zalo.
-   - Số yêu cầu đổi lịch đang chờ duyệt.
-3. Chỉ vào danh sách **cảnh báo vắng** và nói:
+- Định dạng MP4, độ phân giải 1920 × 1080.
+- Cảnh PT: hiển thị laptop toàn màn hình.
+- Cảnh học viên: hiển thị màn hình điện thoại ở giữa, đủ lớn để đọc chữ.
+- Cảnh tương tác: laptop khoảng 75% chiều ngang, điện thoại khoảng 25%; phóng to khi nội dung khó đọc.
+- Tắt thông báo cá nhân, kiểm tra âm thanh, không cần webcam hay hiệu ứng chuyển cảnh phức tạp.
+- Khi chuyển giữa hai thiết bị, hiển thị thao tác làm mới dữ liệu nếu cần; không tuyên bố đồng bộ real-time nếu hệ thống chưa hỗ trợ.
 
-> “Hệ thống chỉ tính khách `Đang tập` có số ngày từ lần tương tác cuối >= 7. Anh Lê Văn Cường vắng 7 ngày nên có trong danh sách; chị Dung vắng 10 ngày nhưng đang `Tạm nghỉ` nên không bị làm phiền. Đây là quy tắc cố định, không dùng AI.”
+## 1. Giới thiệu hệ thống
 
-**Câu chốt:** “Một lần gọi API trả toàn bộ số liệu dashboard, không gọi rời từng thẻ.”
+**00:00–00:25 | Hai thiết bị**
 
-## 3. PT cấu hình lịch làm việc T2–CN và chặn một khung giờ (1:40 – 2:50)
+**Thao tác**
 
-1. Vào **Lịch & Buổi tập** → tab **Lịch làm việc**.
-2. Chỉ 7 dòng **T2 → CN**, bật/tắt từng ngày, 7 khung giờ chuẩn:
-   `06:30–07:30`, `07:45–08:45`, `09:00–10:00`, `14:00–15:00`, `16:00–17:00`, `18:00–19:00`, `19:30–20:30`.
-3. Bật **T2–T7**, để **CN nghỉ**; bấm **Lưu thay đổi**, chờ nhãn `Đã lưu`.
-4. Ở form **Chặn giờ**, chọn ngày **mai**, chọn khung `18:00 - 19:00`, nhập lý do “PT họp đột xuất”, bấm **Chặn giờ**.
+1. Hiển thị giao diện đăng nhập trên laptop và điện thoại.
+2. Giới thiệu tên đề tài và hai vai trò.
 
-**Lời nói:**
+**Lời thuyết minh**
 
-> “Lịch làm việc và các khung bị chặn là nguồn dữ liệu duy nhất. Học viên không tự thấy khung trống bằng cách đoán, mà hỏi đúng Availability Engine của backend.”
+> Xin chào thầy cô. Sau đây, em xin trình bày sản phẩm PT Manager CRM, hệ thống hỗ trợ huấn luyện viên cá nhân quản lý học viên, lịch tập, tương tác và theo dõi tiến độ tập luyện.
+>
+> Hệ thống phục vụ hai vai trò là PT và học viên. Trong video này, giao diện PT được sử dụng trên máy tính, còn học viên sử dụng ứng dụng trên điện thoại.
 
-**Nếu UI đang ở tab Lịch tập:** bấm **Chặn giờ** trên thanh hành động trên cùng để mở form tương đương.
+## 2. Đăng nhập và tổng quan hệ thống
 
-## 4. Chuyển sang Học viên — gói tập, InBody, khung trống, đổi lịch, Zalo OA (2:50 – 4:30)
+**00:25–01:00 | Hai thiết bị | UC-01**
 
-Đăng xuất PT hoặc dùng cửa sổ ẩn danh thứ hai, đăng nhập `0901 234 567` / `123456`.
+**Thao tác**
 
-### 4.1. Tab Tổng quan (20 giây)
+1. Đăng nhập tài khoản PT trên laptop.
+2. Đăng nhập tài khoản học viên trên điện thoại.
+3. Hiển thị sự khác nhau giữa hai giao diện.
+4. Quay lại Dashboard của PT, chỉ các số liệu tổng quan và cảnh báo.
 
-- Chỉ thẻ tiến độ gói: **8/24**, còn **16 buổi**, thanh tiến độ xanh.
-- Chỉ buổi tập kế tiếp và trạng thái tin Zalo gần nhất.
+**Lời thuyết minh**
 
-**Lời nói:** “Học viên tự thấy số buổi còn lại, không phải nhắn hỏi PT.”
+> Sau khi đăng nhập, hệ thống xác định vai trò và cung cấp giao diện tương ứng cho từng người dùng.
+>
+> PT có thể theo dõi tổng quan tình trạng học viên, lịch tập, các yêu cầu đổi lịch và những học viên cần được chăm sóc. Trong khi đó, học viên chỉ có quyền truy cập thông tin cá nhân của mình.
 
-### 4.2. Tab InBody (20 giây)
+**Kết quả cần thể hiện:** Đăng nhập thành công, hiển thị đúng giao diện tương ứng với từng vai trò.
 
-- Chỉ lần đo mới nhất **74.2 kg – 22.8% mỡ** và badge chênh lệch so với lần trước **75.6 kg – 24.2% mỡ**:
-  - Cân nặng **-1.4 kg**
-  - Tỷ lệ mỡ **-1.4%**
-- Nói: “Chỉ đọc; học viên không sửa được số đo.”
+## 3. Quản lý học viên
 
-### 4.3. Tab Lịch tập — kiểm tra khung giờ (40 giây)
+**01:00–01:50 | Laptop | UC-02**
 
-1. Mở **Xin đổi lịch**.
-2. Chọn **Ngày mai** trên dải 7 ngày.
-3. Chỉ trạng thái các khung:
-   - Khung `18:00 - 19:00` hiện **PT đã chặn giờ** (vừa chặn ở bước 3).
-   - Khung đã có người đặt chỉ hiện **Đã có lịch**, **không hiện tên** học viên khác.
-   - Khung trống hiện **Ca trống**.
-4. Chọn một khung trống (ví dụ `09:00 - 10:00`), nhập lý do “Em bận lịch học”, bấm gửi yêu cầu.
-5. Chỉ thẻ yêu cầu mới ở trạng thái **PENDING**.
+**Thao tác**
 
-**Lời nói:**
+1. Truy cập mục Học viên, tìm kiếm Nguyễn Văn An và mở hồ sơ chi tiết.
+2. Thêm học viên mới Trần Minh Đức bằng dữ liệu giả lập.
+3. Chỉnh sửa một thông tin của học viên vừa tạo và lưu.
+4. Lưu trữ học viên, mở danh sách lưu trữ và khôi phục hồ sơ.
 
-> “Đây là cách ly dữ liệu: học viên chỉ thấy trạng thái khung, không thấy danh tính người khác. Yêu cầu gửi lên server và server kiểm tra lại một lần nữa trước khi ghi.”
+**Lời thuyết minh**
 
-### 4.4. Gửi tin Zalo OA mô phỏng (30 giây)
+> PT có thể quản lý tập trung hồ sơ học viên, bao gồm thông tin cá nhân, trạng thái tập luyện và tiến độ sử dụng gói tập.
+>
+> Hệ thống hỗ trợ thêm mới, chỉnh sửa, tìm kiếm, lưu trữ và khôi phục hồ sơ. Cơ chế lưu trữ giúp PT ngừng quản lý một học viên mà vẫn bảo toàn dữ liệu lịch sử khi cần tra cứu lại.
 
-1. Bấm nút tròn **Nhắn tin** nhô lên ở **giữa thanh điều hướng dưới cùng**.
-2. Chọn gợi ý hoặc nhập: “PT ơi mai em bận, PT xem giúp em lịch mới nhé”.
-3. Bấm **Gửi tới PT**; chỉ banner xanh và trạng thái **Đang chờ PT tiếp nhận**.
+**Kết quả cần thể hiện:** Hồ sơ vừa tạo xuất hiện; thông tin đã sửa được lưu; hồ sơ được lưu trữ và khôi phục đúng.
 
-**Lời nói:**
+## 4. Quản lý lịch làm việc và đặt lịch tập
 
-> “Đây là luồng Zalo OA **mô phỏng một chiều**: tin nhắn được ghi thẳng vào CRM của PT, bật cờ chưa đọc và tạo lịch sử tương tác. Đồ án không gửi qua hạ tầng Zalo thật vì Zalo OA chính thức yêu cầu doanh nghiệp đã xác thực, mã số thuế, tên miền và phí xác thực — nằm ngoài phạm vi sinh viên.”
+**01:50–02:50 | Laptop | UC-03**
 
-## 5. Quay lại PT — duyệt đổi lịch trong transaction, xem Zalo và lịch sử (4:30 – 5:50)
+**Thao tác**
 
-1. Đăng nhập lại PT `0900000000` / `123456`.
-2. Dashboard hiện banner **“Có 1 yêu cầu đổi lịch mới”** và số khách chờ Zalo tăng.
-3. Vào **Lịch & Buổi tập** → thẻ yêu cầu PENDING:
-   - Tên học viên, khung hiện tại → khung mong muốn, lý do.
-4. Bấm **Duyệt đổi lịch**.
-5. Chỉ kết quả:
-   - Buổi tập đã chuyển sang ngày/giờ mới, trạng thái `Sắp tới`.
-   - Yêu cầu chuyển `APPROVED`.
-   - Cờ Zalo của học viên tắt, tin cuối “PT đã duyệt đổi lịch…”.
-   - Một dòng mới trong **lịch sử tương tác**.
-6. Mở **Quản lý học viên → Nguyễn Văn An** để chỉ timeline tương tác và trạng thái Zalo.
+1. Truy cập Lịch tập và mở cấu hình lịch làm việc.
+2. Hiển thị ngày và khung giờ làm việc của PT.
+3. Chặn một khung giờ với lý do bận việc cá nhân.
+4. Quay lại lịch tập, chỉ các khung giờ trống, đã đặt và bị chặn.
+5. Chọn một khung giờ trống và đặt buổi tập cho Nguyễn Văn An.
+6. Kiểm tra buổi tập vừa tạo trên lịch.
 
-**Lời nói:**
+**Lời thuyết minh**
 
-> “Duyệt chạy trong một transaction: kiểm tra lại khung giờ, dời buổi, chốt yêu cầu, đồng bộ Zalo và ghi InteractionLog. Nếu khung vừa bị người khác đặt, server trả 409 và yêu cầu vẫn PENDING — không có chuyện đặt trùng.”
+> PT có thể thiết lập lịch làm việc và chủ động chặn những khung giờ không thể nhận học viên.
+>
+> Dựa trên lịch làm việc, các buổi tập đã được đặt và những khung giờ bị chặn, hệ thống xác định các khung giờ còn khả dụng.
+>
+> Khi tạo buổi tập, PT lựa chọn học viên và khung giờ phù hợp. Hệ thống kiểm tra tính hợp lệ của lịch trước khi lưu, hạn chế xảy ra tình trạng đặt trùng lịch.
 
-**Phương án trình diễn 409 (nếu còn thời gian):**
+**Kết quả cần thể hiện:** Buổi tập được tạo thành công; khung giờ vừa đặt không còn khả dụng.
 
-- Trước khi duyệt, PT chặn đúng khung mà Học viên xin → bấm Duyệt → hiện lỗi 409.
-- Mở lại khung → Duyệt lại thành công.
-- Chỉ đây là kiểm tra phía server, không chỉ ẩn nút trên giao diện.
+## 5. Học viên tra cứu lịch tập
 
-## 6. Kết luận và số liệu (5:50 – 6:30)
+**02:50–03:20 | Điện thoại | UC-04**
 
-**Lời nói:**
+**Thao tác**
 
-> “Hệ thống đã chạy end-to-end hai vai trò, có phân quyền JWT và cách ly dữ liệu. Bộ test tự động hiện có **71 test, 71 đạt**, chạy trên mã backend đã build; build backend và frontend đều qua. Bảng số G2 và minh chứng nằm trong `experiments/results/` và `evidence/week-11/logs/`. Hạn chế đã nêu rõ: Zalo OA mô phỏng một chiều, chưa có push real-time, `sessionDate` chưa cập nhật khi duyệt đổi lịch tuy giao diện đã nhóm theo `dateLabel`.”
+1. Mở cổng học viên Nguyễn Văn An, cập nhật dữ liệu nếu cần.
+2. Hiển thị tiến độ gói tập.
+3. Truy cập lịch tập cá nhân.
+4. Chỉ vào buổi tập vừa được PT tạo ở cảnh 4.
 
-## 7. Phương án dự phòng khi mạng/tunnel lỗi
+**Lời thuyết minh**
 
-| Tình huống | Xử lý trong 30 giây | Câu nói |
-|---|---|---|
-| Tunnel Cloudflare chết | Đổi `VITE_API_URL` trong `src/my-app/.env` sang `http://localhost:4000/api`, chạy lại `npm run start`; backend local vẫn sống | “Em chuyển sang backend local, dữ liệu và luồng không đổi.” |
-| Backend/Neon mất kết nối | Mở video demo dự phòng đã quay sẵn, tua đến đúng 5 cảnh | “Em phát bản ghi để không mất thời gian của hội đồng.” |
-| Zalo Simulator lỗi | Mở bản web ở `localhost:3000`, iframe 390px | “Giao diện và API giống hệt bản trong Zalo.” |
-| Mất điện/treo máy | Dùng ảnh chụp 4 màn hình: Dashboard PT, Lịch làm việc, Cổng Học viên, Duyệt yêu cầu | “Em trình bày bằng ảnh chụp và log test đã lưu.” |
-| Hết giờ | Bỏ bước 4.2 InBody và phương án 409; giữ đúng vòng PT → Học viên → PT | “Em xin phép tóm tắt phần còn lại bằng bảng số.” |
+> Sau khi PT đặt lịch, học viên có thể truy cập ứng dụng để kiểm tra lịch tập cá nhân, thời gian buổi tập tiếp theo và số buổi còn lại trong gói tập.
+>
+> Nhờ đó, học viên có thể chủ động tra cứu thông tin mà không cần thường xuyên nhắn tin hỏi PT.
 
-**Checklist bản dự phòng cần có trong thư mục `defense/` (thủ công):**
+**Kết quả cần thể hiện:** Buổi tập được tạo trên laptop xuất hiện đúng trong lịch cá nhân trên điện thoại.
 
-- [ ] Video demo 5–7 phút, quay đúng 5 cảnh ở mục 2–5.
-- [ ] Ảnh chụp: Dashboard PT có cảnh báo vắng, tab Lịch làm việc, Cổng Học viên (khung bị chặn + “Đã có lịch”), màn hình duyệt yêu cầu.
-- [ ] Một ảnh chụp log `evidence/week-11/logs/test-run.log` hoặc bảng `experiments/results/metrics_summary.md`.
+## 6. Học viên gửi yêu cầu đổi lịch
 
-## 8. Câu hỏi hội đồng có thể hỏi nhanh
+**03:20–04:10 | Điện thoại | UC-06 (phần gửi yêu cầu)**
 
-| Câu hỏi | Trả lời ngắn |
-|---|---|
-| Vì sao không có Zalo OA thật? | Cần pháp nhân doanh nghiệp, xác thực OA, tên miền, phí và duyệt mẫu tin; đồ án mô phỏng 1 chiều và ghi rõ trong `docs/proposal-compliance.md`. |
-| Làm sao chắc học viên không xem dữ liệu người khác? | `clientId` lấy từ JWT, mọi truy vấn lọc theo `clientId`; yêu cầu đổi lịch của người khác trả 404; khung đã đặt che tên. |
-| Hai PT đặt cùng giờ thì sao? | Backend kiểm tra lại bằng `assertSlotBookable` trong transaction; xung đột trả 409, không ghi đè. |
-| Sao biết test thật? | Log TAP `evidence/week-11/logs/test-run.log`, chạy `node --test` trên `src/backend/dist`; bảng số sinh lại bằng `python scripts/reproduce_results.py`. |
-| Điểm mạnh so với quản lý bằng Zalo? | Một nguồn dữ liệu tập trung; học viên tự thấy gói/khung trống/InBody; PT thấy cảnh báo vắng và lịch sử tương tác; đổi lịch có kiểm tra trùng. |
+**Thao tác**
+
+1. Chọn buổi tập sắp tới, mở chức năng yêu cầu đổi lịch.
+2. Chọn ngày tập mới, chỉ các trạng thái khung giờ trống, đã có lịch và bị PT chặn.
+3. Chọn một khung giờ khả dụng.
+4. Nhập lý do: "Em có lịch học đột xuất nên muốn đổi sang khung giờ mới."
+5. Gửi yêu cầu, hiển thị trạng thái Chờ PT duyệt.
+
+**Lời thuyết minh**
+
+> Khi không thể tham gia buổi tập theo lịch đã đặt, học viên có thể gửi yêu cầu đổi lịch ngay trong ứng dụng.
+>
+> Hệ thống cung cấp các khung giờ dựa trên lịch làm việc thực tế của PT, giúp học viên lựa chọn thời gian phù hợp ngay từ đầu.
+>
+> Học viên chỉ nhìn thấy trạng thái khả dụng của khung giờ mà không được xem thông tin cá nhân của các học viên khác.
+>
+> Sau khi gửi, yêu cầu được chuyển sang trạng thái chờ PT duyệt.
+
+**Kết quả cần thể hiện:** Yêu cầu được gửi thành công, lịch cũ chưa thay đổi khi yêu cầu còn chờ duyệt.
+
+## 7. PT tiếp nhận và duyệt yêu cầu đổi lịch
+
+**04:10–05:05 | Hai thiết bị | UC-06 (phần duyệt yêu cầu)**
+
+**Thao tác**
+
+1. Quay lại giao diện PT, cập nhật dữ liệu nếu cần.
+2. Hiển thị cảnh báo yêu cầu đổi lịch mới và mở chi tiết.
+3. Chỉ lịch cũ, lịch đề xuất và lý do đổi lịch.
+4. Nhập ghi chú phản hồi và duyệt yêu cầu.
+5. Kiểm tra buổi tập chuyển sang khung giờ mới, khung giờ cũ được giải phóng.
+6. Chuyển sang điện thoại, cập nhật dữ liệu và kiểm tra lịch tập mới cùng kết quả yêu cầu.
+7. Xem lịch sử xử lý yêu cầu.
+
+**Lời thuyết minh**
+
+> PT tiếp nhận yêu cầu đổi lịch và có thể xem đầy đủ thông tin về buổi tập hiện tại, khung giờ đề xuất và lý do của học viên.
+>
+> Khi PT phê duyệt, hệ thống kiểm tra lại tính khả dụng của khung giờ mới trước khi cập nhật lịch tập. Nếu hợp lệ, buổi tập được chuyển sang khung giờ mới, khung giờ cũ được giải phóng và lịch sử xử lý yêu cầu được lưu lại.
+>
+> Học viên có thể truy cập ứng dụng để kiểm tra kết quả và lịch tập đã được cập nhật.
+
+**Kết quả cần thể hiện:** Yêu cầu được duyệt, lịch hai bên khớp nhau, không tồn tại hai buổi tập do thao tác đổi lịch.
+
+**Tình huống bổ sung (nếu còn thời gian):** Sau khi học viên gửi yêu cầu, PT chặn khung giờ đề xuất trước khi duyệt. Thử duyệt để hiển thị thông báo xung đột; kiểm tra lịch cũ không bị thay đổi. Mở lại khung giờ và duyệt thành công nếu yêu cầu vẫn còn hiệu lực. Chỉ diễn tình huống này sau khi chạy thử đúng quy tắc nghiệp vụ của phiên bản hiện tại.
+
+## 8. Hoàn thành buổi tập
+
+**05:05–05:40 | Hai thiết bị | UC-05**
+
+**Thao tác**
+
+1. PT mở một buổi tập đã kết thúc nhưng chưa hoàn thành.
+2. Chọn Hoàn thành buổi tập và xác nhận nếu có hộp thoại.
+3. Kiểm tra trạng thái buổi tập và tiến độ gói tập trong hồ sơ.
+4. Kiểm tra thông tin tương ứng trên điện thoại sau khi cập nhật dữ liệu.
+
+**Lời thuyết minh**
+
+> Sau khi buổi tập kết thúc, PT có thể xác nhận hoàn thành buổi tập.
+>
+> Hệ thống cập nhật trạng thái buổi tập và tiến độ sử dụng gói tập của học viên. Học viên có thể theo dõi số buổi đã hoàn thành và số buổi còn lại ngay trên ứng dụng.
+
+**Kết quả cần thể hiện:** Trạng thái buổi tập và tiến độ gói tập được cập nhật đúng.
+
+## 9. Quản lý liên hệ với học viên
+
+**05:40–06:30 | Hai thiết bị | UC-07**
+
+**Thao tác**
+
+1. Học viên mở chức năng liên hệ.
+2. Chọn mẫu có sẵn hoặc nhập: "PT ơi, em muốn trao đổi thêm về kế hoạch tập luyện tuần tới."
+3. Gửi yêu cầu, chỉ trạng thái Đang chờ PT tiếp nhận.
+4. Chuyển sang laptop, hiển thị cảnh báo và danh sách học viên đang chờ liên hệ.
+5. Mở chi tiết và thực hiện thao tác tiếp nhận theo giao diện hiện tại.
+6. Kiểm tra lịch sử tương tác.
+
+**Lời thuyết minh**
+
+> Ngoài việc quản lý lịch tập, hệ thống hỗ trợ PT quản lý các yêu cầu liên hệ từ học viên.
+>
+> Khi học viên gửi yêu cầu, hệ thống ghi nhận nội dung, cập nhật trạng thái chờ tiếp nhận và hiển thị cảnh báo cho PT.
+>
+> PT có thể theo dõi tập trung những học viên cần phản hồi, hạn chế bỏ sót yêu cầu trong quá trình quản lý nhiều học viên.
+>
+> Trong phạm vi đồ án hiện tại, luồng tiếp nhận yêu cầu liên hệ được xử lý trong hệ thống CRM và chưa tích hợp gửi tin nhắn qua hạ tầng Zalo OA chính thức.
+
+**Kết quả cần thể hiện:** Yêu cầu của học viên xuất hiện trong danh sách chờ của PT, có lịch sử tương tác tương ứng.
+
+## 10. Theo dõi tiến độ tập luyện và InBody
+
+**06:30–07:20 | Hai thiết bị | UC-08 và chức năng InBody**
+
+**Thao tác**
+
+1. PT mở mục InBody và chọn Nguyễn Văn An.
+2. Hiển thị lịch sử các lần đo.
+3. Thêm bản ghi InBody mới bằng dữ liệu giả lập hợp lệ.
+4. Hiển thị sự thay đổi chỉ số giữa các lần đo.
+5. Chuyển sang điện thoại, mở mục theo dõi tiến độ và kiểm tra bản ghi vừa được cập nhật.
+
+**Lời thuyết minh**
+
+> Hệ thống hỗ trợ PT lưu trữ và tra cứu các chỉ số InBody qua từng lần đo, giúp theo dõi sự thay đổi về thể trạng của học viên trong quá trình tập luyện.
+>
+> Sau khi PT cập nhật kết quả đo mới, học viên có thể chủ động theo dõi tiến độ của mình trên ứng dụng.
+
+**Kết quả cần thể hiện:** Bản ghi vừa thêm xuất hiện trong lịch sử InBody của đúng học viên.
+
+## 11. Tổng quan và minh chứng kiểm thử
+
+**07:20–08:00 | Laptop | UC-08**
+
+**Thao tác**
+
+1. Quay lại Dashboard PT, hiển thị các số liệu và cảnh báo sau khi thực hiện các nghiệp vụ.
+2. Mở lịch sử tương tác của Nguyễn Văn An.
+3. Hiển thị ngắn gọn log kiểm thử và kết quả tuần 12 trong `evidence/week-12/`.
+
+**Lời thuyết minh**
+
+> Sau khi thực hiện các nghiệp vụ, thông tin học viên, lịch tập, tiến độ và lịch sử tương tác được quản lý tập trung trong hệ thống.
+>
+> Sản phẩm sử dụng React cho giao diện, NestJS cho backend và PostgreSQL để lưu trữ dữ liệu.
+>
+> Theo kết quả kiểm thử tuần 12, hệ thống đã thực hiện 316 trường hợp kiểm thử tự động và cả 316 trường hợp đều đạt.
+
+**Lưu ý:** Số liệu 316/316 là kết quả tuần 12 đã được báo cáo; kiểm tra log và phiên bản mã nguồn đang quay trước khi sử dụng câu thuyết minh. Video minh chứng các luồng nghiệp vụ đã trình diễn, không thay thế toàn bộ bằng chứng kiểm thử hoặc chứng minh hệ thống không còn lỗi.
+
+## 12. Kết luận
+
+**08:00–08:25 | Hai thiết bị**
+
+**Lời thuyết minh**
+
+> Qua phần demo, hệ thống đã thể hiện quy trình quản lý học viên, quản lý lịch tập, xử lý yêu cầu đổi lịch, quản lý tương tác và theo dõi tiến độ tập luyện giữa hai vai trò PT và học viên.
+>
+> Giải pháp hướng tới việc giảm các thao tác quản lý thủ công, tập trung dữ liệu và hỗ trợ PT quản lý nhiều học viên hiệu quả hơn.
+>
+> Em xin kết thúc phần trình diễn sản phẩm.
+
+## 13. Ma trận đối chiếu Use Case
+
+| Use Case | Cảnh minh chứng |
+| --- | --- |
+| UC-01: Đăng nhập hệ thống | 2 |
+| UC-02: Quản lý học viên | 3 |
+| UC-03: PT xem lịch trống và đặt buổi tập | 4 |
+| UC-04: Học viên xem lịch tập cá nhân | 5 |
+| UC-05: PT đánh dấu hoàn thành buổi tập | 8 |
+| UC-06: Duyệt yêu cầu đổi lịch | 6, 7 |
+| UC-07: Học viên gửi yêu cầu liên hệ | 9 |
+| UC-08: PT xem thống kê, nhật ký | 2, 10, 11 |
+
+## 14. Checklist trước khi quay
+
+- [ ] Backend và cơ sở dữ liệu kết nối thành công.
+- [ ] Cloudflare Tunnel/API từ điện thoại hoạt động (nếu sử dụng).
+- [ ] Mini App trên điện thoại thật hoạt động hoặc đã chuẩn bị bản web dự phòng.
+- [ ] Hai vai trò đăng nhập thành công và dùng chung backend.
+- [ ] Dữ liệu giả lập, khung giờ và bản ghi InBody được chuẩn bị.
+- [ ] Có một buổi đã kết thúc chưa hoàn thành và một buổi sắp tới có thể đổi lịch.
+- [ ] Kiểm tra luồng đổi lịch, tiếp nhận liên hệ và đồng bộ dữ liệu sau khi làm mới.
+- [ ] Kiểm tra log test thực tế, cập nhật số liệu thuyết minh nếu thay đổi.
+- [ ] Tắt thông báo cá nhân, kiểm tra âm thanh và độ phân giải.
+- [ ] Chạy thử kịch bản từ đầu đến cuối.
+
+## 15. Minh chứng nộp tuần 12
+
+Cấu trúc đề xuất:
+
+```text
+defense/
+└── demo-script.md
+evidence/
+└── week-12/
+    └── demo/
+        ├── demo-video.mp4
+        └── README.md
+```
+
+- README gốc hướng dẫn chạy lại hệ thống.
+- README trong thư mục demo ghi phiên bản/commit thực tế, ngày quay, thiết bị/môi trường, thời lượng, danh sách cảnh và đường dẫn video nếu lưu bên ngoài.
+- Nếu video dung lượng lớn, lưu ở Drive/YouTube không công khai và khai báo minh chứng `demo_video` theo đúng schema/manifest của hệ thống chấm tiến độ; kiểm tra giáo viên có quyền xem. Không đưa video lớn lên Git nếu không phù hợp.
+- Dùng cùng video cho minh chứng end-to-end và video dự phòng nếu hệ thống kiểm tra chấp nhận.
+- Kiểm tra lại công cụ validate báo cáo và minh chứng của repository trước khi nộp.
+
+## 16. Phương án dự phòng khi bảo vệ
+
+| Tình huống | Xử lý |
+| --- | --- |
+| Điện thoại hoặc Mini App không truy cập được | Chuyển sang hai phiên web độc lập, nói rõ đang dùng giao diện web dự phòng |
+| Tunnel lỗi | Sử dụng bản web kết nối API local đã chuẩn bị, nếu backend và DB vẫn hoạt động |
+| Backend hoặc cơ sở dữ liệu mất kết nối | Phát video đã quay sẵn trên máy, không phụ thuộc vào mạng |
+| Hết thời gian thuyết trình | Ưu tiên cảnh 4–7: đặt lịch, học viên tra cứu, gửi yêu cầu, PT duyệt và học viên xem kết quả |
+| Máy chiếu hoặc video gặp lỗi | Dùng ảnh chụp các trạng thái trước/sau và log kiểm thử đã lưu |
+
+**Trọng tâm khi bảo vệ:** PT đặt lịch → học viên tra cứu → chọn khung giờ phù hợp → gửi yêu cầu đổi lịch → PT duyệt → hệ thống kiểm tra điều kiện nghiệp vụ → hai bên kiểm tra kết quả. Đây là luồng quan trọng nhất, cần trình diễn liền mạch và để người xem thấy rõ trạng thái trước và sau khi xử lý.

@@ -203,7 +203,7 @@ function ClientPortalShell() {
         <button
           type="button"
           onClick={openZaloMessagePanel}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-bold text-white text-center active:bg-blue-700"
+          className="app-btn app-btn--primary app-btn--sm mt-3 w-full"
         >
           <ClientTabIcon name="chat" />
           Nhắn tin cho PT
@@ -213,7 +213,7 @@ function ClientPortalShell() {
           <button
             type="button"
             onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-3 py-2.5 text-sm font-bold text-red-600"
+            className="app-btn app-btn--danger-soft app-btn--sm w-full"
           >
             Đăng xuất
           </button>

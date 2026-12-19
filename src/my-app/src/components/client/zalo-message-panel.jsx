@@ -75,13 +75,13 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 h-8 px-3 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-bold flex items-center justify-center text-center"
+            className="app-btn app-btn--secondary app-btn--sm shrink-0"
           >
             Đóng
           </button>
         </div>
 
-        <div className="p-4 space-y-3">
+        <div className="px-4 pt-4 space-y-3 app-safe-bottom-pad">
           {/* Ghi chú phạm vi đồ án: giải thích luồng mô phỏng Webhook */}
           <div className="bg-slate-50 border border-blue-200 rounded-xl p-3 text-[11px] leading-relaxed text-slate-600">
             <span className="font-bold text-slate-700">
@@ -101,10 +101,10 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
                   Tin nhắn gần nhất
                 </p>
                 <span
-                  className={`shrink-0 inline-flex items-center justify-center text-center px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                  className={`shrink-0 app-badge ${
                     isWaitingForPt
-                      ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      ? "app-badge--warning"
+                      : "app-badge--success"
                   }`}
                 >
                   {isWaitingForPt ? "Đang chờ PT tiếp nhận" : "PT đã tiếp nhận"}
@@ -132,7 +132,7 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
                   key={sample}
                   type="button"
                   onClick={() => setMessageText(sample)}
-                  className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 flex items-center justify-center text-center"
+                  className="min-h-[36px] rounded-full border border-slate-300 bg-white px-3 py-1.5 text-left text-[11px] font-semibold text-slate-700"
                 >
                   {sample}
                 </button>
@@ -142,28 +142,30 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
 
           {/* Ô soạn tin nhắn tự do */}
           <div>
-            <p className="text-[11px] font-bold text-slate-600 mb-1.5">
+            <label
+              htmlFor="client-zalo-message"
+              className="app-label"
+            >
               Nội dung tin nhắn
-            </p>
+            </label>
             <textarea
+              id="client-zalo-message"
               value={messageText}
               onChange={(event) => setMessageText(event.target.value)}
               rows={3}
               placeholder="Nhập tin nhắn gửi PT..."
-              className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="app-textarea resize-none"
             />
           </div>
 
           {/* Thông báo gửi thành công */}
           {notice && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold rounded-xl p-2.5 text-center">
-              {notice}
-            </div>
+            <div className="app-alert app-alert--success">{notice}</div>
           )}
 
           {/* Thông báo lỗi khi gửi */}
           {errorText && (
-            <p className="text-[11px] text-red-600 font-medium text-center">
+            <p className="app-alert app-alert--danger py-2">
               {errorText}
             </p>
           )}
@@ -173,11 +175,7 @@ export default function ClientZaloMessagePanel({ open, onClose }) {
             type="button"
             onClick={handleSend}
             disabled={!messageText.trim() || isSubmitting}
-            className={`w-full h-11 rounded-xl text-sm font-bold text-white flex items-center justify-center text-center ${
-              !messageText.trim() || isSubmitting
-                ? "bg-blue-300"
-                : "bg-blue-600 active:bg-blue-700"
-            }`}
+            className="app-btn app-btn--primary app-btn--block"
           >
             {isSubmitting ? "Đang gửi..." : "Gửi tới PT"}
           </button>

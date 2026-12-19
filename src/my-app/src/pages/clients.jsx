@@ -1,4 +1,4 @@
-import { Page, Text, Button, Avatar, useNavigate } from "zmp-ui";
+import { Page, Text, useNavigate } from "zmp-ui";
 import React, { useState, useEffect, useRef } from "react";
 import { BackButton, SearchIcon } from "../components/icons";
 import {
@@ -18,6 +18,7 @@ import {
   normalizeSessionStatus,
   SESSION_STATUS,
 } from "../utils/sessionStatus";
+import { getSlotTone } from "../utils/reschedule";
 
 // ============================================
 // Dữ liệu học viên nằm trong src/context/AppContext.jsx
@@ -27,13 +28,13 @@ import {
 
 // ----- (1) HÀM HỖ TRỢ -----
 
-// Màu badge theo trạng thái học viên
+// Badge theo trạng thái học viên (dùng class design system)
 function getStatusBadge(status) {
   switch (status) {
-    case "Đang tập": return { variant: "success", text: "Đang tập" };
-    case "Tạm nghỉ": return { variant: "warning", text: "Tạm nghỉ" };
-    case "Hết hạn": return { variant: "danger", text: "Hết hạn" };
-    default: return { variant: "default", text: status };
+    case "Đang tập": return { className: "app-badge app-badge--success", text: "Đang tập" };
+    case "Tạm nghỉ": return { className: "app-badge app-badge--warning", text: "Tạm nghỉ" };
+    case "Hết hạn": return { className: "app-badge app-badge--danger", text: "Hết hạn" };
+    default: return { className: "app-badge app-badge--neutral", text: status };
   }
 }
 
@@ -71,27 +72,27 @@ function pillClasses(type, inactiveDays) {
 function getInteractionKindBadge(log) {
   const eventType = log?.eventType;
   if (eventType === "NOTE_CREATED") {
-    return { label: "Ghi chú nội bộ", className: "bg-slate-100 text-slate-700 border-slate-200" };
+    return { label: "Ghi chú nội bộ", className: "app-badge app-badge--neutral" };
   }
   if (eventType === "CONTACT_SENT") {
-    return { label: "Yêu cầu liên hệ", className: "bg-blue-50 text-blue-700 border-blue-200" };
+    return { label: "Yêu cầu liên hệ", className: "app-badge app-badge--info" };
   }
   if (eventType === "CONTACT_CONFIRMED") {
-    return { label: "Đã xác nhận liên hệ", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+    return { label: "Đã xác nhận liên hệ", className: "app-badge app-badge--success" };
   }
   if (eventType === "SESSION_COMPLETED") {
-    return { label: "Hoàn thành buổi tập", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+    return { label: "Hoàn thành buổi tập", className: "app-badge app-badge--success" };
   }
   if (eventType === "REMINDER_CONFIRMED") {
-    return { label: "Xác nhận nhắc lịch", className: "bg-indigo-50 text-indigo-700 border-indigo-200" };
+    return { label: "Xác nhận nhắc lịch", className: "app-badge app-badge--purple" };
   }
   if (eventType === "RESCHEDULE_APPROVED") {
-    return { label: "Duyệt đổi lịch", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+    return { label: "Duyệt đổi lịch", className: "app-badge app-badge--success" };
   }
   if (eventType === "RESCHEDULE_REJECTED") {
-    return { label: "Từ chối đổi lịch", className: "bg-red-50 text-red-700 border-red-200" };
+    return { label: "Từ chối đổi lịch", className: "app-badge app-badge--danger" };
   }
-  return { label: "Chưa phân loại", className: "bg-slate-100 text-slate-600 border-slate-200" };
+  return { label: "Chưa phân loại", className: "app-badge app-badge--neutral" };
 }
 
 // 3 tin nhắn mẫu để bấm nhanh trong bộ giả lập webhook
@@ -225,14 +226,14 @@ function ReschedulePanel({ client, onClose }) {
     <div className="border-t border-slate-200 bg-slate-50 p-3">
       {/* Tiêu đề panel + nút đóng */}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <p className="text-xs font-bold text-slate-800 leading-snug">
+        <p className="text-xs font-bold text-slate-800 leading-snug app-break">
           Chọn khung giờ trống để đổi lịch cho {client.name}
         </p>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 text-[11px] font-semibold flex items-center justify-center text-center"
+            className="app-btn app-btn--secondary app-btn--xs shrink-0"
           >
             Đóng
           </button>
@@ -246,12 +247,9 @@ function ReschedulePanel({ client, onClose }) {
             <button
               key={day}
               type="button"
+              aria-pressed={selectedRescheduleDay === day}
               onClick={() => setSelectedRescheduleDay(day)}
-              className={`flex-1 flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                selectedRescheduleDay === day
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white text-slate-600 border-slate-300"
-              }`}
+              className="app-chip flex-1"
             >
               {day}
             </button>
@@ -265,10 +263,8 @@ function ReschedulePanel({ client, onClose }) {
             setSelectedRescheduleDay(formatDateInputToDisplay(event.target.value));
           }}
           aria-label="Chọn ngày đổi lịch"
-          className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium text-slate-700 bg-white ${
-            isCustomRescheduleDay
-              ? "border-blue-500 ring-2 ring-blue-100"
-              : "border-slate-300"
+          className={`app-input--compact ${
+            isCustomRescheduleDay ? "app-input--active" : ""
           }`}
         />
       </div>
@@ -291,51 +287,52 @@ function ReschedulePanel({ client, onClose }) {
         </p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {slots.map((slot) =>
-            slot.isAvailable ? (
+          {slots.map((slot) => {
+            const tone = getSlotTone(slot);
+            return slot.isAvailable ? (
               <button
                 key={slot.time}
                 type="button"
                 disabled={isSubmittingSlot}
                 onClick={() => handlePickSlot(slot)}
-                className={`bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center ${
+                className={`slot-tile slot-tile--available ${
                   isSubmittingSlot ? "opacity-50 cursor-not-allowed" : ""
                 }`}
               >
-                <span className="font-bold">{slot.time}</span>
-                <span className="text-[10px] mt-0.5">
-                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống - Chạm để chốt"}
+                <span className="slot-tile__time">{slot.time}</span>
+                <span className="slot-tile__meta">
+                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống · Chạm để chốt"}
                 </span>
               </button>
             ) : (
               <div
                 key={slot.time}
-                className="bg-slate-100 border border-slate-200 text-slate-400 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center cursor-not-allowed"
+                className={`slot-tile slot-tile--${tone} cursor-not-allowed`}
               >
-                <span className="font-bold">{slot.time}</span>
-                <span className="text-[10px] mt-0.5">
+                <span className="slot-tile__time">{slot.time}</span>
+                <span className="slot-tile__meta">
                   {formatSlotUnavailable(slot)}
                 </span>
               </div>
-            )
-          )}
+            );
+          })}
         </div>
       )}
 
       {/* Lỗi từ backend khi đổi lịch (khoảng giờ đã kín / mất kết nối) */}
       {rescheduleError && (
-        <div className="mt-3 bg-red-50 border border-red-300 text-red-700 text-[11px] font-semibold rounded-lg p-2.5 text-center">
+        <div className="app-alert app-alert--danger mt-3">
           {rescheduleError}
         </div>
       )}
 
       {/* Banner xác nhận + nút gửi Zalo ngay */}
       {rescheduleNotice && (
-        <div className="mt-3 bg-emerald-50 border border-emerald-300 rounded-lg p-2.5">
+        <div className="app-alert app-alert--success mt-3 text-left">
           <p className="text-[11px] font-semibold text-emerald-800 text-center">
             Đã đổi lịch sang {rescheduleNotice.time} ({rescheduleNotice.day}) &amp; copy tin nhắn xác nhận!
           </p>
-          <p className="text-[11px] text-emerald-700 mt-1 leading-snug">{rescheduleNotice.message}</p>
+          <p className="text-[11px] text-emerald-700 mt-1 leading-snug app-break whitespace-pre-line">{rescheduleNotice.message}</p>
           {/* Thẻ <a> thật: iOS/Zalo WebView luôn mở thẳng cuộc trò chuyện Zalo.
               Chỉ stopPropagation + copy tin nhắn, TUYỆT ĐỐI KHÔNG preventDefault */}
           <a
@@ -350,7 +347,7 @@ function ReschedulePanel({ client, onClose }) {
               }
               contactClientViaZalo(targetClientId, targetPhone);
             }}
-            className="mt-2 w-full py-2 px-3 rounded-lg bg-blue-600 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center text-center no-underline"
+            className="app-btn app-btn--primary app-btn--sm app-btn--block mt-2 no-underline"
           >
             Gửi xác nhận qua Zalo ngay
           </a>
@@ -378,13 +375,13 @@ function ClientRow({
 
   // Ưu tiên trạng thái: yêu cầu liên hệ mới -> vắng lâu -> số buổi còn lại
   let statusText = `Còn ${remainingSessions}/${client.packageTotal} buổi`;
-  let statusClass = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+  let statusClass = "app-badge app-badge--success";
   if (client.hasUnreadZalo === true) {
     statusText = `Chờ liên hệ (#${client.zaloRevision})`;
-    statusClass = "bg-blue-50 text-blue-700 border border-blue-200";
+    statusClass = "app-badge app-badge--info";
   } else if (client.inactiveDays >= 7) {
     statusText = `Vắng ${client.inactiveDays} ngày`;
-    statusClass = "bg-red-50 text-red-700 border border-red-200";
+    statusClass = "app-badge app-badge--danger";
   }
 
   const handleConfirmContact = async (event) => {
@@ -401,70 +398,68 @@ function ClientRow({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 mb-2 overflow-hidden">
+    <div className="bg-white rounded-2xl border border-slate-200 mb-2 overflow-hidden shadow-sm">
       {/* Dòng chính: thông tin học viên + các nút thao tác nhanh */}
       <div
-        className="flex items-center justify-between gap-3 p-3 cursor-pointer"
+        className="p-3 cursor-pointer"
         onClick={() => onClick(client)}
       >
-        {/* Bên trái: tên + mục tiêu, bên dưới là tin nhắn Zalo gần nhất */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-bold text-slate-800 text-sm truncate">{client.name}</span>
-            <span className="text-xs text-slate-500 truncate shrink-0">{client.goal}</span>
+        <div className="flex items-start justify-between gap-2">
+          {/* Bên trái: tên + mục tiêu, bên dưới là tin nhắn Zalo gần nhất */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-bold text-slate-800 text-sm truncate">{client.name}</span>
+              <span className="text-xs text-slate-500 truncate">{client.goal}</span>
+            </div>
+            <p className={`truncate text-xs mt-1 ${client.hasUnreadZalo === true ? "text-blue-700 font-medium" : "text-slate-500"}`}>
+              {client.lastZaloMessage || "Chưa có tin nhắn Zalo"}
+            </p>
           </div>
-          <p className={`truncate text-xs mt-1 ${client.hasUnreadZalo === true ? "text-blue-700 font-medium" : "text-slate-500"}`}>
-            {client.lastZaloMessage || "Chưa có tin nhắn Zalo"}
-          </p>
-        </div>
 
-        {/* Bên phải: badge trạng thái + nút đổi lịch nhanh + nút mở Zalo */}
-        <div className="shrink-0 flex flex-col items-end justify-center gap-1">
-          <span className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusClass}`}>
+          {/* Badge trạng thái ưu tiên */}
+          <span className={`${statusClass} shrink-0`}>
             {statusText}
           </span>
-          <div className="flex items-center gap-1.5">
-            {/* Nút mở/đóng panel chọn khung giờ trống ngay trong thẻ */}
+        </div>
+
+        {/* Hàng thao tác riêng để không bị tràn ngang trên màn hình 320px */}
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {/* Nút mở/đóng panel chọn khung giờ trống ngay trong thẻ */}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleReschedule(client.id);
+            }}
+            className="app-btn app-btn--soft app-btn--sm flex-1"
+          >
+            Đổi lịch nhanh
+          </button>
+          {/* Thẻ <a> thật để iOS/Zalo WebView mở link ngay khi chạm.
+              Chỉ stopPropagation, KHÔNG gọi e.preventDefault() để link luôn hoạt động */}
+          <a
+            href={"https://zalo.me/" + cleanPhone}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => {
+              // Chỉ mở Zalo, không tự động xác nhận liên hệ
+              event.stopPropagation();
+              onContactZalo(client.id, client.phone);
+            }}
+            className="app-btn app-btn--primary app-btn--sm flex-1 no-underline"
+          >
+            Mở Zalo
+          </a>
+          {client.hasUnreadZalo === true && (
             <button
               type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                onToggleReschedule(client.id);
-              }}
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-semibold flex items-center justify-center text-center"
+              disabled={isConfirming}
+              onClick={handleConfirmContact}
+              className="app-btn app-btn--success-soft app-btn--sm flex-1"
             >
-              Đổi lịch nhanh
+              {isConfirming ? "Đang xác nhận..." : "Đã liên hệ"}
             </button>
-            {/* Thẻ <a> thật để iOS/Zalo WebView mở link ngay khi chạm.
-                Chỉ stopPropagation, KHÔNG gọi e.preventDefault() để link luôn hoạt động */}
-            <a
-              href={"https://zalo.me/" + cleanPhone}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(event) => {
-                // Chỉ mở Zalo, không tự động xác nhận liên hệ
-                event.stopPropagation();
-                onContactZalo(client.id, client.phone);
-              }}
-              className="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center justify-center text-center"
-            >
-              Mở Zalo
-            </a>
-            {client.hasUnreadZalo === true && (
-              <button
-                type="button"
-                disabled={isConfirming}
-                onClick={handleConfirmContact}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
-                  isConfirming
-                    ? "bg-emerald-50 text-emerald-300 border-emerald-200"
-                    : "bg-emerald-50 text-emerald-700 border-emerald-300"
-                }`}
-              >
-                {isConfirming ? "Đang xác nhận..." : "Đã liên hệ"}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
@@ -559,58 +554,58 @@ export function ClientAddView() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Header nền trắng đặc, sticky từ mép trên để chặn nội dung lọt qua tai thỏ */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full flex items-center gap-3 px-3 sm:px-4 md:px-8 pb-3 pr-24"
-        style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-      >
-        <BackButton onClick={() => navigate(-1)} />
-        <div className="flex-1 min-w-0">
-          <Text.Title size="large" className="font-bold text-gray-900 truncate">Thêm học viên mới</Text.Title>
-          <Text className="text-sm text-gray-500">Điền thông tin cơ bản của học viên</Text>
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: chừa safe-area trên + capsule phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
+          <BackButton onClick={() => navigate(-1)} />
+          <div className="flex-1 min-w-0">
+            <h1 className="app-page-header__title truncate">Thêm học viên mới</h1>
+            <p className="app-page-header__subtitle">Điền thông tin cơ bản của học viên</p>
+          </div>
         </div>
       </div>
 
       <div className="p-3 sm:p-4 md:px-8">
       {createdAccount ? (
-        <div className="bg-white rounded-xl border border-emerald-200 p-4 space-y-4">
+        <div className="app-card space-y-4 border-emerald-200">
           <div className="text-center">
             <p className="text-base font-bold text-emerald-700">
               Đã tạo học viên thành công
             </p>
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               Mật khẩu khởi tạo chỉ hiển thị một lần. Hãy sao chép và gửi cho học viên ngay bây giờ.
             </p>
           </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
-            <p className="text-xs text-slate-700">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <p className="text-xs text-slate-700 app-break">
               <span className="font-semibold">Họ tên:</span> {createdAccount.name}
             </p>
-            <p className="text-xs text-slate-700">
+            <p className="text-xs text-slate-700 app-break">
               <span className="font-semibold">Số điện thoại:</span> {createdAccount.phone}
             </p>
             <div>
-              <p className="text-xs font-semibold text-slate-700 mb-1">Mật khẩu khởi tạo</p>
+              <label className="app-label" htmlFor="created-initial-password">Mật khẩu khởi tạo</label>
               <div className="flex gap-2">
                 <input
+                  id="created-initial-password"
                   type="text"
                   readOnly
                   value={createdAccount.initialPassword || ""}
                   aria-label="Mật khẩu khởi tạo"
-                  className="flex-1 min-w-0 h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm font-mono"
+                  className="app-input flex-1 min-w-0 font-mono"
                 />
                 <button
                   type="button"
                   onClick={handleCopyAccount}
-                  className="shrink-0 px-3 h-10 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
+                  className="app-btn app-btn--soft app-btn--sm shrink-0"
                 >
                   {copiedAccount ? "Đã sao chép" : "Sao chép"}
                 </button>
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <div className="app-form-actions">
             <button
               type="button"
               onClick={() => {
@@ -619,66 +614,70 @@ export function ClientAddView() {
                 setSubmitError("");
                 setFormData({ name: "", phone: "", goal: "Giảm mỡ", packageTotal: 24, note: "" });
               }}
-              className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+              className="app-btn app-btn--secondary"
             >
               Thêm học viên khác
             </button>
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex items-center justify-center text-center h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700"
+              className="app-btn app-btn--primary"
             >
               Về danh sách học viên
             </button>
           </div>
         </div>
       ) : (
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+      <form onSubmit={handleSubmit} className="app-card space-y-3.5">
         <div>
-          <Text className="text-sm text-gray-500 mb-1 block">Họ tên <span className="text-red-500">*</span></Text>
+          <label className="app-label" htmlFor="client-add-name">
+            Họ tên <span className="app-required">*</span>
+          </label>
           {/* Native input: đơn giản, ổn định trên Zalo WebView */}
           <input
+            id="client-add-name"
             type="text"
             value={formData.name}
             onChange={(e) =>
               setFormData((previous) => ({ ...previous, name: e.target.value }))
             }
             placeholder="Nguyễn Văn A"
-            className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="app-input"
           />
         </div>
         <div>
-          <Text className="text-sm text-gray-500 mb-1 block">Số điện thoại <span className="text-red-500">*</span></Text>
+          <label className="app-label" htmlFor="client-add-phone">
+            Số điện thoại <span className="app-required">*</span>
+          </label>
           <input
+            id="client-add-phone"
             type="tel"
+            inputMode="tel"
             value={formData.phone}
             onChange={(e) =>
               setFormData((previous) => ({ ...previous, phone: e.target.value }))
             }
             placeholder="0901 234 567"
-            className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="app-input"
           />
           {/* Thông báo tài khoản học viên được tạo tự động với mật khẩu ngẫu nhiên */}
-          <Text className="text-[11px] text-slate-500 mt-1 leading-snug block">
+          <p className="app-helper">
             Tài khoản học viên sẽ được tạo tự động bằng số điện thoại này. Hệ thống sinh mật khẩu ngẫu nhiên và hiển thị một lần sau khi tạo.
-          </Text>
+          </p>
         </div>
         <div>
-          <Text className="text-sm text-gray-500 mb-1 block">Mục tiêu tập</Text>
+          <p className="app-label">Mục tiêu tập</p>
           {/* Pill native HTML: bấm là đổi state ngay; type="button" để không submit form */}
           <div className="flex flex-wrap gap-2">
             {goals.map((goalOption) => (
               <button
                 key={goalOption}
                 type="button"
+                aria-pressed={formData.goal === goalOption}
                 onClick={() =>
                   setFormData((previous) => ({ ...previous, goal: goalOption }))
                 }
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
-                  formData.goal === goalOption
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-white text-slate-700 border-slate-300"
-                }`}
+                className="app-chip"
               >
                 {goalOption}
               </button>
@@ -686,32 +685,30 @@ export function ClientAddView() {
           </div>
         </div>
         <div>
-          <Text className="text-sm text-gray-500 mb-1 block">Gói tập</Text>
+          <p className="app-label">Gói tập</p>
           {/* Chọn nhanh các gói chuẩn, lưu đúng kiểu Number vào packageTotal */}
           <div className="flex flex-wrap gap-2">
             {packages.map((packageOption) => (
               <button
                 key={packageOption}
                 type="button"
+                aria-pressed={formData.packageTotal === packageOption}
                 onClick={() =>
                   setFormData((previous) => ({
                     ...previous,
                     packageTotal: packageOption,
                   }))
                 }
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
-                  formData.packageTotal === packageOption
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-white text-slate-700 border-slate-300"
-                }`}
+                className="app-chip"
               >
                 {packageOption} buổi
               </button>
             ))}
           </div>
-          <div className="mt-2">
-            <Text className="text-xs text-gray-500 mb-1 block">Hoặc nhập số buổi tùy chỉnh</Text>
+          <div className="mt-3">
+            <label className="app-label" htmlFor="client-add-package-custom">Hoặc nhập số buổi tùy chỉnh</label>
             <input
+              id="client-add-package-custom"
               type="number"
               inputMode="numeric"
               min="1"
@@ -725,25 +722,37 @@ export function ClientAddView() {
                 }))
               }
               placeholder="24"
-              className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="app-input"
             />
           </div>
         </div>
         <div>
-          <Text className="text-sm text-gray-500 mb-1 block">Ghi chú</Text>
-          <textarea value={formData.note} onChange={(e) => setFormData({ ...formData, note: e.target.value })} rows={3} className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900" placeholder="Ghi chú thêm về học viên..." />
+          <label className="app-label" htmlFor="client-add-note">Ghi chú</label>
+          <textarea
+            id="client-add-note"
+            value={formData.note}
+            onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+            rows={3}
+            className="app-textarea"
+            placeholder="Ghi chú thêm về học viên..."
+          />
         </div>
         {/* Lỗi từ backend: "Số điện thoại đã tồn tại trong hệ thống"... */}
         {submitError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-            {submitError}
-          </div>
+          <div className="app-alert app-alert--danger">{submitError}</div>
         )}
-        <div className="flex justify-end gap-2 pt-2">
-          <Button className="inline-flex items-center justify-center text-center" variant="outline" type="button" onClick={() => navigate(-1)} disabled={isSubmitting}>Hủy</Button>
-          <Button className="inline-flex items-center justify-center text-center" variant="primary" htmlType="submit" disabled={isSubmitting}>
+        <div className="app-form-actions pt-1">
+          <button
+            className="app-btn app-btn--secondary"
+            type="button"
+            onClick={() => navigate(-1)}
+            disabled={isSubmitting}
+          >
+            Hủy
+          </button>
+          <button className="app-btn app-btn--primary" type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Đang tạo..." : "Thêm học viên"}
-          </Button>
+          </button>
         </div>
       </form>
       )}
@@ -1005,41 +1014,34 @@ export function ClientDetailView() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Header nền trắng đặc, sticky từ mép trên để chặn nội dung lọt qua tai thỏ */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full flex items-center gap-3 px-3 sm:px-4 md:px-8 pb-3 pr-24"
-        style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-      >
-        <BackButton onClick={() => navigate(-1)} />
-        <Avatar size="xlarge" src={client.avatar} alt={client.name} />
-        <div className="flex-1 min-w-0">
-          <Text.Title size="large" className="font-bold text-gray-900 truncate">{client.name}</Text.Title>
-          <Text className="text-gray-500">{client.phone}</Text>
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: nút quay lại + tên/SĐT + badge trạng thái, chừa capsule phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
+          <BackButton onClick={() => navigate(-1)} />
+          <div className="flex-1 min-w-0">
+            <h1 className="app-page-header__title line-clamp-2">{client.name}</h1>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="app-page-header__subtitle">{client.phone}</span>
+              <span className={statusInfo.className}>{statusInfo.text}</span>
+            </div>
+          </div>
         </div>
-        <span className={`inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1 text-sm font-medium rounded-full flex-shrink-0 ${
-          statusInfo.variant === "success" ? "bg-green-100 text-green-800" :
-          statusInfo.variant === "warning" ? "bg-yellow-100 text-yellow-800" :
-          statusInfo.variant === "danger" ? "bg-red-100 text-red-800" :
-          "bg-gray-100 text-gray-800"
-        }`}>
-          {statusInfo.text}
-        </span>
       </div>
 
       {/* Nội dung cuộn bên dưới header */}
       <div className="p-3 sm:p-4 md:px-8 space-y-4">
       {/* Lỗi API hiển thị ngay trên cùng nội dung */}
       {actionError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center space-y-2">
+        <div className="app-alert app-alert--danger space-y-2">
           <p>{actionError}</p>
           {archiveAffectedSessions.length > 0 && (
-            <div className="text-left bg-white border border-red-200 rounded-lg p-2 space-y-1">
+            <div className="text-left bg-white border border-red-200 rounded-xl p-2.5 space-y-1">
               <p className="text-[11px] font-bold text-red-700">
                 Buổi tập cần xử lý trước khi lưu trữ:
               </p>
               {archiveAffectedSessions.map((session) => (
-                <p key={session.id} className="text-[11px] text-red-700 leading-snug">
+                <p key={session.id} className="text-[11px] text-red-700 leading-snug app-break">
                   • {formatSessionDateDisplay(session)} · {session.time} – {session.workoutType}: {session.reason}
                 </p>
               ))}
@@ -1048,7 +1050,7 @@ export function ClientDetailView() {
         </div>
       )}
       {isArchived && (
-        <div className="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg p-3 text-center">
+        <div className="app-alert bg-slate-100 border-slate-300 text-slate-700">
           Học viên đã được lưu trữ. Hồ sơ chỉ còn xem lịch sử, không thể chỉnh sửa hoặc gia hạn.
         </div>
       )}
@@ -1070,14 +1072,14 @@ export function ClientDetailView() {
 
       {/* Hành động hồ sơ: chỉnh sửa thông tin hoặc lưu trữ mềm */}
       {!isArchived && (
-      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+      <div className="app-card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() =>
               isEditingProfile ? setIsEditingProfile(false) : openEditProfile()
             }
-            className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-300 text-blue-800 text-xs font-semibold"
+            className="app-btn app-btn--soft app-btn--sm"
           >
             {isEditingProfile ? "Đóng chỉnh sửa" : "Chỉnh sửa hồ sơ"}
           </button>
@@ -1089,7 +1091,7 @@ export function ClientDetailView() {
                 setArchiveAffectedSessions([]);
                 setActionError("");
               }}
-              className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"
+              className="app-btn app-btn--danger-soft app-btn--sm"
             >
               Lưu trữ học viên
             </button>
@@ -1098,8 +1100,8 @@ export function ClientDetailView() {
 
         {/* Xác nhận lưu trữ ngay trong trang, không dùng Modal */}
         {showArchiveConfirm && !isEditingProfile && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 space-y-2">
-            <p className="text-xs font-semibold text-red-700 text-center leading-snug">
+          <div className="app-alert app-alert--danger bg-red-50 space-y-2.5 text-left">
+            <p className="text-xs font-semibold text-red-700 text-center leading-relaxed">
               Xác nhận lưu trữ? Học viên sẽ không thể đăng nhập, các buổi tập tương lai chưa bắt đầu sẽ bị hủy và yêu cầu đổi lịch chờ duyệt sẽ hết hiệu lực. Lịch sử tập và InBody vẫn được giữ lại.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -1107,9 +1109,7 @@ export function ClientDetailView() {
                 type="button"
                 onClick={handleArchiveClient}
                 disabled={isArchiving}
-                className={`inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold ${
-                  isArchiving ? "bg-red-300" : "bg-red-600"
-                }`}
+                className="app-btn app-btn--danger app-btn--sm"
               >
                 {isArchiving ? "Đang lưu trữ..." : "Xác nhận lưu trữ"}
               </button>
@@ -1117,7 +1117,7 @@ export function ClientDetailView() {
                 type="button"
                 onClick={() => setShowArchiveConfirm(false)}
                 disabled={isArchiving}
-                className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
+                className="app-btn app-btn--secondary app-btn--sm"
               >
                 Hủy
               </button>
@@ -1126,57 +1126,58 @@ export function ClientDetailView() {
         )}
 
         {isEditingProfile && (
-          <form onSubmit={handleEditSubmit} className="space-y-3 border-t border-slate-100 pt-3">
+          <form onSubmit={handleEditSubmit} className="space-y-3.5 border-t border-slate-100 pt-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Text className="text-xs font-semibold text-slate-600 mb-1 block">Họ tên</Text>
+                <label className="app-label" htmlFor="client-edit-name">Họ tên</label>
                 <input
+                  id="client-edit-name"
                   type="text"
                   value={editForm.name}
                   onChange={(e) => setEditField("name", e.target.value)}
-                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="app-input"
                 />
               </div>
               <div>
-                <Text className="text-xs font-semibold text-slate-600 mb-1 block">Số điện thoại</Text>
+                <label className="app-label" htmlFor="client-edit-phone">Số điện thoại</label>
                 <input
+                  id="client-edit-phone"
                   type="tel"
+                  inputMode="tel"
                   value={editForm.phone}
                   onChange={(e) => setEditField("phone", e.target.value)}
-                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="app-input"
                 />
               </div>
             </div>
 
             <div>
-              <Text className="text-xs font-semibold text-slate-600 mb-1 block">Mục tiêu tập</Text>
+              <label className="app-label" htmlFor="client-edit-goal">Mục tiêu tập</label>
               <input
+                id="client-edit-goal"
                 type="text"
                 value={editForm.goal}
                 onChange={(e) => setEditField("goal", e.target.value)}
-                className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="app-input"
               />
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-              <Text className="text-[11px] text-slate-600 block">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Gói tập: đã dùng {client.packageUsed}/{client.packageTotal} buổi. Tổng số buổi chỉ thay đổi qua chức năng Gia hạn gói, số buổi đã dùng chỉ tăng khi hoàn thành buổi tập.
-              </Text>
+              </p>
             </div>
 
             <div>
-              <Text className="text-xs font-semibold text-slate-600 mb-1 block">Trạng thái</Text>
+              <p className="app-label">Trạng thái</p>
               <div className="flex flex-wrap gap-2">
                 {["Đang tập", "Tạm nghỉ", "Hết hạn"].map((statusOption) => (
                   <button
                     key={statusOption}
                     type="button"
+                    aria-pressed={editForm.status === statusOption}
                     onClick={() => setEditField("status", statusOption)}
-                    className={`inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                      editForm.status === statusOption
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-white text-slate-700 border-slate-300"
-                    }`}
+                    className="app-chip"
                   >
                     {statusOption}
                   </button>
@@ -1185,37 +1186,34 @@ export function ClientDetailView() {
             </div>
 
             <div>
-              <Text className="text-xs font-semibold text-slate-600 mb-1 block">Ghi chú</Text>
+              <label className="app-label" htmlFor="client-edit-note">Ghi chú</label>
               <textarea
+                id="client-edit-note"
                 value={editForm.note}
                 onChange={(e) => setEditField("note", e.target.value)}
                 rows={3}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+                className="app-textarea"
                 placeholder="Ghi chú về học viên..."
               />
             </div>
 
             {editError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
-                {editError}
-              </div>
+              <div className="app-alert app-alert--danger">{editError}</div>
             )}
 
-            <div className="flex justify-end gap-2">
+            <div className="app-form-actions">
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
                 disabled={isSavingProfile}
-                className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+                className="app-btn app-btn--secondary"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={isSavingProfile}
-                className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
-                  isSavingProfile ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
-                }`}
+                className="app-btn app-btn--primary"
               >
                 {isSavingProfile ? "Đang lưu..." : "Lưu thay đổi"}
               </button>
@@ -1226,19 +1224,19 @@ export function ClientDetailView() {
       )}
 
       {/* Khối Zalo: yêu cầu liên hệ + 2 hành động tách biệt (mở Zalo / xác nhận) */}
-      <div className={`bg-white rounded-xl border p-4 ${client.hasUnreadZalo ? "border-blue-400" : "border-slate-200"}`}>
+      <div className={`app-card ${client.hasUnreadZalo ? "border-blue-300" : ""}`}>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <Text className="font-medium text-gray-900">Yêu cầu liên hệ Zalo</Text>
-          <span className="inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium flex-shrink-0">
+          <h2 className="app-section-title">Yêu cầu liên hệ Zalo</h2>
+          <span className="app-badge app-badge--neutral shrink-0">
             {formatZaloTimeLabel(client.lastZaloTime) || "Chưa có"}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
           <span
-            className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+            className={`app-badge ${
               client.hasUnreadZalo
-                ? "bg-amber-50 text-amber-700 border-amber-200"
-                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                ? "app-badge--warning"
+                : "app-badge--success"
             }`}
           >
             {client.hasUnreadZalo ? "Đang chờ liên hệ" : "Đã xác nhận liên hệ"}
@@ -1247,13 +1245,11 @@ export function ClientDetailView() {
             Yêu cầu #{client.zaloRevision ?? 0}
           </span>
         </div>
-        <Text className="text-sm text-gray-700 mb-3 leading-snug">
+        <p className="text-sm text-slate-700 mb-3 leading-relaxed app-break whitespace-pre-line">
           {client.lastZaloMessage || "Chưa có tin nhắn nào."}
-        </Text>
+        </p>
         {contactError && (
-          <div className="mb-2 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
-            {contactError}
-          </div>
+          <div className="app-alert app-alert--danger mb-2">{contactError}</div>
         )}
         {!isArchived && (
           <>
@@ -1262,7 +1258,7 @@ export function ClientDetailView() {
               href={"https://zalo.me/" + cleanPhone}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center text-center no-underline"
+              className="app-btn app-btn--primary app-btn--block no-underline"
               onClick={() => contactClientViaZalo(client.id, client.phone)}
             >
               Mở Zalo
@@ -1272,11 +1268,7 @@ export function ClientDetailView() {
                 type="button"
                 onClick={handleConfirmContact}
                 disabled={isConfirmingContact}
-                className={`mt-2 w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center text-center ${
-                  isConfirmingContact
-                    ? "bg-emerald-300"
-                    : "bg-emerald-600 active:bg-emerald-700"
-                }`}
+                className="app-btn app-btn--success app-btn--block mt-2"
               >
                 {isConfirmingContact
                   ? "Đang xác nhận..."
@@ -1287,14 +1279,15 @@ export function ClientDetailView() {
             {/* Nút đổi lịch nhanh: mở panel chọn khung giờ trống ngay bên dưới */}
             <button
               type="button"
+              aria-expanded={showReschedule}
               onClick={() => setShowReschedule(!showReschedule)}
-              className="mt-2 w-full py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold text-sm flex items-center justify-center text-center"
+              className="app-btn app-btn--soft app-btn--block mt-2"
             >
               {showReschedule ? "Đóng đổi lịch nhanh" : "Đổi lịch nhanh"}
             </button>
 
             {showReschedule && (
-              <div className="mt-2">
+              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
                 <ReschedulePanel client={client} onClose={() => setShowReschedule(false)} />
               </div>
             )}
@@ -1303,31 +1296,39 @@ export function ClientDetailView() {
       </div>
 
       {/* Tiến độ buổi tập */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
+      <div className="app-card">
         <div className="flex items-center justify-between mb-2">
-          <Text className="font-medium text-gray-900">Tiến độ buổi tập</Text>
-          <Text className="font-semibold text-gray-900">{client.packageUsed}/{client.packageTotal}</Text>
+          <h2 className="app-section-title">Tiến độ buổi tập</h2>
+          <span className="font-semibold text-slate-900">{client.packageUsed}/{client.packageTotal}</span>
         </div>
-        <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+        <div
+          className="h-2.5 bg-slate-200 rounded-full overflow-hidden"
+          role="progressbar"
+          aria-label="Tiến độ buổi tập"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
           <div className="h-full bg-blue-600 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
         </div>
-        <Text className="text-xs text-gray-500 mt-1 text-right">
+        <p className="text-xs text-slate-500 mt-1.5 text-right">
           {progress}% hoàn thành · còn {remainingSessions} buổi
-        </Text>
+        </p>
       </div>
 
       {/* Gia hạn gói tập: thao tác riêng, không sửa trực tiếp packageTotal/packageUsed */}
       {!isArchived && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="app-card space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <Text className="font-medium text-gray-900">Gia hạn gói tập</Text>
-              <Text className="text-xs text-gray-500 block mt-0.5">
+            <div className="min-w-0">
+              <h2 className="app-section-title">Gia hạn gói tập</h2>
+              <p className="text-xs text-slate-500 block mt-0.5">
                 Hiện tại: {client.packageTotal} buổi · đã dùng {client.packageUsed} · còn {remainingSessions}
-              </Text>
+              </p>
             </div>
             <button
               type="button"
+              aria-expanded={showRenewForm}
               onClick={() => {
                 setShowRenewForm(!showRenewForm);
                 setRenewError("");
@@ -1336,44 +1337,40 @@ export function ClientDetailView() {
                 setShowArchiveConfirm(false);
                 setIsEditingProfile(false);
               }}
-              className="shrink-0 inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-semibold"
+              className="app-btn app-btn--soft app-btn--sm shrink-0"
             >
               {showRenewForm ? "Đóng gia hạn" : "Gia hạn gói"}
             </button>
           </div>
 
           {renewNotice && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-lg p-2.5 text-center">
-              {renewNotice}
-            </div>
+            <div className="app-alert app-alert--success">{renewNotice}</div>
           )}
 
           {showRenewForm && (
             <form onSubmit={handleRenewSubmit} className="border-t border-slate-100 pt-3 space-y-3">
               <div>
-                <Text className="text-xs font-semibold text-slate-600 mb-1 block">
+                <label className="app-label" htmlFor="client-renew-amount">
                   Số buổi mua thêm
-                </Text>
+                </label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {[12, 24].map((option) => (
                     <button
                       key={option}
                       type="button"
+                      aria-pressed={String(renewAdditional) === String(option)}
                       onClick={() => {
                         setRenewAdditional(String(option));
                         setRenewError("");
                       }}
-                      className={`inline-flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                        String(renewAdditional) === String(option)
-                          ? "bg-indigo-600 text-white border-indigo-600"
-                          : "bg-indigo-50 border-indigo-300 text-indigo-800"
-                      }`}
+                      className="app-chip"
                     >
                       +{option} buổi
                     </button>
                   ))}
                 </div>
                 <input
+                  id="client-renew-amount"
                   type="number"
                   inputMode="numeric"
                   min="1"
@@ -1384,34 +1381,30 @@ export function ClientDetailView() {
                     setRenewError("");
                   }}
                   placeholder="Ví dụ: 12"
-                  className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="app-input"
                 />
               </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-700 space-y-1">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
                 <p>Tổng hiện tại: <span className="font-semibold">{client.packageTotal}</span> buổi</p>
                 <p>Mua thêm: <span className="font-semibold">{Number.isInteger(additionalPreview) && additionalPreview > 0 ? additionalPreview : 0}</span> buổi</p>
                 <p>Tổng sau gia hạn: <span className="font-semibold text-indigo-700">{renewPreviewTotal}</span> buổi</p>
               </div>
               {renewError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
-                  {renewError}
-                </div>
+                <div className="app-alert app-alert--danger">{renewError}</div>
               )}
-              <div className="flex justify-end gap-2">
+              <div className="app-form-actions">
                 <button
                   type="button"
                   onClick={() => setShowRenewForm(false)}
                   disabled={isRenewing}
-                  className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+                  className="app-btn app-btn--secondary"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={isRenewing}
-                  className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
-                    isRenewing ? "bg-indigo-300" : "bg-indigo-600 active:bg-indigo-700"
-                  }`}
+                  className="app-btn app-btn--primary"
                 >
                   {isRenewing ? "Đang gia hạn..." : "Xác nhận gia hạn"}
                 </button>
@@ -1423,48 +1416,54 @@ export function ClientDetailView() {
 
       {/* Ghi chú chung của học viên */}
       {client.note && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <Text className="text-sm font-medium text-blue-800 mb-1 block">Ghi chú chung</Text>
-          <Text className="text-sm text-blue-700">{client.note}</Text>
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-blue-700 mb-1">Ghi chú chung</p>
+          <p className="text-sm text-blue-800 leading-relaxed app-break whitespace-pre-line">{client.note}</p>
         </div>
       )}
 
       {/* Lịch sử tương tác & Việc cần làm (Tính năng #4 của luận văn) */}
       <div className="space-y-3">
         <div>
-          <Text.Title size="medium" className="font-bold text-gray-900">
+          <h2 className="text-base font-bold text-slate-900">
             Lịch sử tương tác &amp; Việc cần làm
-          </Text.Title>
-          <Text className="text-xs text-slate-500 mt-0.5 block">
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
             Ghi lại trao đổi với học viên và theo dõi việc cần làm tiếp theo.
-          </Text>
+          </p>
         </div>
 
         {/* Form thêm ghi chú chỉ hiển thị với học viên chưa lưu trữ */}
         {!isArchived ? (
-          <form onSubmit={handleAddInteraction} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <form onSubmit={handleAddInteraction} className="app-card space-y-3">
             <div>
-              <Text className="text-sm text-gray-500 mb-1 block">Nội dung trao đổi <span className="text-red-500">*</span></Text>
+              <label className="app-label" htmlFor="interaction-content">
+                Nội dung trao đổi <span className="app-required">*</span>
+              </label>
               <textarea
+                id="interaction-content"
                 value={newInteraction.content}
                 onChange={(e) =>
                   setNewInteraction({ ...newInteraction, content: e.target.value })
                 }
                 rows={2}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+                className="app-textarea"
                 placeholder="Nội dung trao đổi / tình trạng học viên, VD: Báo đau khớp gối..."
                 required
               />
             </div>
             <div>
-              <Text className="text-sm text-gray-500 mb-1 block">Việc cần làm tiếp theo</Text>
+              <label className="app-label" htmlFor="interaction-next-action">
+                Việc cần làm tiếp theo
+              </label>
               <textarea
+                id="interaction-next-action"
                 value={newInteraction.nextAction}
                 onChange={(e) =>
                   setNewInteraction({ ...newInteraction, nextAction: e.target.value })
                 }
                 rows={2}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+                className="app-textarea"
                 placeholder="Việc cần làm tiếp theo, VD: Giảm 20% mức tạ buổi tới"
               />
             </div>
@@ -1472,31 +1471,27 @@ export function ClientDetailView() {
               <button
                 type="submit"
                 disabled={isAddingInteraction}
-                className={`inline-flex items-center justify-center text-center h-9 px-4 rounded-lg text-white text-xs font-semibold ${
-                  isAddingInteraction ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
-                }`}
+                className="app-btn app-btn--primary w-full sm:w-auto"
               >
                 {isAddingInteraction ? "Đang lưu..." : "Lưu ghi chú"}
               </button>
             </div>
           </form>
         ) : (
-          <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 text-center">
+          <div className="app-alert bg-slate-100 border-slate-200 text-slate-600">
             Học viên đã lưu trữ: lịch sử tương tác chỉ được xem, không thể thêm/sửa/xóa.
           </div>
         )}
 
         {interactionError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-            {interactionError}
-          </div>
+          <div className="app-alert app-alert--danger">{interactionError}</div>
         )}
 
         {client.interactionLogs.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-6 text-center">
-            <Text className="text-sm font-medium text-slate-500">
+          <div className="app-card p-6 text-center">
+            <p className="text-sm font-medium text-slate-500">
               Chưa có lịch sử tương tác nào
-            </Text>
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -1510,40 +1505,35 @@ export function ClientDetailView() {
                 log.eventType === "NOTE_CREATED";
 
               return (
-                <div
-                  key={log.id}
-                  className="bg-white rounded-xl border border-slate-200 p-4"
-                >
+                <div key={log.id} className="app-card">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="min-w-0">
-                      <span
-                        className={`inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold mb-1 ${kindBadge.className}`}
-                      >
+                      <span className={`${kindBadge.className} mb-1`}>
                         {kindBadge.label}
                       </span>
-                      <Text className="text-xs text-gray-500 font-medium block">
+                      <p className="text-xs text-slate-500 font-medium">
                         {formatLogTime(log)}
-                      </Text>
+                      </p>
                     </div>
                     {canMutateLog && (
                       <button
                         type="button"
                         onClick={() => handleDeleteInteraction(log.id)}
                         disabled={isBusy}
-                        className="inline-flex items-center justify-center text-center text-xs font-semibold text-red-600 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 active:bg-red-100 disabled:opacity-50"
+                        className="app-btn app-btn--danger-soft app-btn--xs shrink-0"
                       >
                         Xóa
                       </button>
                     )}
                   </div>
 
-                  <Text className="text-sm text-gray-900 leading-snug">
+                  <p className="text-sm text-slate-900 leading-relaxed app-break whitespace-pre-line">
                     {log.content}
-                  </Text>
+                  </p>
 
                   {log.nextAction ? (
                     <div
-                      className={`mt-2 rounded-lg border p-2.5 ${
+                      className={`mt-2.5 rounded-xl border p-3 ${
                         isDone
                           ? "bg-emerald-50 border-emerald-200"
                           : "bg-amber-50 border-amber-200"
@@ -1557,7 +1547,7 @@ export function ClientDetailView() {
                           className="w-full flex items-start gap-2 text-left disabled:opacity-50"
                         >
                           <span
-                            className={`mt-0.5 shrink-0 w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
+                            className={`mt-0.5 shrink-0 w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-bold ${
                               isDone
                                 ? "bg-emerald-600 border-emerald-600 text-white"
                                 : "bg-white border-amber-400 text-transparent"
@@ -1567,7 +1557,7 @@ export function ClientDetailView() {
                           </span>
                           <span className="flex-1 min-w-0">
                             <span
-                              className={`block text-xs font-medium leading-snug ${
+                              className={`block text-xs font-medium leading-snug app-break ${
                                 isDone
                                   ? "text-emerald-800 line-through"
                                   : "text-amber-900"
@@ -1577,10 +1567,10 @@ export function ClientDetailView() {
                             </span>
                           </span>
                           <span
-                            className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`shrink-0 app-badge ${
                               isDone
-                                ? "bg-emerald-100 text-emerald-700 border-emerald-300"
-                                : "bg-amber-100 text-amber-800 border-amber-300"
+                                ? "app-badge--success"
+                                : "app-badge--warning"
                             }`}
                           >
                             {isDone ? "Đã xong" : "Cần làm"}
@@ -1588,16 +1578,16 @@ export function ClientDetailView() {
                         </button>
                       ) : (
                         <div className="w-full flex items-start gap-2 text-left">
-                          <span className="flex-1 min-w-0 block text-xs font-medium leading-snug text-slate-700">
+                          <span className="flex-1 min-w-0 block text-xs font-medium leading-snug text-slate-700 app-break">
                             {log.nextAction}
                           </span>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <Text className="text-[11px] text-slate-400 mt-2 block">
+                    <p className="text-[11px] text-slate-400 mt-2">
                       Không có việc cần làm tiếp theo.
-                    </Text>
+                    </p>
                   )}
                 </div>
               );
@@ -1831,26 +1821,23 @@ export default function ClientsPage() {
   // ----- (5) GIAO DIỆN -----
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Thanh tiêu đề nền trắng đặc, chừa chỗ cho thanh trạng thái và capsule Zalo */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-3 sm:px-4 md:px-8 pb-3"
-        style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-      >
-        {/* Hàng tiêu đề: chỉ hàng này chừa pr-24 để tránh nút capsule của Zalo */}
-        <div className="flex items-center gap-2 pr-24">
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: chừa safe-area trên + capsule Zalo bên phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
           <BackButton onClick={() => navigate(-1)} />
           <div className="flex-1 min-w-0">
-            <Text.Title size="xLarge" className="font-bold text-gray-900">Học viên</Text.Title>
-            <Text className="text-sm text-gray-500">Quản lý học viên</Text>
+            <h1 className="app-page-header__title">Học viên</h1>
+            <p className="app-page-header__subtitle">Quản lý học viên</p>
           </div>
         </div>
 
-        {/* Nút bật/tắt bảng công cụ demo: đặt ngoài pr-24 và canh giữa toàn bộ chiều ngang header */}
+        {/* Nút bật/tắt bảng công cụ demo */}
         <div className="w-full mt-3">
           <button
             type="button"
-            className="w-full flex flex-col items-center justify-center text-center px-3 py-2 rounded-lg border border-blue-300 bg-blue-50 text-blue-800 active:bg-blue-100"
+            aria-expanded={showDemoPanel}
+            className="app-btn app-btn--soft app-btn--sm app-btn--block flex-col gap-0 py-2 whitespace-normal"
             onClick={() => setShowDemoPanel(!showDemoPanel)}
           >
             <span className="text-xs font-bold">Công cụ Demo Zalo</span>
@@ -1861,7 +1848,7 @@ export default function ClientsPage() {
         </div>
       </div>
 
-      <div className="px-3 sm:px-4 md:px-8 pt-4 pb-28 space-y-3">
+      <div className="px-3 sm:px-4 md:px-8 pt-4 space-y-3">
         {/* ----- BẢNG CÔNG CỤ DEMO: TẠO DỮ LIỆU LỚN + GIẢ LẬP WEBHOOK ZALO ----- */}
         {showDemoPanel && (
           <div className="bg-white rounded-xl border border-blue-200 shadow-sm p-4 space-y-4">
@@ -1873,7 +1860,7 @@ export default function ClientsPage() {
               <select
                 value={demoSelectedId}
                 onChange={(e) => setDemoClientId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm"
+                className="app-select"
               >
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>{c.name} - {c.phone}</option>
@@ -1885,7 +1872,7 @@ export default function ClientsPage() {
                   <button
                     key={message}
                     type="button"
-                    className="flex items-center justify-center text-center whitespace-nowrap px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-medium"
+                    className="min-h-[36px] rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-medium text-blue-700"
                     onClick={() => setDemoMessage(message)}
                   >
                     {message}
@@ -1898,7 +1885,7 @@ export default function ClientsPage() {
                 value={demoMessage}
                 onChange={(e) => setDemoMessage(e.target.value)}
                 placeholder="Hoặc nhập tin nhắn khách gửi..."
-                className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm"
+                className="app-input"
               />
 
               {/* Dùng <button type="submit"> gốc của HTML: zmp-ui Button dùng htmlType
@@ -1906,7 +1893,7 @@ export default function ClientsPage() {
               <button
                 type="submit"
                 disabled={clients.length === 0}
-                className="w-full flex items-center justify-center text-center px-4 py-2.5 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm disabled:opacity-50"
+                className="app-btn app-btn--primary app-btn--block"
               >
                 Giả lập khách nhắn qua Zalo
               </button>
@@ -1929,20 +1916,24 @@ export default function ClientsPage() {
         )}
 
         {/* Ô tìm kiếm và nút thêm học viên */}
-        <div className="flex gap-3">
-          <div className="relative flex-1">
+        <div className="flex gap-2 sm:gap-3">
+          <div className="relative flex-1 min-w-0">
             <SearchIcon />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm theo tên hoặc SĐT..."
-              className="w-full pl-9 pr-4 h-9 text-sm px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="app-input app-input--search"
             />
           </div>
-          <Button className="inline-flex items-center justify-center text-center flex-shrink-0" variant="primary" size="small" onClick={handleOpenAdd}>
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="app-btn app-btn--primary app-btn--sm shrink-0 px-3"
+          >
             + Thêm HV
-          </Button>
+          </button>
         </div>
 
         {/* Phễu lọc ưu tiên CRM — cùng một kiểu pill sáng, badge số nổi bật */}
@@ -1951,12 +1942,9 @@ export default function ClientsPage() {
             <button
               key={f.key}
               type="button"
+              aria-pressed={activeFilter === f.key}
               onClick={() => setActiveFilter(f.key)}
-              className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs border flex items-center justify-center gap-1.5 transition-colors ${
-                activeFilter === f.key
-                  ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-sm"
-                  : "bg-slate-100 text-slate-600 border-slate-200 font-medium hover:bg-slate-200/70"
-              }`}
+              className="app-chip shrink-0"
             >
               {f.label}
               <span
@@ -1992,23 +1980,23 @@ export default function ClientsPage() {
               />
             ))
           ) : (
-            <div className="bg-white rounded-xl shadow-sm p-8 text-center">
-              <Text.Title size="medium" className="font-bold text-gray-900 mb-1">Không tìm thấy học viên</Text.Title>
-              <Text className="text-gray-500">
+            <div className="app-card p-8 text-center">
+              <p className="text-base font-bold text-slate-900 mb-1">Không tìm thấy học viên</p>
+              <p className="text-sm text-slate-500">
                 {searchQuery ? "Thử từ khóa khác hoặc xóa bộ lọc" : "Chưa có học viên nào trong nhóm này."}
-              </Text>
+              </p>
             </div>
           )}
 
           {/* Nút tải thêm: chỉ hiện khi còn học viên chưa render */}
           {visibleCount < sortedClients.length && (
-            <Button
-              variant="outline"
-              className="inline-flex items-center justify-center text-center w-full py-2.5"
+            <button
+              type="button"
+              className="app-btn app-btn--secondary app-btn--block"
               onClick={() => setVisibleCount(visibleCount + 20)}
             >
-              Tải thêm học viên (Đang hiển thị {visibleClients.length} / {sortedClients.length})
-            </Button>
+              Tải thêm học viên ({visibleClients.length}/{sortedClients.length})
+            </button>
           )}
         </div>
       </div>

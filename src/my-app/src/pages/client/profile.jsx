@@ -1,12 +1,14 @@
 import { Page } from "zmp-ui";
 import React, { useEffect, useRef } from "react";
 import { useAppContext } from "../../context/AppContext";
+import PackageSummaryCard from "../../components/client/package-summary";
 
-// Màu badge theo trạng thái học viên
+// Badge theo trạng thái học viên
 function getClientStatusClass(status) {
-  if (status === "Tạm nghỉ") return "bg-amber-50 text-amber-700 border-amber-200";
-  if (status === "Hết hạn") return "bg-red-50 text-red-700 border-red-200";
-  return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  if (status === "Tạm nghỉ") return "app-badge app-badge--warning";
+  if (status === "Hết hạn") return "app-badge app-badge--danger";
+  if (status === "Đang tập") return "app-badge app-badge--success";
+  return "app-badge app-badge--neutral";
 }
 
 // Lấy chữ cái đầu của họ tên để làm avatar
@@ -57,52 +59,45 @@ export default function ClientProfilePage({ onOpenZaloMessage }) {
     <Page className="h-full w-full overflow-hidden bg-slate-100">
       <div
         ref={scrollRef}
-        className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-24 md:pb-6 bg-slate-100"
+        className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100"
       >
         {/* Header dính trên */}
-        <div
-          className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-4 md:px-8 pb-3"
-          style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-        >
-          <h1 className="text-xl font-bold text-gray-900">Hồ sơ &amp; Gói tập</h1>
-          <p className="text-sm text-gray-500">Thông tin tài khoản học viên</p>
+        <div className="app-page-header">
+          <h1 className="app-page-header__title">Hồ sơ &amp; Gói tập</h1>
+          <p className="app-page-header__subtitle">Thông tin tài khoản học viên</p>
         </div>
 
         <div className="px-3 sm:px-4 md:px-8 pt-4 space-y-4">
           {/* Thông tin cá nhân */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <div className="app-card">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-blue-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
                 {getInitials(name)}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-bold text-slate-900 truncate">
+                <p className="text-base font-bold text-slate-900 line-clamp-2 app-break">
                   {name}
                 </p>
-                <p className="text-xs text-slate-500">{phone}</p>
+                <p className="text-xs text-slate-500 app-break">{phone}</p>
               </div>
               {profile && (
-                <span
-                  className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2.5 py-1 rounded-full border text-[10px] font-bold ${getClientStatusClass(
-                    profile.status
-                  )}`}
-                >
+                <span className={`shrink-0 ${getClientStatusClass(profile.status)}`}>
                   {profile.status}
                 </span>
               )}
             </div>
 
             {profile && (
-              <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">Mục tiêu tập</span>
-                  <span className="text-xs font-semibold text-slate-800 text-right">
+              <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="shrink-0 text-xs text-slate-500">Mục tiêu tập</span>
+                  <span className="min-w-0 text-right text-xs font-semibold text-slate-800 app-break">
                     {profile.goal || "Chưa cập nhật"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">Số điện thoại</span>
-                  <span className="text-xs font-semibold text-slate-800">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="shrink-0 text-xs text-slate-500">Số điện thoại</span>
+                  <span className="min-w-0 text-right text-xs font-semibold text-slate-800">
                     {profile.phone}
                   </span>
                 </div>
@@ -110,64 +105,21 @@ export default function ClientProfilePage({ onOpenZaloMessage }) {
             )}
           </div>
 
-          {/* Tiến độ gói tập */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <h2 className="text-sm font-bold text-slate-800">Gói tập</h2>
-              <span className="text-xs font-semibold text-slate-600">
-                {packageUsed}/{packageTotal} buổi
-              </span>
-            </div>
-
-            {/* Thanh tiến độ: chiều rộng chạy theo % đã dùng */}
-            <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-blue-600 transition-all"
-                style={{ width: `${usedPercent}%` }}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 mt-3">
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
-                <span className="text-lg font-bold text-slate-900">
-                  {remainingSessions}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500">
-                  Buổi còn lại
-                </span>
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
-                <span className="text-lg font-bold text-slate-900">
-                  {scheduledSessions}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500">
-                  Đã đặt chưa kết thúc
-                </span>
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
-                <span className="text-lg font-bold text-emerald-700">
-                  {availableToBook}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500">
-                  Có thể đặt thêm
-                </span>
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
-                <span className="text-lg font-bold text-slate-900">
-                  {usedPercent}%
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500">
-                  Đã sử dụng
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Tiến độ gói tập dùng chung với tab Tổng quan */}
+          <PackageSummaryCard
+            packageUsed={packageUsed}
+            packageTotal={packageTotal}
+            remainingSessions={remainingSessions}
+            scheduledSessions={scheduledSessions}
+            availableToBook={availableToBook}
+            usedPercent={usedPercent}
+          />
 
           {/* Nút mở panel nhắn tin Zalo OA giả lập (thay link Zalo hard-code cũ) */}
           <button
             type="button"
             onClick={onOpenZaloMessage}
-            className="w-full h-11 rounded-xl bg-blue-600 active:bg-blue-700 text-white text-sm font-bold flex items-center justify-center text-center"
+            className="app-btn app-btn--primary app-btn--block"
           >
             Nhắn tin cho PT (Zalo OA)
           </button>
@@ -176,7 +128,7 @@ export default function ClientProfilePage({ onOpenZaloMessage }) {
           <button
             type="button"
             onClick={logout}
-            className="w-full h-11 rounded-xl bg-white border border-red-200 text-red-600 text-sm font-bold flex items-center justify-center text-center"
+            className="app-btn app-btn--danger-soft app-btn--block"
           >
             Đăng xuất
           </button>

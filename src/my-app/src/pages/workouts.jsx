@@ -1,4 +1,4 @@
-import { Page, Text, Button, useNavigate, Avatar } from "zmp-ui";
+import { Page, Text, useNavigate, Avatar } from "zmp-ui";
 import React, { useState, useEffect, useRef } from "react";
 import { BackButton, SearchIcon } from "../components/icons";
 import WorkSchedulePanel from "../components/work-schedule-panel";
@@ -15,9 +15,7 @@ import {
   formatDateToDateLabel,
   formatDateToDDMMYYYY,
   formatDisplayDateLabelFromYmd,
-  formatRequestedDateDisplay,
   formatSessionDateDisplay,
-  getNext7DaysCalendar,
   getSessionDateYmd,
   getSessionTimeEligibility,
   getVietnamTodayYmd,
@@ -33,6 +31,11 @@ import {
   SESSION_STATUS,
 } from "../utils/sessionStatus";
 import { saveScroll, restoreScroll } from "../utils/scroll";
+import { getSlotTone } from "../utils/reschedule";
+import RequestScheduleSummary, {
+  RequestStatusBadge,
+} from "../components/reschedule-summary";
+import { OtherDatePicker, RealDayStrip } from "../components/day-strip";
 
 // ============================================
 // Cấu trúc file: (1) Hàm hỗ trợ + dữ liệu mẫu, (2) State, (3) Handlers, (4) Giao diện
@@ -49,15 +52,15 @@ function formatDateLabel(dateStr, fallbackLabel) {
 function getStatusStyle(status) {
   switch (normalizeSessionStatus(status)) {
     case SESSION_STATUS.COMPLETED:
-      return { bg: "bg-green-100 text-green-800", dot: "bg-green-500" };
+      return { bg: "app-badge app-badge--success" };
     case SESSION_STATUS.SCHEDULED:
-      return { bg: "bg-blue-100 text-blue-800", dot: "bg-blue-500" };
+      return { bg: "app-badge app-badge--info" };
     case SESSION_STATUS.CANCELLED:
-      return { bg: "bg-red-50 text-red-700", dot: "bg-red-500" };
+      return { bg: "app-badge app-badge--danger" };
     case SESSION_STATUS.ABSENT:
-      return { bg: "bg-slate-100 text-slate-600", dot: "bg-slate-400" };
+      return { bg: "app-badge app-badge--neutral" };
     default:
-      return { bg: "bg-gray-100 text-gray-800", dot: "bg-gray-500" };
+      return { bg: "app-badge app-badge--neutral" };
   }
 }
 
@@ -71,32 +74,6 @@ function getProgressPillStyle() {
 
 function getDatePillStyle() {
   return "bg-teal-50 text-teal-700 border border-teal-200";
-}
-
-// Nhãn hiển thị cho 4 trạng thái yêu cầu đổi lịch
-function getRequestStatusBadge(status) {
-  if (status === REQUEST_STATUS.APPROVED) {
-    return {
-      label: "Đã duyệt",
-      className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    };
-  }
-  if (status === REQUEST_STATUS.REJECTED) {
-    return {
-      label: "Từ chối",
-      className: "bg-red-50 text-red-700 border-red-200",
-    };
-  }
-  if (status === REQUEST_STATUS.INVALIDATED) {
-    return {
-      label: "Không còn hiệu lực",
-      className: "bg-slate-100 text-slate-600 border-slate-200",
-    };
-  }
-  return {
-    label: "Chờ PT duyệt",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
-  };
 }
 
 function getDayGroup(session) {
@@ -117,62 +94,6 @@ const getSessionSortWeight = (status) => {
   if (normalized === SESSION_STATUS.COMPLETED) return 2;
   return 3; // "Vắng mặt" hoặc "Đã hủy"
 };
-
-// ============================================
-// Dải 7 ngày thật tiếp theo (Hôm nay -> +6 ngày)
-// Dùng chung cho bảng ca trống, panel đổi lịch và form thêm buổi.
-// ============================================
-function RealDayStrip({ selectedDateLabel, onSelect }) {
-  const days = getNext7DaysCalendar();
-
-  return (
-    <div className="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-      {days.map((day) => {
-        const isSelected = selectedDateLabel === day.dateLabel;
-        return (
-          <button
-            key={day.dateLabel}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => onSelect(day.dateLabel)}
-            className={`shrink-0 w-[72px] px-2 py-1.5 rounded-xl border text-center flex flex-col items-center justify-center whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-              isSelected
-                ? "bg-blue-600 border-blue-600 text-white"
-                : "bg-white border-slate-300 text-slate-700"
-            }`}
-          >
-            <span className="text-[11px] font-bold leading-tight">
-              {day.shortTitle}
-            </span>
-            <span
-              className={`text-[10px] mt-0.5 ${
-                isSelected ? "text-blue-100" : "text-slate-500"
-              }`}
-            >
-              {day.ddmm}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// Ô chọn ngày thật bên ngoài dải 7 ngày
-function OtherDatePicker({ selectedDateLabel, onChange }) {
-  return (
-    <label className="inline-flex items-center justify-center text-center gap-2 h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 whitespace-nowrap">
-      <span>Chọn ngày khác</span>
-      <input
-        type="date"
-        value={formatDateLabelToInputValue(selectedDateLabel)}
-        onChange={onChange}
-        aria-label="Chọn ngày khác"
-        className="bg-white text-xs text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
-      />
-    </label>
-  );
-}
 
 // Nhãn trạng thái ca trống / ca kín cho PT
 function getPtSlotLabel(slot) {
@@ -299,7 +220,7 @@ function RescheduleWorkoutPanel({ session, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 text-[11px] font-semibold flex items-center justify-center text-center"
+            className="app-btn app-btn--secondary app-btn--xs shrink-0"
           >
             Đóng
           </button>
@@ -323,58 +244,59 @@ function RescheduleWorkoutPanel({ session, onClose }) {
         />
       </div>
 
-      {/* Lưới khung giờ: xanh = trống, xám = đã kín / PT nghỉ / bị chặn */}
+      {/* Lưới khung giờ: phân biệt trạng thái bằng cả màu sắc và văn bản */}
       {isLoadingSlots ? (
         <p className="text-xs text-slate-400 py-2 text-center">
           Đang tải lịch trống...
         </p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {slots.map((slot) =>
-            slot.isAvailable ? (
+          {slots.map((slot) => {
+            const tone = getSlotTone(slot);
+            return slot.isAvailable ? (
               <button
                 key={slot.time}
                 type="button"
                 disabled={isSubmittingSlot}
                 onClick={() => handlePickSlot(slot)}
-                className={`bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center ${
+                className={`slot-tile slot-tile--available ${
                   isSubmittingSlot ? "opacity-50 cursor-not-allowed" : ""
                 }`}
               >
-                <span className="font-bold">{slot.time}</span>
-                <span className="text-[10px] mt-0.5">
-                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống - Chạm để chốt"}
+                <span className="slot-tile__time">{slot.time}</span>
+                <span className="slot-tile__meta">
+                  {isSubmittingSlot ? "Đang xử lý..." : "Còn trống · Chạm để chốt"}
                 </span>
               </button>
             ) : (
               <div
                 key={slot.time}
-                className="bg-slate-100 border border-slate-200 text-slate-400 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center cursor-not-allowed"
+                className={`slot-tile slot-tile--${tone} cursor-not-allowed`}
               >
-                <span className="font-bold">{slot.time}</span>
-                <span className="text-[10px] mt-0.5 line-clamp-2">
+                <span className="slot-tile__time">{slot.time}</span>
+                <span className="slot-tile__meta">
                   {getPtSlotLabel(slot)}
                 </span>
               </div>
-            )
-          )}
+            );
+          })}
         </div>
       )}
 
       {/* Lỗi backend khi đổi lịch */}
       {rescheduleError && (
-        <div className="mt-3 bg-red-50 border border-red-300 text-red-700 text-[11px] font-semibold rounded-lg p-2.5 text-center">
+        <div className="app-alert app-alert--danger mt-3">
           {rescheduleError}
         </div>
       )}
 
       {/* Banner xác nhận + nút báo khách qua Zalo */}
       {notice && (
-        <div className="mt-3 bg-emerald-50 border border-emerald-300 rounded-lg p-2.5">
+        <div className="app-alert app-alert--success mt-3 text-left">
           <p className="text-[11px] font-semibold text-emerald-800 text-center">
             Đã chuyển lịch sang {notice.time} ({notice.day}) &amp; copy tin nhắn!
           </p>
-          <p className="text-[11px] text-emerald-700 mt-1 leading-snug">{notice.message}</p>
+          <p className="text-[11px] text-emerald-700 mt-1 leading-snug app-break whitespace-pre-line">{notice.message}</p>
           {/* Thẻ <a> thật: iOS/Zalo WebView luôn mở thẳng cuộc trò chuyện Zalo.
               Chỉ stopPropagation + copy tin nhắn, TUYỆT ĐỐI KHÔNG preventDefault */}
           <a
@@ -389,7 +311,7 @@ function RescheduleWorkoutPanel({ session, onClose }) {
               }
               contactClientViaZalo(targetClientId, targetPhone);
             }}
-            className="mt-2 w-full py-2 px-3 rounded-lg bg-blue-600 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center text-center no-underline"
+            className="app-btn app-btn--primary app-btn--sm app-btn--block mt-2 no-underline"
           >
             Báo khách qua Zalo
           </a>
@@ -453,7 +375,7 @@ function SessionCard({
 
   return (
     <div
-      className="bg-white rounded-xl border border-slate-300 shadow-sm p-4 cursor-pointer hover:bg-slate-50 transition-colors"
+      className="app-card cursor-pointer transition-colors hover:bg-slate-50"
       onClick={(e) => {
         if (!e.target.closest('button')) onClick(session);
       }}
@@ -467,15 +389,15 @@ function SessionCard({
               {session.time}
             </div>
             <div className="flex items-center justify-end gap-1.5 flex-wrap">
-              <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-full ${statusStyle.bg} flex-shrink-0`}>
+              <span className={`${statusStyle.bg} shrink-0`}>
                 {businessStatus}
               </span>
               {isUpcoming && (
                 <span
-                  className={`inline-flex items-center justify-center whitespace-nowrap px-2 py-1 text-[10px] font-semibold rounded-full border ${
+                  className={`app-badge ${
                     reminderStatus === REMINDER_STATUS.REMINDED
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-amber-50 text-amber-700 border-amber-200"
+                      ? "app-badge--success"
+                      : "app-badge--warning"
                   }`}
                 >
                   {reminderStatus}
@@ -490,8 +412,8 @@ function SessionCard({
           )}
 
           {/* Client Name & Phone */}
-          <div className="flex flex-col items-start gap-1 mb-2">
-            <Text.Title size="medium" className="font-semibold text-gray-900 truncate">{session.clientName}</Text.Title>
+          <div className="flex flex-col items-start gap-1 mb-2 min-w-0">
+            <Text.Title size="medium" className="font-semibold text-gray-900 truncate max-w-full">{session.clientName}</Text.Title>
             <Text className="text-xs text-slate-500">{session.phone}</Text>
           </div>
 
@@ -514,41 +436,39 @@ function SessionCard({
           {/* Thao tác chỉ hiện với buổi chưa chốt lịch sử */}
           {!isLocked && (
             <>
-              <div className="flex flex-wrap justify-center gap-2 mt-3">
+              <div className="flex flex-wrap gap-2 mt-3">
                 {isUpcoming && (
-                  <Button
-                    variant="primary"
-                    size="small"
+                  <button
+                    type="button"
                     disabled={isBusy}
-                    className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                    className="app-btn app-btn--success app-btn--sm flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleCompleteClick();
                     }}
                   >
                     Hoàn thành
-                  </Button>
+                  </button>
                 )}
                 {isUpcoming && eligibility.canRemind && (
-                  <Button
-                    variant="outline"
-                    size="small"
+                  <button
+                    type="button"
                     disabled={isBusy}
-                    className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                    className="app-btn app-btn--secondary app-btn--sm flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (!isBusy) onRemindDone(session.id);
                     }}
                   >
                     Đã nhắc lịch
-                  </Button>
+                  </button>
                 )}
                 {isUpcoming && (eligibility.canCancel || eligibility.canAbsent) && (
-                  <Button
-                    variant="outline"
-                    size="small"
+                  <button
+                    type="button"
+                    aria-expanded={showCancelOptions}
                     disabled={isBusy}
-                    className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                    className="app-btn app-btn--warning-soft app-btn--sm flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (isBusy) return;
@@ -557,37 +477,37 @@ function SessionCard({
                     }}
                   >
                     Hủy / Vắng
-                  </Button>
+                  </button>
                 )}
                 {isUpcoming && eligibility.canReschedule && (
-                  <Button
-                    variant="outline"
-                    size="small"
-                    className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+                  <button
+                    type="button"
+                    aria-expanded={isRescheduling}
+                    className="app-btn app-btn--soft app-btn--sm flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleReschedule(session.id);
                     }}
                   >
                     Đổi lịch nhanh
-                  </Button>
+                  </button>
                 )}
               </div>
 
               {/* Cảnh báo gói tập đã hết buổi */}
               {actionWarning && (
-                <div className="mt-2 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium rounded-lg p-2.5 text-center">
+                <div className="app-alert app-alert--warning mt-2 py-2">
                   {actionWarning}
                 </div>
               )}
 
               {/* Xác nhận hủy buổi / khách vắng mặt ngay trong thẻ */}
               {showCancelOptions && (
-                <div className="mt-2 bg-red-50 border border-red-200 rounded-lg p-2.5 space-y-2">
-                  <p className="text-[11px] font-semibold text-red-700 text-center">
+                <div className="mt-2 bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
+                  <p className="text-xs font-semibold text-red-700 text-center">
                     Chọn cách xử lý buổi tập
                   </p>
-                  <div className="flex flex-wrap justify-center gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {eligibility.canCancel && (
                       <button
                         type="button"
@@ -598,7 +518,7 @@ function SessionCard({
                           setShowCancelOptions(false);
                           onCancel(session.id, "Đã hủy");
                         }}
-                        className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold disabled:opacity-50"
+                        className="app-btn app-btn--danger app-btn--sm flex-1"
                       >
                         Hủy buổi (Trả lịch trống)
                       </button>
@@ -613,7 +533,7 @@ function SessionCard({
                           setShowCancelOptions(false);
                           onCancel(session.id, "Vắng mặt");
                         }}
-                        className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-semibold disabled:opacity-50"
+                        className="app-btn app-btn--warning-soft app-btn--sm flex-1"
                       >
                         Khách vắng mặt (No-show)
                       </button>
@@ -624,7 +544,7 @@ function SessionCard({
                         e.stopPropagation();
                         setShowCancelOptions(false);
                       }}
-                      className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold"
+                      className="app-btn app-btn--secondary app-btn--sm flex-1"
                     >
                       Đóng
                     </button>
@@ -637,7 +557,7 @@ function SessionCard({
           {/* Notes preview for completed/rescheduled */}
           {!isUpcoming && session.notes && session.notes.length > 0 && (
             <div className="pt-2">
-              <Text className="text-xs text-gray-500 line-clamp-2">
+              <Text className="text-xs text-gray-500 line-clamp-2 app-break">
                 {session.notes[session.notes.length - 1].time} - {session.notes[session.notes.length - 1].text}
               </Text>
             </div>
@@ -875,27 +795,30 @@ export function WorkoutAddView() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Header nền trắng đặc, sticky từ mép trên để chặn nội dung lọt qua tai thỏ */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full flex items-center gap-3 px-3 sm:px-4 md:px-8 pb-3 pr-24"
-        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 36px)' }}
-      >
-        <BackButton onClick={() => navigate(-1)} />
-        <Text.Title size="xLarge" className="font-bold text-gray-900">Thêm buổi tập mới</Text.Title>
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: nút quay lại + tiêu đề + phụ đề, chừa capsule phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
+          <BackButton onClick={() => navigate(-1)} />
+          <div className="flex-1 min-w-0">
+            <h1 className="app-page-header__title truncate">Thêm buổi tập mới</h1>
+            <p className="app-page-header__subtitle">Chọn học viên, ngày và khung giờ còn trống</p>
+          </div>
+        </div>
       </div>
 
       <div className="p-3 sm:p-4 md:px-8">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         {/* 1) Chọn học viên */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-          <label className="text-sm font-semibold text-slate-700 block">
-            Học viên <span className="text-red-500">*</span>
+        <div className="app-card space-y-2.5">
+          <label className="app-label" htmlFor="workout-add-client">
+            Học viên <span className="app-required">*</span>
           </label>
           <select
+            id="workout-add-client"
             value={selectedClientId}
             onChange={(e) => setSelectedClientId(e.target.value)}
-            className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="app-select"
           >
             {!selectedClientId && (
               <option value="" disabled>
@@ -917,33 +840,33 @@ export function WorkoutAddView() {
             })}
           </select>
           {selectedClient && selectedBookingState.eligible && (
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <p className="app-helper">
               Còn {remainingSessions} buổi chưa dùng · Đã đặt {scheduledSessions} buổi sắp tới · Có thể đặt thêm {availableToBook} buổi
             </p>
           )}
           {selectedClient && !selectedBookingState.eligible && (
-            <p className="text-[11px] text-amber-700 leading-snug">
+            <p className="text-xs text-amber-700 leading-relaxed">
               Không thể đặt lịch: {selectedBookingState.reason}
             </p>
           )}
           {clients.length > 0 && !clients.some((c) => getClientBookingState(c).eligible) && (
-            <p className="text-[11px] text-amber-700 leading-snug">
+            <p className="text-xs text-amber-700 leading-relaxed">
               Chỉ học viên Đang tập và còn buổi trống mới được đặt lịch.
             </p>
           )}
         </div>
 
         {/* 2) Chọn ngày tập theo lịch thật 7 ngày */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-          <label className="text-sm font-semibold text-slate-700 block">
-            Ngày tập <span className="text-red-500">*</span>
-          </label>
+        <div className="app-card space-y-2.5">
+          <p className="app-label mb-0">
+            Ngày tập <span className="app-required">*</span>
+          </p>
           <RealDayStrip
             selectedDateLabel={dateLabel}
             onSelect={setDateLabel}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold text-blue-700">
+            <p className="text-xs font-semibold text-blue-700 app-break">
               {resolveDisplayDayInfo(dateLabel)}
             </p>
             <OtherDatePicker
@@ -954,10 +877,10 @@ export function WorkoutAddView() {
         </div>
 
         {/* 3) Chọn khung giờ còn trống */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-          <label className="text-sm font-semibold text-slate-700 block">
-            Khung giờ <span className="text-red-500">*</span>
-          </label>
+        <div className="app-card space-y-2.5">
+          <p className="app-label mb-0">
+            Khung giờ <span className="app-required">*</span>
+          </p>
           {isLoadingSlots ? (
             <p className="text-xs text-slate-400 py-2 text-center">
               Đang tải lịch trống...
@@ -966,28 +889,30 @@ export function WorkoutAddView() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {slots.map((slot) => {
                 const isSelected = slot.time === timeSlot;
+                const tone = getSlotTone(slot);
                 return (
                   <button
                     key={slot.time}
                     type="button"
+                    aria-pressed={slot.isAvailable ? isSelected : undefined}
                     disabled={!slot.isAvailable}
                     onClick={() => {
                       if (slot.isAvailable) setTimeSlot(slot.time);
                     }}
-                    className={`rounded-lg p-2 text-xs font-semibold flex flex-col items-center justify-center text-center border ${
+                    className={`slot-tile ${
                       !slot.isAvailable
-                        ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
+                        ? `slot-tile--${tone} cursor-not-allowed`
                         : isSelected
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "bg-emerald-50 border-emerald-300 text-emerald-800 active:bg-emerald-100"
+                          ? "slot-tile--selected"
+                          : "slot-tile--available"
                     }`}
                   >
-                    <span className="font-bold">{slot.time}</span>
-                    <span className="text-[10px] mt-0.5">
+                    <span className="slot-tile__time">{slot.time}</span>
+                    <span className="slot-tile__meta">
                       {!slot.isAvailable
                         ? getPtSlotLabel(slot)
                         : isSelected
-                          ? "Đang chọn"
+                          ? "✓ Đang chọn"
                           : "Còn trống"}
                     </span>
                   </button>
@@ -996,70 +921,65 @@ export function WorkoutAddView() {
             </div>
           )}
           {slotError && (
-            <p className="text-[11px] text-red-600 font-medium text-center">
-              {slotError}
-            </p>
+            <p className="app-alert app-alert--danger py-2">{slotError}</p>
           )}
         </div>
 
-        {/* 4) Chọn nội dung buổi tập: pill gợi ý + ô nhập tự do */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <label className="text-sm font-semibold text-slate-700 block">
-            Nội dung buổi tập <span className="text-red-500">*</span>
+        {/* 4) Chọn nội dung buổi tập: chip gợi ý + ô nhập tự do */}
+        <div className="app-card space-y-3">
+          <label className="app-label mb-0" htmlFor="workout-add-type">
+            Nội dung buổi tập <span className="app-required">*</span>
           </label>
           <div className="flex flex-wrap gap-2">
             {workoutPresets.map((preset) => (
               <button
                 key={preset}
                 type="button"
+                aria-pressed={workoutType === preset}
                 onClick={() => setWorkoutType(preset)}
-                className={`flex items-center justify-center text-center whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                  workoutType === preset
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-blue-50 text-blue-700 border-blue-200"
-                }`}
+                className="app-chip whitespace-normal text-left"
               >
                 {preset}
               </button>
             ))}
           </div>
           <input
+            id="workout-add-type"
             type="text"
             value={workoutType}
             onChange={(e) => setWorkoutType(e.target.value)}
             placeholder="Hoặc nhập nội dung khác..."
-            className="w-full h-10 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="app-input"
           />
         </div>
 
         {/* 5) Ghi chú / bài tập chi tiết */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-          <label className="text-sm font-semibold text-slate-700 block">
+        <div className="app-card space-y-2.5">
+          <label className="app-label mb-0" htmlFor="workout-add-note">
             Ghi chú / Bài tập chi tiết
           </label>
           <textarea
+            id="workout-add-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+            className="app-textarea"
             placeholder="Ví dụ: Khởi động 10 phút, bench press 4x8..."
           />
         </div>
 
         {/* Thông báo lỗi khi thiếu dữ liệu */}
         {formError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-            {formError}
-          </div>
+          <div className="app-alert app-alert--danger">{formError}</div>
         )}
 
         {/* Nút Hủy / Lưu buổi tập */}
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="app-form-actions pt-1">
           <button
             type="button"
             disabled={isSubmitting}
             onClick={() => navigate(-1)}
-            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 active:bg-gray-50 disabled:opacity-50"
+            className="app-btn app-btn--secondary"
           >
             Hủy
           </button>
@@ -1070,13 +990,7 @@ export function WorkoutAddView() {
               !selectedClientId ||
               !selectedBookingState.eligible
             }
-            className={`inline-flex items-center justify-center text-center h-10 px-4 rounded-lg text-sm font-semibold text-white shadow-sm ${
-              isSubmitting ||
-              !selectedClientId ||
-              !selectedBookingState.eligible
-                ? "bg-blue-300"
-                : "bg-blue-600 active:bg-blue-700"
-            }`}
+            className="app-btn app-btn--primary"
           >
             {isSubmitting ? "Đang lưu..." : "Lưu buổi tập"}
           </button>
@@ -1196,16 +1110,17 @@ export function WorkoutDetailView() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Header nền trắng đặc, sticky từ mép trên để chặn nội dung lọt qua tai thỏ */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full flex items-center gap-3 px-3 sm:px-4 md:px-8 pb-3 pr-24"
-        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 36px)' }}
-      >
-        <BackButton onClick={() => navigate(-1)} />
-        <div className="flex-1 min-w-0">
-          <Text.Title size="xLarge" className="font-bold text-gray-900 truncate">Chi tiết buổi tập</Text.Title>
-          <Text className="text-sm text-gray-500">{localSession.clientName} • {formatDateLabel(localSession.date, localSession.dateLabel)}</Text>
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: nút quay lại + tiêu đề + phụ đề, chừa capsule phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
+          <BackButton onClick={() => navigate(-1)} />
+          <div className="flex-1 min-w-0">
+            <h1 className="app-page-header__title truncate">Chi tiết buổi tập</h1>
+            <p className="app-page-header__subtitle truncate">
+              {localSession.clientName} • {formatDateLabel(localSession.date, localSession.dateLabel)}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -1213,27 +1128,25 @@ export function WorkoutDetailView() {
       <div className="p-3 sm:p-4 md:px-8 space-y-4">
       {/* Lỗi backend khi đổi trạng thái */}
       {detailError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-          {detailError}
-        </div>
+        <div className="app-alert app-alert--danger">{detailError}</div>
       )}
       {/* Main Info Card */}
-      <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-4">
+      <div className="app-card space-y-4">
         {/* Time & Status */}
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+          <div className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-bold rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
             {localSession.time}
           </div>
           <div className="flex items-center justify-end gap-2 flex-wrap">
-            <span className={`justify-center text-center inline-flex items-center whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${statusStyle.bg}`}>
+            <span className={`${statusStyle.bg} app-badge--md`}>
               {businessStatus}
             </span>
             {isUpcomingDetail && (
               <span
-                className={`inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1 text-xs font-semibold rounded-full border ${
+                className={`app-badge app-badge--md ${
                   reminderStatus === REMINDER_STATUS.REMINDED
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
+                    ? "app-badge--success"
+                    : "app-badge--warning"
                 }`}
               >
                 {reminderStatus}
@@ -1242,31 +1155,31 @@ export function WorkoutDetailView() {
           </div>
         </div>
         {isUpcomingDetail && eligibility.isOverdue && (
-          <div className="text-xs font-semibold text-amber-700">
+          <div className="app-alert app-alert--warning py-2 text-xs font-semibold">
             Quá giờ chưa ghi nhận kết quả
           </div>
         )}
 
         {/* Client Info */}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-1">
           <Avatar size="large" src={client?.avatar || `https://i.pravatar.cc/150?u=${localSession.clientId || localSession.id}`} alt={localSession.clientName} />
           <div className="flex-1 min-w-0">
-            <Text.Title size="medium" className="font-semibold text-gray-900">{localSession.clientName}</Text.Title>
-            <Text className="text-xs text-slate-500">{localSession.phone}</Text>
+            <p className="text-base font-bold text-slate-900 truncate">{localSession.clientName}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{localSession.phone}</p>
           </div>
         </div>
 
         {/* Colored Pill Boxes — strict grid-cols-3, never wraps */}
-        <div className="grid grid-cols-3 gap-2 w-full pt-2">
-          <div className={`flex flex-col items-center justify-center text-center p-2 rounded-xl min-w-0 ${getFocusPillStyle()}`}>
+        <div className="grid grid-cols-3 gap-2 w-full pt-1">
+          <div className={`flex flex-col items-center justify-center text-center p-2.5 rounded-xl min-w-0 ${getFocusPillStyle()}`}>
             <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight mb-0.5">NỘI DUNG</span>
             <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{localSession.workoutType || localSession.focus}</span>
           </div>
-          <div className={`flex flex-col items-center justify-center text-center p-2 rounded-xl min-w-0 ${getProgressPillStyle()}`}>
+          <div className={`flex flex-col items-center justify-center text-center p-2.5 rounded-xl min-w-0 ${getProgressPillStyle()}`}>
             <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight mb-0.5">TIẾN ĐỘ</span>
             <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{detailProgressLabel}</span>
           </div>
-          <div className={`flex flex-col items-center justify-center text-center p-2 rounded-xl min-w-0 ${getDatePillStyle()}`}>
+          <div className={`flex flex-col items-center justify-center text-center p-2.5 rounded-xl min-w-0 ${getDatePillStyle()}`}>
             <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight mb-0.5">NGÀY TẬP</span>
             <span className="text-xs font-bold leading-snug line-clamp-2 break-words w-full">{formatDateLabel(localSession.date, localSession.dateLabel)}</span>
           </div>
@@ -1275,15 +1188,15 @@ export function WorkoutDetailView() {
 
       {/* Bài tập dự kiến của buổi tập (lấy từ trường exercises) */}
       {localSession.exercises && localSession.exercises.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-2">
-          <Text.Title size="medium" className="font-bold text-gray-900">Bài tập dự kiến</Text.Title>
-          <div className="space-y-1.5">
+        <div className="app-card space-y-2.5">
+          <h2 className="app-section-title">Bài tập dự kiến</h2>
+          <div className="space-y-2">
             {localSession.exercises.map((exercise, index) => (
-              <div key={index} className="flex items-start gap-2">
+              <div key={index} className="flex items-start gap-2.5">
                 <span className="shrink-0 w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold flex items-center justify-center text-center">
                   {index + 1}
                 </span>
-                <Text className="text-sm text-gray-700 leading-snug">{exercise}</Text>
+                <p className="flex-1 min-w-0 text-sm text-slate-700 leading-snug app-break">{exercise}</p>
               </div>
             ))}
           </div>
@@ -1291,69 +1204,67 @@ export function WorkoutDetailView() {
       )}
 
       {/* Ghi chú buổi tập: chỉ đọc từ Session.note (không có chỉnh sửa local-only) */}
-      <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-3">
-        <Text.Title size="medium" className="font-bold text-gray-900">Ghi chú buổi tập</Text.Title>
+      <div className="app-card space-y-3">
+        <h2 className="app-section-title">Ghi chú buổi tập</h2>
         {localSession.notes && localSession.notes.length > 0 ? (
           <div className="space-y-2">
             {localSession.notes.slice().reverse().map((note, idx) => (
-              <div key={note.id ?? idx} className="bg-slate-50 rounded-lg p-3 border border-slate-200 flex flex-col gap-1">
-                <span className="text-[10px] opacity-75 uppercase">Ghi chú</span>
-                <Text className="text-xs text-gray-700 whitespace-pre-line">{note.text}</Text>
+              <div key={note.id ?? idx} className="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col gap-1">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Ghi chú</span>
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line app-break">{note.text}</p>
               </div>
             ))}
           </div>
         ) : (
-          <Text className="text-xs text-slate-500">Buổi tập này chưa có ghi chú.</Text>
+          <p className="text-xs text-slate-500">Buổi tập này chưa có ghi chú.</p>
         )}
       </div>
 
       {/* Thao tác cho buổi chưa hoàn thành */}
       {businessStatus === SESSION_STATUS.SCHEDULED && (
-        <div className="bg-white rounded-xl border border-slate-300 p-4 space-y-2">
-          <Text className="font-medium text-gray-900">Cập nhật trạng thái</Text>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              variant="primary"
-              size="small"
+        <div className="app-card space-y-3">
+          <h2 className="app-section-title">Cập nhật trạng thái</h2>
+          <div className="grid grid-cols-1 gap-2">
+            <button
+              type="button"
               disabled={isUpdatingStatus}
-              className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
+              className="app-btn app-btn--success app-btn--block"
               onClick={() => handleStatusChange(SESSION_STATUS.COMPLETED)}
             >
-              Hoàn thành
-            </Button>
-            {eligibility.canRemind && (
-              <Button
-                variant="outline"
-                size="small"
-                disabled={isUpdatingStatus}
-                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-                onClick={() => handleStatusChange(SESSION_STATUS.SCHEDULED)}
-              >
-                Đã nhắc lịch
-              </Button>
-            )}
-            {eligibility.canCancel && (
-              <Button
-                variant="outline"
-                size="small"
-                disabled={isUpdatingStatus}
-                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-                onClick={() => handleStatusChange(SESSION_STATUS.CANCELLED)}
-              >
-                Hủy buổi (Trả lịch trống)
-              </Button>
-            )}
-            {eligibility.canAbsent && (
-              <Button
-                variant="outline"
-                size="small"
-                disabled={isUpdatingStatus}
-                className="inline-flex items-center justify-center text-center w-auto px-4 py-1.5 text-xs font-medium rounded-lg"
-                onClick={() => handleStatusChange(SESSION_STATUS.ABSENT)}
-              >
-                Khách vắng mặt (No-show)
-              </Button>
-            )}
+              Hoàn thành buổi tập
+            </button>
+            <div className="flex flex-wrap gap-2">
+              {eligibility.canRemind && (
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  className="app-btn app-btn--secondary app-btn--sm flex-1"
+                  onClick={() => handleStatusChange(SESSION_STATUS.SCHEDULED)}
+                >
+                  Đã nhắc lịch
+                </button>
+              )}
+              {eligibility.canCancel && (
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  className="app-btn app-btn--danger-soft app-btn--sm flex-1"
+                  onClick={() => handleStatusChange(SESSION_STATUS.CANCELLED)}
+                >
+                  Hủy buổi (Trả lịch trống)
+                </button>
+              )}
+              {eligibility.canAbsent && (
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  className="app-btn app-btn--warning-soft app-btn--sm flex-1"
+                  onClick={() => handleStatusChange(SESSION_STATUS.ABSENT)}
+                >
+                  Khách vắng mặt (No-show)
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -1363,17 +1274,21 @@ export function WorkoutDetailView() {
         businessStatus === SESSION_STATUS.CANCELLED ||
         businessStatus === SESSION_STATUS.ABSENT) && (
         <div
-          className={`border rounded-xl p-4 ${
+          className={`border rounded-2xl p-4 ${
             businessStatus === SESSION_STATUS.COMPLETED
-              ? "bg-green-50 border-green-200"
-              : "bg-slate-50 border-slate-200"
+              ? "bg-emerald-50 border-emerald-200"
+              : businessStatus === SESSION_STATUS.CANCELLED
+                ? "bg-red-50/60 border-red-200"
+                : "bg-slate-50 border-slate-200"
           }`}
         >
-          <Text
-            className={`font-medium ${
+          <p
+            className={`font-bold ${
               businessStatus === SESSION_STATUS.COMPLETED
-                ? "text-green-800"
-                : "text-slate-700"
+                ? "text-emerald-800"
+                : businessStatus === SESSION_STATUS.CANCELLED
+                  ? "text-red-700"
+                  : "text-slate-700"
             }`}
           >
             {businessStatus === SESSION_STATUS.COMPLETED
@@ -1381,16 +1296,16 @@ export function WorkoutDetailView() {
               : businessStatus === SESSION_STATUS.ABSENT
                 ? "Khách đã vắng mặt (No-show)"
                 : "Buổi tập đã hủy"}
-          </Text>
-          <Text
-            className={`text-sm mt-1 ${
+          </p>
+          <p
+            className={`text-sm mt-1 leading-relaxed ${
               businessStatus === SESSION_STATUS.COMPLETED
-                ? "text-green-700"
+                ? "text-emerald-700"
                 : "text-slate-500"
             }`}
           >
             Trạng thái này không thể thay đổi. Tạo buổi tập mới nếu cần.
-          </Text>
+          </p>
         </div>
       )}
       </div>
@@ -1870,24 +1785,21 @@ export default function WorkoutsPage() {
   // ----- (4) GIAO DIỆN -----
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
       <div>
-          {/* Header nền trắng đặc, sticky từ mép trên để chặn nội dung lọt qua tai thỏ */}
-          <div
-            className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full pb-0"
-            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 36px)' }}
-          >
-            {/* Chỉ hàng tiêu đề giữ khoảng trống bên phải cho capsule của Zalo */}
-            <div className="flex items-center gap-2 pl-4 pr-24 md:pl-8 md:pr-24">
+          {/* Header chuẩn: sticky, chừa safe-area trên + khoảng trống capsule phải */}
+          <div className="safe-area-top sticky top-0 z-30 bg-white border-b border-slate-200 w-full pb-0">
+            {/* Hàng tiêu đề chừa khoảng trống bên phải cho capsule của Zalo */}
+            <div className="flex items-center gap-3 pl-3 pr-[var(--app-capsule-reserve)] sm:pl-4 md:pl-8 md:pr-[var(--app-capsule-reserve)]">
               <BackButton onClick={() => navigate(-1)} />
               <div className="flex-1 min-w-0">
-                <Text.Title size="xLarge" className="font-bold text-gray-900">Lịch & Buổi tập</Text.Title>
-                <Text className="text-sm text-gray-500">Quản lý buổi tập và giờ làm việc của PT</Text>
+                <h1 className="app-page-header__title truncate">Lịch &amp; Buổi tập</h1>
+                <p className="app-page-header__subtitle truncate">Quản lý buổi tập và giờ làm việc của PT</p>
               </div>
             </div>
 
             {/* Tab con: Lịch tập | Lịch làm việc — full-width, không chừa capsule */}
-            <div className="w-full px-4 md:px-8 pt-3 pb-2.5">
+            <div className="w-full px-3 sm:px-4 md:px-8 pt-3 pb-2.5">
               <div
                 role="tablist"
                 aria-label="Lịch tập và lịch làm việc"
@@ -1936,32 +1848,33 @@ export default function WorkoutsPage() {
             id="workouts-panel-schedule"
             role="tabpanel"
             aria-labelledby="workouts-tab-schedule"
-            className={activeTab === "schedule" ? "px-4 md:px-8 pt-4 pb-28 space-y-3" : "hidden"}
+            className={activeTab === "schedule" ? "px-3 sm:px-4 md:px-8 pt-4 pb-2 space-y-3" : "hidden"}
           >
             {/* Search Input + hành động tạo buổi / chặn giờ */}
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <SearchIcon />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Tìm theo tên học viên hoặc nội dung tập..."
-                  className="w-full pl-9 pr-4 h-9 text-sm px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="app-input app-input--search"
                 />
               </div>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleOpenAdd}
-                  className="flex-1 sm:flex-none h-9 px-3 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center text-center active:bg-blue-700"
+                  className="app-btn app-btn--primary app-btn--sm flex-1 sm:flex-none"
                 >
                   + Tạo buổi tập mới
                 </button>
                 <button
                   type="button"
+                  aria-expanded={showBlockForm}
                   onClick={handleToggleBlockForm}
-                  className="h-9 px-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold flex items-center justify-center text-center"
+                  className="app-btn app-btn--warning-soft app-btn--sm shrink-0"
                 >
                   Chặn giờ
                 </button>
@@ -1973,14 +1886,14 @@ export default function WorkoutsPage() {
               <form
                 onSubmit={handleCreateBlock}
                 aria-label="Chặn ngày hoặc khung giờ"
-                className="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2"
+                className="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-3"
               >
-                <p className="text-xs font-bold text-amber-800">
+                <p className="text-sm font-bold text-amber-800">
                   Chặn ngày / khung giờ
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div className="space-y-1">
-                    <label htmlFor="matrix-block-date" className="text-[11px] font-semibold text-amber-800">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label htmlFor="matrix-block-date" className="app-label text-amber-800">
                       Ngày
                     </label>
                     <input
@@ -1989,18 +1902,18 @@ export default function WorkoutsPage() {
                       value={blockDate}
                       onChange={(event) => setBlockDate(event.target.value)}
                       required
-                      className="w-full h-9 rounded-lg border border-amber-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      className="app-input"
                     />
                   </div>
-                  <div className="space-y-1">
-                    <label htmlFor="matrix-block-time" className="text-[11px] font-semibold text-amber-800">
+                  <div>
+                    <label htmlFor="matrix-block-time" className="app-label text-amber-800">
                       Thời gian
                     </label>
                     <select
                       id="matrix-block-time"
                       value={blockTime}
                       onChange={(event) => setBlockTime(event.target.value)}
-                      className="w-full h-9 rounded-lg border border-amber-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      className="app-select"
                     >
                       <option value="ALL">Cả ngày (Nghỉ)</option>
                       {STANDARD_TIME_SLOTS.map((time) => (
@@ -2008,8 +1921,8 @@ export default function WorkoutsPage() {
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-1">
-                    <label htmlFor="matrix-block-reason" className="text-[11px] font-semibold text-amber-800">
+                  <div>
+                    <label htmlFor="matrix-block-reason" className="app-label text-amber-800">
                       Lý do
                     </label>
                     <input
@@ -2018,13 +1931,13 @@ export default function WorkoutsPage() {
                       value={blockReason}
                       onChange={(event) => setBlockReason(event.target.value)}
                       placeholder="PT bận / Nghỉ"
-                      className="w-full h-9 rounded-lg border border-amber-300 bg-white px-2 text-xs text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      className="app-input"
                     />
                   </div>
                 </div>
 
                 {blockError && (
-                  <p className="text-[11px] text-red-600 font-medium text-center">
+                  <p className="app-alert app-alert--danger py-2">
                     {blockError}
                   </p>
                 )}
@@ -2033,16 +1946,14 @@ export default function WorkoutsPage() {
                   <button
                     type="submit"
                     disabled={isBlocking}
-                    className={`flex-1 h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
-                      isBlocking ? "bg-amber-300" : "bg-amber-600 active:bg-amber-700"
-                    }`}
+                    className="app-btn app-btn--warning-soft app-btn--sm flex-1"
                   >
                     {isBlocking ? "Đang thêm..." : "+ Thêm"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowBlockForm(false)}
-                    className="px-3 h-9 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold flex items-center justify-center text-center"
+                    className="app-btn app-btn--secondary app-btn--sm shrink-0"
                   >
                     Đóng
                   </button>
@@ -2056,12 +1967,9 @@ export default function WorkoutsPage() {
                 <button
                   key={f.key}
                   type="button"
+                  aria-pressed={activeFilter === f.key}
                   onClick={() => setActiveFilter(f.key)}
-                  className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs border flex items-center justify-center gap-1.5 transition-colors ${
-                    activeFilter === f.key
-                      ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-sm"
-                      : "bg-slate-100 text-slate-600 border-slate-200 font-medium hover:bg-slate-200/70"
-                  }`}
+                  className="app-chip shrink-0"
                 >
                   {f.label}
                   <span
@@ -2079,27 +1987,23 @@ export default function WorkoutsPage() {
 
             {/* Lỗi backend khi điểm danh / nhắc lịch */}
             {actionError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-                {actionError}
-              </div>
+              <div className="app-alert app-alert--danger">{actionError}</div>
             )}
 
             {/* Lỗi duyệt/từ chối (ví dụ 409: ca vừa bị học viên khác đặt) */}
             {requestActionError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-                {requestActionError}
-              </div>
+              <div className="app-alert app-alert--danger">{requestActionError}</div>
             )}
 
             {/* Yêu cầu đổi lịch từ học viên đang chờ PT duyệt */}
             {pendingRequests.length > 0 && (
-              <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-3">
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-amber-800">
+                    <p className="text-base font-bold text-amber-800">
                       Yêu cầu đổi lịch chờ duyệt
                     </p>
-                    <p className="text-[11px] text-amber-700 mt-0.5">
+                    <p className="text-xs text-amber-700 mt-0.5">
                       {pendingRequests.length} yêu cầu mới từ học viên
                     </p>
                   </div>
@@ -2108,15 +2012,15 @@ export default function WorkoutsPage() {
                   </span>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {pendingRequests.map((request) => (
                     <div
                       key={request.id}
-                      className="bg-white rounded-lg border border-amber-200 p-3"
+                      className="bg-white rounded-xl border border-amber-200 p-3 shadow-sm"
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-bold text-slate-900">
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                          <span className="text-sm font-bold text-slate-900 app-break">
                             {request.client ? request.client.name : "Học viên"}
                           </span>
                           {request.client && (
@@ -2125,38 +2029,30 @@ export default function WorkoutsPage() {
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold bg-amber-50 text-amber-700 border-amber-200">
-                          {getRequestStatusBadge(request.status).label}
-                        </span>
+                        <RequestStatusBadge status={request.status} />
                       </div>
 
-                      {/* Lịch hiện tại -> khung giờ học viên mong muốn */}
-                      <p className="text-xs text-slate-600 mt-1">
-                        Buổi hiện tại:{" "}
-                        {request.session
-                          ? `${formatSessionDateDisplay(request.session)} · ${request.session.time}`
-                          : "--"}
-                      </p>
-                      <p className="text-xs font-bold text-amber-800 mt-1">
-                        Mong muốn: {formatRequestedDateDisplay(request)} · {request.requestedTime}
-                      </p>
+                      {/* Phân biệt rõ lịch gốc / lịch đề xuất / lịch hiện tại */}
+                      <RequestScheduleSummary request={request} />
+
                       {request.reason && (
-                        <p className="text-[11px] text-slate-500 mt-1">
+                        <p className="text-[11px] text-slate-500 mt-1.5 app-break">
                           Lý do: {request.reason}
                         </p>
                       )}
 
                       {/* Ô nhập ghi chú khi PT chọn Từ chối */}
                       {rejectingRequestId === request.id ? (
-                        <div className="mt-2 space-y-2">
+                        <div className="mt-2.5 space-y-2">
                           <input
                             type="text"
                             value={rejectNote}
                             onChange={(e) => setRejectNote(e.target.value)}
                             placeholder="Nhập lý do từ chối (bắt buộc)"
-                            className="w-full h-9 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-label="Lý do từ chối"
+                            className="app-input"
                           />
-                          <p className="text-[10px] text-slate-500">
+                          <p className="app-helper mt-0">
                             Lý do từ chối là bắt buộc và sẽ được gửi tới học viên.
                           </p>
                           <div className="flex gap-2">
@@ -2164,11 +2060,7 @@ export default function WorkoutsPage() {
                               type="button"
                               onClick={() => handleRejectRequest(request.id)}
                               disabled={processingRequestId !== null}
-                              className={`flex-1 h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
-                                processingRequestId === request.id
-                                  ? "bg-red-300"
-                                  : "bg-red-600 active:bg-red-700"
-                              }`}
+                              className="app-btn app-btn--danger app-btn--sm flex-1"
                             >
                               {processingRequestId === request.id
                                 ? "Đang xử lý..."
@@ -2178,23 +2070,19 @@ export default function WorkoutsPage() {
                               type="button"
                               onClick={() => setRejectingRequestId(null)}
                               disabled={processingRequestId !== null}
-                              className="px-3 h-9 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center text-center"
+                              className="app-btn app-btn--secondary app-btn--sm shrink-0"
                             >
                               Hủy
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="flex gap-2 mt-2">
+                        <div className="flex gap-2 mt-2.5">
                           <button
                             type="button"
                             onClick={() => handleApproveRequest(request.id)}
                             disabled={processingRequestId !== null}
-                            className={`flex-1 h-9 rounded-lg text-xs font-bold text-white flex items-center justify-center text-center ${
-                              processingRequestId === request.id
-                                ? "bg-emerald-300"
-                                : "bg-emerald-600 active:bg-emerald-700"
-                            }`}
+                            className="app-btn app-btn--success app-btn--sm flex-1"
                           >
                             {processingRequestId === request.id
                               ? "Đang duyệt..."
@@ -2208,7 +2096,7 @@ export default function WorkoutsPage() {
                               setRequestActionError("");
                             }}
                             disabled={processingRequestId !== null}
-                            className="px-3 h-9 rounded-lg bg-white border border-red-200 text-red-600 text-xs font-semibold flex items-center justify-center text-center"
+                            className="app-btn app-btn--danger-soft app-btn--sm shrink-0"
                           >
                             Từ chối
                           </button>
@@ -2221,22 +2109,23 @@ export default function WorkoutsPage() {
             )}
 
             {/* Bảng kiểm tra nhanh Ca Trống / Ca Kín trong ngày */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3">
+            <div className="app-card p-3">
               {/* Thanh tiêu đề: chạm để thu gọn / mở rộng bảng */}
               <button
                 type="button"
+                aria-expanded={showSlotBoard}
                 onClick={() => setShowSlotBoard(!showSlotBoard)}
                 className="w-full flex items-center justify-between gap-2 text-left"
               >
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-slate-900">
+                  <span className="block app-section-title">
                     Lịch trống &amp; Ca dạy của PT
                   </span>
-                  <span className="block text-[11px] text-slate-500 mt-0.5">
+                  <span className="block text-xs text-slate-500 mt-0.5">
                     Chạm vào ca trống để xếp lịch ngay
                   </span>
                 </span>
-                <span className="shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-600">
+                <span className="shrink-0 app-badge app-badge--neutral">
                   {showSlotBoard ? "Thu gọn" : "Mở rộng"}
                 </span>
               </button>
@@ -2250,7 +2139,7 @@ export default function WorkoutsPage() {
                       onSelect={setSelectedMatrixDay}
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-700">
+                      <p className="text-xs font-bold text-slate-700 app-break">
                         Lịch ngày {resolveDisplayDayInfo(selectedMatrixDay)}
                       </p>
                       <OtherDatePicker
@@ -2260,6 +2149,26 @@ export default function WorkoutsPage() {
                     </div>
                   </div>
 
+                  {/* Chú giải trạng thái khung giờ: màu + văn bản */}
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-sm border border-dashed border-emerald-500 bg-emerald-50" />
+                      Còn trống
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-sm border border-indigo-300 bg-indigo-50" />
+                      Đã có lịch
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-sm border border-rose-300 bg-rose-50" />
+                      PT đã chặn
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-sm border border-slate-300 bg-slate-100" />
+                      Ngoài giờ / Nghỉ
+                    </span>
+                  </div>
+
                   {isLoadingMatrix && (
                     <p className="text-xs text-slate-400 py-3 text-center">
                       Đang tải lịch trống...
@@ -2267,13 +2176,13 @@ export default function WorkoutsPage() {
                   )}
 
                   {matrixError && (
-                    <div className="mt-2 bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium rounded-lg p-2.5 text-center">
+                    <div className="app-alert app-alert--danger mt-2 py-2">
                       {matrixError}
                     </div>
                   )}
 
                   {matrixNotice && (
-                    <div className="mt-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium rounded-lg p-2.5 text-center">
+                    <div className="app-alert app-alert--success mt-2 py-2">
                       {matrixNotice}
                     </div>
                   )}
@@ -2286,12 +2195,15 @@ export default function WorkoutsPage() {
                           return (
                             <div
                               key={slot.time}
-                              className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center"
+                              className="slot-tile slot-tile--booked"
                             >
-                              <span className="font-bold">{slot.time}</span>
-                              <span className="text-[10px] mt-0.5 line-clamp-2">
-                                {slot.bookedBy || "Đã có lịch"}
-                              </span>
+                              <span className="slot-tile__time">{slot.time}</span>
+                              <span className="slot-tile__meta">Đã có lịch</span>
+                              {slot.bookedBy && (
+                                <span className="slot-tile__meta font-bold">
+                                  {slot.bookedBy}
+                                </span>
+                              )}
                             </div>
                           );
                         }
@@ -2301,19 +2213,21 @@ export default function WorkoutsPage() {
                           return (
                             <div
                               key={slot.time}
-                              className="bg-rose-50 border border-rose-200 text-rose-800 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center"
+                              className="slot-tile slot-tile--blocked"
                             >
-                              <span className="font-bold">{slot.time}</span>
-                              <span className="text-[10px] mt-0.5 line-clamp-2">
+                              <span className="slot-tile__time">{slot.time}</span>
+                              <span className="slot-tile__meta">
                                 {slot.unavailableReason || "PT đã chặn giờ"}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => handleReopenSlot(slot)}
-                                className="mt-1 w-full h-7 rounded-md bg-white border border-rose-300 text-rose-700 text-[10px] font-bold flex items-center justify-center text-center"
-                              >
-                                Mở lại
-                              </button>
+                              <div className="slot-tile__actions">
+                                <button
+                                  type="button"
+                                  onClick={() => handleReopenSlot(slot)}
+                                  className="app-btn app-btn--secondary app-btn--xs w-full"
+                                >
+                                  Mở lại
+                                </button>
+                              </div>
                             </div>
                           );
                         }
@@ -2323,31 +2237,29 @@ export default function WorkoutsPage() {
                           return (
                             <div
                               key={slot.time}
-                              className="bg-emerald-50 border border-dashed border-emerald-400 text-emerald-800 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center"
+                              className="slot-tile slot-tile--available"
                             >
-                              <span className="font-bold">{slot.time}</span>
-                              <span className="text-[10px] mt-0.5">Ca trống</span>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenAddFromSlot(slot.time)}
-                                className="mt-1 w-full h-7 rounded-md bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center text-center"
-                              >
-                                + Xếp lịch
-                              </button>
-                              <button
-                                type="button"
-                                disabled={blockingSlotTime === slot.time}
-                                onClick={() => handleBlockSlot(slot)}
-                                className={`mt-1 w-full h-7 rounded-md bg-white border border-rose-200 text-[10px] font-bold flex items-center justify-center text-center ${
-                                  blockingSlotTime === slot.time
-                                    ? "text-rose-300"
-                                    : "text-rose-600"
-                                }`}
-                              >
-                                {blockingSlotTime === slot.time
-                                  ? "Đang chặn..."
-                                  : "Chặn giờ"}
-                              </button>
+                              <span className="slot-tile__time">{slot.time}</span>
+                              <span className="slot-tile__meta">Còn trống</span>
+                              <div className="slot-tile__actions">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenAddFromSlot(slot.time)}
+                                  className="app-btn app-btn--success app-btn--xs w-full"
+                                >
+                                  + Xếp lịch
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={blockingSlotTime === slot.time}
+                                  onClick={() => handleBlockSlot(slot)}
+                                  className="app-btn app-btn--danger-soft app-btn--xs w-full"
+                                >
+                                  {blockingSlotTime === slot.time
+                                    ? "Đang chặn..."
+                                    : "Chặn giờ"}
+                                </button>
+                              </div>
                             </div>
                           );
                         }
@@ -2356,10 +2268,10 @@ export default function WorkoutsPage() {
                         return (
                           <div
                             key={slot.time}
-                            className="bg-slate-100 border border-slate-200 text-slate-500 rounded-lg p-2 text-xs flex flex-col items-center justify-center text-center"
+                            className="slot-tile slot-tile--off"
                           >
-                            <span className="font-bold">{slot.time}</span>
-                            <span className="text-[10px] mt-0.5 line-clamp-2">
+                            <span className="slot-tile__time">{slot.time}</span>
+                            <span className="slot-tile__meta">
                               {slot.unavailableReason || "Không khả dụng"}
                             </span>
                           </div>
@@ -2475,18 +2387,17 @@ export default function WorkoutsPage() {
 
               {/* Empty State */}
               {filteredSessions.length === 0 && (
-                <div className="bg-white rounded-xl shadow-sm p-8 text-center">
-                  
-                  <Text.Title size="medium" className="font-bold text-gray-900 mb-1">Không tìm thấy buổi tập</Text.Title>
-                  <Text className="text-gray-500">
+                <div className="app-card p-8 text-center">
+                  <p className="text-base font-bold text-slate-900 mb-1">Không tìm thấy buổi tập</p>
+                  <p className="text-sm text-slate-500">
                     {searchQuery ? "Thử từ khóa khác hoặc xóa bộ lọc" : "Chưa có buổi tập nào. Hãy thêm buổi tập đầu tiên!"}
-                  </Text>
+                  </p>
                 </div>
               )}
             </div>
 
             {/* Lịch sử yêu cầu đổi lịch (mặc định thu gọn, đặt cuối trang) */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2">
+            <div className="app-card p-3 space-y-2">
               <button
                 type="button"
                 onClick={() => setShowRequestHistory((previous) => !previous)}
@@ -2498,7 +2409,7 @@ export default function WorkoutsPage() {
                     ? "Ẩn lịch sử yêu cầu"
                     : `Hiển thị lịch sử yêu cầu (${processedRequests.length})`}
                 </span>
-                <span className="shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-600">
+                <span className="shrink-0 app-badge app-badge--neutral">
                   {showRequestHistory ? "Thu gọn" : "Mở rộng"}
                 </span>
               </button>
@@ -2509,60 +2420,47 @@ export default function WorkoutsPage() {
                     Chưa có yêu cầu đổi lịch nào đã xử lý.
                   </p>
                 ) : (
-                  <div className="space-y-2">
-                    {processedRequests.map((request) => {
-                      const badge = getRequestStatusBadge(request.status);
-                      return (
-                        <div
-                          key={request.id}
-                          className="bg-slate-50 border border-slate-200 rounded-lg p-3"
-                        >
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="text-xs font-bold text-slate-800">
-                              {request.client ? request.client.name : "Học viên"}
-                            </span>
-                            <span
-                              className={`inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${badge.className}`}
-                            >
-                              {badge.label}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-600 mt-1">
-                            Buổi hiện tại:{" "}
-                            {request.session
-                              ? `${formatSessionDateDisplay(request.session)} · ${request.session.time}`
-                              : "--"}
-                          </p>
-                          <p className="text-[11px] text-slate-600">
-                            Mong muốn: {formatRequestedDateDisplay(request)} ·{" "}
-                            {request.requestedTime}
-                          </p>
-                          {request.reason && (
-                            <p className="text-[11px] text-slate-500 mt-1">
-                              Lý do: {request.reason}
-                            </p>
-                          )}
-                          {request.status === REQUEST_STATUS.REJECTED &&
-                            request.ptNote && (
-                              <p className="text-[11px] text-red-600 mt-1">
-                                Lý do từ chối: {request.ptNote}
-                              </p>
-                            )}
-                          {request.status === REQUEST_STATUS.APPROVED &&
-                            request.ptNote && (
-                              <p className="text-[11px] text-indigo-700 mt-1">
-                                Ghi chú PT: {request.ptNote}
-                              </p>
-                            )}
-                          {request.status === REQUEST_STATUS.INVALIDATED && (
-                            <p className="text-[11px] text-slate-600 mt-1">
-                              Không còn hiệu lực:{" "}
-                              {request.invalidatedReason || "Yêu cầu đã hết hiệu lực"}
-                            </p>
-                          )}
+                  <div className="space-y-2.5">
+                    {processedRequests.map((request) => (
+                      <div
+                        key={request.id}
+                        className="bg-slate-50 border border-slate-200 rounded-xl p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-sm font-bold text-slate-800 app-break">
+                            {request.client ? request.client.name : "Học viên"}
+                          </span>
+                          <RequestStatusBadge status={request.status} />
                         </div>
-                      );
-                    })}
+
+                        {/* Lịch gốc / đề xuất / hiện tại */}
+                        <RequestScheduleSummary request={request} />
+
+                        {request.reason && (
+                          <p className="text-[11px] text-slate-500 mt-1.5 app-break">
+                            Lý do: {request.reason}
+                          </p>
+                        )}
+                        {request.status === REQUEST_STATUS.REJECTED &&
+                          request.ptNote && (
+                            <p className="text-[11px] text-red-600 mt-1 font-medium app-break">
+                              Lý do từ chối: {request.ptNote}
+                            </p>
+                          )}
+                        {request.status === REQUEST_STATUS.APPROVED &&
+                          request.ptNote && (
+                            <p className="text-[11px] text-indigo-700 mt-1 app-break">
+                              Ghi chú PT: {request.ptNote}
+                            </p>
+                          )}
+                        {request.status === REQUEST_STATUS.INVALIDATED && (
+                          <p className="text-[11px] text-slate-600 mt-1 app-break">
+                            Không còn hiệu lực:{" "}
+                            {request.invalidatedReason || "Yêu cầu đã hết hiệu lực"}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )
               )}
@@ -2576,7 +2474,7 @@ export default function WorkoutsPage() {
             aria-labelledby="workouts-tab-working"
             className={
               activeTab === "working"
-                ? "px-4 md:px-8 pt-4 pb-4"
+                ? "px-3 sm:px-4 md:px-8 pt-4 pb-4"
                 : "hidden"
             }
           >

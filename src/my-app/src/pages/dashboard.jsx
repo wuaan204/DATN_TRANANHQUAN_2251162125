@@ -1,4 +1,4 @@
-import { Page, Text, Avatar, Button, useNavigate } from "zmp-ui";
+import { Page, Text, useNavigate } from "zmp-ui";
 import React, { useEffect, useRef, useState } from "react";
 import { BackButton } from "../components/icons";
 import {
@@ -53,12 +53,12 @@ const stats = [
 function getSessionStatusClass(status) {
   const normalized = normalizeSessionStatus(status);
   if (normalized === SESSION_STATUS.COMPLETED)
-    return "bg-green-100 text-green-800 border-green-200";
+    return "app-badge app-badge--success";
   if (normalized === SESSION_STATUS.ABSENT)
-    return "bg-slate-100 text-slate-600 border-slate-200";
+    return "app-badge app-badge--neutral";
   if (normalized === SESSION_STATUS.CANCELLED)
-    return "bg-red-50 text-red-700 border-red-200";
-  return "bg-blue-100 text-blue-800 border-blue-200";
+    return "app-badge app-badge--danger";
+  return "app-badge app-badge--info";
 }
 
 // Ngày dạng 12/10/2026 theo giờ Việt Nam
@@ -67,16 +67,21 @@ function formatDate(dateStr) {
   return formatInstantDateVn(dateStr) || "--";
 }
 
-// Thẻ 1 chỉ số thống kê
-function StatCard({ label, value, SvgIcon, color, bg }) {
+function StatCard({ label, value, SvgIcon }) {
   return (
-    <div className="bg-white rounded-xl shadow-sm p-4 flex items-center gap-3">
-      <div className={`p-3 rounded-lg ${bg} flex items-center justify-center flex-shrink-0`}>
-        <span className={color}><SvgIcon /></span>
+    <div className="min-w-0 bg-white border border-slate-200 rounded-2xl p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-500 leading-snug">
+          {label}
+        </span>
+
+        <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <SvgIcon />
+        </div>
       </div>
-      <div className="min-w-0">
-        <Text className="text-sm text-gray-500 leading-tight">{label}</Text>
-        <Text.Title size="large" className="font-bold text-gray-900">{value}</Text.Title>
+
+      <div className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+        {value}
       </div>
     </div>
   );
@@ -93,56 +98,72 @@ function getInitials(name) {
 
 // Dòng học viên cần theo dõi: avatar initials + thông tin + thao tác nhanh
 function InactiveClientCard({ client, onClick, onContactZalo }) {
-  // Số điện thoại sạch để mở chat Zalo trực tiếp
   const cleanPhone = String(client.phone || "").replace(/\D/g, "");
 
   return (
-    <div
-      className="bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center gap-3 cursor-pointer transition-colors"
-      onClick={() => onClick(client)}
-    >
-      {/* Avatar initials thay cho ảnh mạng, gọn và dễ quét */}
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-        {getInitials(client.name)}
-      </div>
+    <div className="p-4 border-b border-slate-100 last:border-b-0">
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-bold text-slate-800 text-sm truncate">{client.name}</span>
-          <span className="text-[11px] text-slate-500">{client.phone}</span>
-          <span className="inline-flex items-center justify-center text-center whitespace-nowrap bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-[10px] font-semibold">
-            {client.inactiveDays} ngày vắng
-          </span>
+      {/* Thông tin học viên */}
+      <div className="flex items-start gap-3">
+
+        {/* Avatar */}
+        <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm flex items-center justify-center shrink-0">
+          {getInitials(client.name)}
         </div>
-        <p className="text-xs text-slate-500 truncate mt-1">
-          {client.lastZaloMessage || "Chưa có tin nhắn Zalo gần đây"}
-        </p>
-        <p className="text-[10px] text-slate-400 mt-0.5">
-          {formatZaloTimeLabel(client.lastZaloTime)}
-        </p>
+
+        <div className="flex-1 min-w-0">
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              className="text-sm font-semibold text-slate-900 text-left break-words"
+              onClick={() => onClick(client)}
+            >
+              {client.name}
+            </button>
+
+            <span className="inline-flex items-center px-2 py-1 rounded-md bg-amber-50 text-amber-800 text-[11px] font-medium">
+              Vắng {client.inactiveDays} ngày
+            </span>
+          </div>
+
+          <p className="text-xs text-slate-500 mt-1">
+            {client.phone}
+          </p>
+
+          <p className="text-sm text-slate-600 mt-2 line-clamp-2">
+            {client.lastZaloMessage ||
+              "Chưa có tin nhắn Zalo gần đây"}
+          </p>
+
+          <p className="text-xs text-slate-400 mt-1">
+            {formatZaloTimeLabel(client.lastZaloTime)}
+          </p>
+
+        </div>
       </div>
 
-      {/* Thao tác nhanh: mở Zalo hoặc xem chi tiết */}
-      <div
-        className="shrink-0 flex items-center gap-2"
-        onClick={(event) => event.stopPropagation()}
-      >
+      {/* Thao tác nhanh */}
+      <div className="flex gap-2 mt-3">
+
         <a
           href={"https://zalo.me/" + cleanPhone}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => onContactZalo(client.id, client.phone)}
-          className="px-3 py-1.5 rounded-lg bg-blue-600 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center text-center no-underline"
+          className="app-btn app-btn--primary app-btn--sm flex-1 no-underline"
         >
-          Zalo
+          Mở Zalo
         </a>
+
         <button
           type="button"
           onClick={() => onClick(client)}
-          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold flex items-center justify-center text-center"
+          className="app-btn app-btn--secondary app-btn--sm flex-1"
         >
           Chi tiết
         </button>
+
       </div>
     </div>
   );
@@ -150,42 +171,51 @@ function InactiveClientCard({ client, onClick, onContactZalo }) {
 
 // Dòng lịch tập hôm nay: giờ, học viên, nội dung và trạng thái
 function TodaySessionRow({ session, onClick }) {
-  const [startTime, endTime] = String(session.time || "").split(" - ");
+  const [startTime, endTime] = String(
+    session.time || ""
+  ).split(" - ");
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-300 p-3 flex items-center gap-3 text-left"
+      className="w-full flex items-center gap-3 px-4 py-4 text-left border-b border-slate-100 last:border-b-0 hover:bg-slate-50 active:bg-slate-100 transition-colors"
     >
-      {/* Cột trái: giờ bắt đầu - kết thúc */}
-      <div className="flex flex-col items-center justify-center flex-shrink-0 w-16">
-        <span className="text-xs font-bold text-slate-800 leading-tight">
+
+      {/* Thời gian */}
+      <div className="w-12 shrink-0">
+        <span className="block text-base font-bold text-slate-900 tabular-nums">
           {startTime}
         </span>
-        <span className="text-[10px] text-slate-500 leading-tight">
-          {endTime || ""}
+
+        <span className="block text-xs text-slate-500 mt-0.5 tabular-nums">
+          {endTime}
         </span>
       </div>
 
-      {/* Cột giữa: tên học viên + nội dung tập */}
+      <div className="w-px h-10 bg-slate-200 shrink-0" />
+
+      {/* Thông tin buổi tập */}
       <div className="flex-1 min-w-0">
-        <span className="block text-sm font-semibold text-gray-900 truncate">
-          {session.clientName}
-        </span>
-        <span className="block text-xs text-gray-500 truncate">
+
+        <div className="flex items-center justify-between flex-wrap gap-2">
+
+          <span className="text-sm font-semibold text-slate-900 break-words">
+            {session.clientName}
+          </span>
+
+          <span className={getSessionStatusClass(session.status)}>
+            {session.status}
+          </span>
+
+        </div>
+
+        <span className="block mt-1 text-xs text-slate-500 break-words">
           {session.workoutType || session.focus || "Buổi tập"}
         </span>
+
       </div>
 
-      {/* Cột phải: trạng thái */}
-      <span
-        className={`shrink-0 inline-flex items-center justify-center text-center whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold border ${getSessionStatusClass(
-          session.status
-        )}`}
-      >
-        {session.status}
-      </span>
     </button>
   );
 }
@@ -254,27 +284,25 @@ export function DashboardClientDetail() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Header — nền trắng đặc, phủ kín vùng tai thỏ để nội dung không lọt lên */}
-      <div
-        className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-3 sm:px-4 md:px-8 pb-3 pr-24"
-        style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-      >
-        <div className="flex items-center gap-3">
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
+      {/* Header chuẩn: nút quay lại + tên/SĐT + trạng thái, chừa capsule phải */}
+      <div className="app-page-header">
+        <div className="app-page-header__row">
           <BackButton onClick={() => navigate(-1)} />
-          <Avatar size="large" src={client.avatar} alt={client.name} className="flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <Text.Title size="large" className="font-bold text-gray-900 truncate">{client.name}</Text.Title>
-            <Text className="text-sm text-gray-500">{client.phone}</Text>
+            <h1 className="app-page-header__title line-clamp-2">{client.name}</h1>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="app-page-header__subtitle">{client.phone}</span>
+              <span className="app-badge app-badge--danger">
+                {client.inactiveDays === 0 ? "Hôm nay" : `${client.inactiveDays} ngày`}
+              </span>
+            </div>
           </div>
-          <span className="items-center justify-center text-center whitespace-nowrap bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0">
-            {client.inactiveDays === 0 ? "Hôm nay" : `${client.inactiveDays} ngày`}
-          </span>
         </div>
       </div>
 
       {/* Scrollable body */}
-      <div className="p-3 sm:p-4 md:px-8 pb-28 space-y-4">
+      <div className="p-3 sm:p-4 md:px-8 space-y-4">
 
         {/* 3 Summary Pill Boxes — strict grid-cols-3, never wraps */}
         <div className="grid grid-cols-3 gap-2 w-full">
@@ -381,7 +409,7 @@ export function DashboardClientDetail() {
             href={"https://zalo.me/" + cleanPhone}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-xl bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center text-center no-underline"
+            className="app-btn app-btn--primary app-btn--block no-underline"
             onClick={() => contactClientViaZalo(client.id, client.phone)}
           >
             Mở Zalo
@@ -391,18 +419,18 @@ export function DashboardClientDetail() {
               type="button"
               onClick={handleConfirmContact}
               disabled={isConfirmingContact}
-              className={`w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center text-center ${
-                isConfirmingContact
-                  ? "bg-emerald-300"
-                  : "bg-emerald-600 active:bg-emerald-700"
-              }`}
+              className="app-btn app-btn--success app-btn--block"
             >
               {isConfirmingContact ? "Đang xác nhận..." : "Xác nhận đã liên hệ"}
             </button>
           )}
-          <Button variant="secondary" className="inline-flex items-center justify-center text-center w-full" onClick={handleViewFullProfile}>
+          <button
+            type="button"
+            className="app-btn app-btn--secondary app-btn--block"
+            onClick={handleViewFullProfile}
+          >
             Xem hồ sơ đầy đủ
-          </Button>
+          </button>
         </div>
       </div>
       </div>
@@ -464,13 +492,19 @@ function DashboardPage() {
       : rescheduleRequests.filter((request) => request.status === "PENDING")
           .length;
 
-  // 5 học viên "Đang tập" chưa tập lâu nhất (từ 7 ngày) - ưu tiên backend
+  // Học viên vắng từ 7 ngày: dùng chung định nghĩa với bộ lọc "Vắng mặt >= 7 ngày"
+  // ở trang Học viên để số trên thẻ khớp với danh sách khi bấm vào.
   const inactiveSource =
-    dashboard && Array.isArray(dashboard.inactiveClients)
-      ? dashboard.inactiveClients
-      : clients
-          .filter((c) => c.status === "Đang tập" && c.inactiveDays >= 7)
-          .sort((a, b) => b.inactiveDays - a.inactiveDays);
+    clients.length > 0
+      ? clients
+          .filter((c) => c.inactiveDays >= 7)
+          .sort(
+            (a, b) =>
+              b.inactiveDays - a.inactiveDays || Number(a.id) - Number(b.id)
+          )
+      : dashboard && Array.isArray(dashboard.inactiveClients)
+        ? dashboard.inactiveClients
+        : [];
   const inactiveClients = [...inactiveSource].slice(0, 5);
 
   // Số liệu tổng hợp nhanh cho cột hoạt động bên phải
@@ -522,19 +556,21 @@ function DashboardPage() {
     navigate("/clients");
   };
 
+  // Mở trang Học viên với phễu lọc "Sắp hết gói"
+  const handleOpenLowSessionList = () => {
+    saveScroll("scroll_dashboard", scrollRef);
+    setActiveClientFilter("lowSession");
+    resetScroll("scroll_clients");
+    markTabNavigation();
+    navigate("/clients");
+  };
+
   // Bấm vào 1 học viên cần theo dõi: mở trang con với hiệu ứng nhẹ
   const handleOpenDetail = (client) => {
     saveScroll("scroll_dashboard", scrollRef);
     setSelectedInactiveClient(client);
     markForwardNavigation();
     navigate("/dashboard-client");
-  };
-
-  // Nút "Học viên cần theo dõi": cuộn xuống đúng khu vực này trong cùng trang
-  const handleScrollToInactive = () => {
-    if (inactiveSectionRef.current) {
-      inactiveSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   };
 
   // Lịch tập hôm nay: ưu tiên dữ liệu tổng hợp sẵn từ /api/dashboard
@@ -561,144 +597,279 @@ function DashboardPage() {
   // ----- (4) GIAO DIỆN -----
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
-      {/* Màn hình Tổng quan chính */}
-      <div>
-        {/* Header — giữ safe-area để tiêu đề không bị thanh trạng thái che */}
-        <div
-          className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-3 sm:px-4 md:px-8 pb-3 pr-24"
-          style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex-1 min-w-0">
-              <Text.Title size="xLarge" className="font-bold text-gray-900">Tổng quan</Text.Title>
-              <Text className="text-sm text-gray-500">Xin chào! Dưới đây là tình hình học viên hôm nay.</Text>
-            </div>
 
-            {/* Nút đăng xuất trên mobile (PC đã có ở chân sidebar) */}
-            <button
-              type="button"
-              onClick={logout}
-              className="md:hidden shrink-0 inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-xs font-bold"
-            >
-              Đăng xuất
-            </button>
-          </div>
+      <div
+        ref={scrollRef}
+        className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100"
+      >
+
+        {/* Header chuẩn: chừa safe-area trên + capsule phải */}
+        <div className="app-page-header">
+          <h1 className="app-page-header__title">Tổng quan</h1>
+          <p className="app-page-header__subtitle">
+            Ngày {todayYmd.split("-").reverse().join("/")}
+          </p>
         </div>
 
-        {/* Nội dung: PC dùng 4 thẻ ngang + lưới 2 cột, mobile giữ 1 cột */}
-        <div className="space-y-6 px-3 sm:px-4 md:px-8 pt-4 md:pt-6 pb-28 md:pb-8">
-          {/* (1) 4 thẻ thống kê */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            {dashboardStats.map((stat, index) => (
-              <StatCard key={index} {...stat} />
-            ))}
-          </div>
+        {/* Nội dung chính */}
+        <div className="max-w-[1600px] mx-auto flex flex-col gap-5 px-3 sm:px-4 md:px-8 py-5">
 
-          {/* (2) Banner nhắc việc: khách đang chờ PT trả lời Zalo */}
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              onClick={handleOpenUnreadZalo}
-              className="w-full bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-center active:bg-blue-100"
-            >
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-blue-800">
-                  {unreadCount} học viên đang chờ PT trả lời Zalo
-                </span>
-                {latestContactRequest ? (
-                  <span className="block text-xs text-blue-700 mt-0.5">
-                    Mới nhất: {latestContactRequest.name} · “{latestContactRequest.lastZaloMessage}” ·{" "}
-                    {formatZaloTimeLabel(latestContactRequest.lastZaloTime)} · Yêu cầu #{latestContactRequest.zaloRevision}
-                  </span>
-                ) : (
-                  <span className="block text-xs text-blue-700 mt-0.5">
-                    Học viên có tin nhắn mới luôn nằm đầu danh sách ưu tiên
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex items-center justify-center text-center px-4 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold shrink-0">
-                Mở danh sách chờ phản hồi
-              </span>
-            </button>
-          )}
+          {/* Thống kê: trên desktop, dưới mobile */}
+          <section className="order-3 lg:order-1">
 
-          {/* (2b) Banner yêu cầu đổi lịch đang chờ PT duyệt */}
-          {pendingRescheduleCount > 0 && (
-            <button
-              type="button"
-              onClick={() => goTo("/workouts")}
-              className="w-full bg-amber-50 border border-amber-300 rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-center active:bg-amber-100"
-            >
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-amber-800">
-                  Có {pendingRescheduleCount} yêu cầu đổi lịch mới từ học viên
-                </span>
-                <span className="block text-xs text-amber-700 mt-0.5">
-                  Duyệt ngay để cập nhật lịch tập và thông báo Zalo
-                </span>
-              </span>
-              <span className="inline-flex items-center justify-center text-center px-4 py-1.5 rounded-full bg-amber-500 text-white text-xs font-bold shrink-0">
-                Xem yêu cầu
-              </span>
-            </button>
-          )}
+            <h2 className="lg:hidden text-lg font-semibold text-slate-900 mb-3">
+              Thống kê
+            </h2>
 
-          {/* (3) Danh mục quản lý: đã có trên sidebar PC nên ẩn từ md trở lên */}
-          <div className="bg-white rounded-xl shadow-sm p-4 space-y-3 md:hidden">
-            <Text.Title size="medium" className="font-bold text-gray-900">Danh mục quản lý</Text.Title>
-            <div className="grid grid-cols-2 gap-3">
-              {/* Mỗi nút dùng nền pastel; khi nhấn chỉ đậm hơn 1 cấp để chữ luôn rõ */}
-              <button
-                type="button"
-                className="bg-blue-100 hover:bg-blue-100 focus:bg-blue-100 active:bg-blue-200 text-blue-800 focus:text-blue-800 active:text-blue-900 border border-blue-200 font-bold flex flex-col items-center justify-center text-center py-3.5 px-3 rounded-xl shadow-sm text-sm transition-colors duration-150 select-none outline-none"
-                style={{ WebkitTapHighlightColor: "transparent" }}
-                onClick={() => goTo("/clients")}
-              >
-                Quản lý học viên
-              </button>
-              <button
-                type="button"
-                className="bg-indigo-100 hover:bg-indigo-100 focus:bg-indigo-100 active:bg-indigo-200 text-indigo-800 focus:text-indigo-800 active:text-indigo-900 border border-indigo-200 font-bold flex flex-col items-center justify-center text-center py-3.5 px-3 rounded-xl shadow-sm text-sm transition-colors duration-150 select-none outline-none"
-                style={{ WebkitTapHighlightColor: "transparent" }}
-                onClick={() => goTo("/workouts")}
-              >
-                Lịch & Buổi tập
-              </button>
-              <button
-                type="button"
-                className="bg-emerald-100 hover:bg-emerald-100 focus:bg-emerald-100 active:bg-emerald-200 text-emerald-800 focus:text-emerald-800 active:text-emerald-900 border border-emerald-200 font-bold flex flex-col items-center justify-center text-center py-3.5 px-3 rounded-xl shadow-sm text-sm transition-colors duration-150 select-none outline-none"
-                style={{ WebkitTapHighlightColor: "transparent" }}
-                onClick={() => goTo("/progress")}
-              >
-                Chỉ số InBody
-              </button>
-              <button
-                type="button"
-                className="bg-rose-100 hover:bg-rose-100 focus:bg-rose-100 active:bg-rose-200 text-rose-800 focus:text-rose-800 active:text-rose-900 border border-rose-200 font-bold flex flex-col items-center justify-center text-center py-3.5 px-3 rounded-xl shadow-sm text-sm transition-colors duration-150 select-none outline-none"
-                style={{ WebkitTapHighlightColor: "transparent" }}
-                onClick={handleScrollToInactive}
-              >
-                Học viên cần theo dõi
-              </button>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {dashboardStats.map((stat, index) => (
+                <StatCard key={index} {...stat} />
+              ))}
             </div>
-          </div>
 
-          {/* (4) Lưới dashboard PC: học viên cần theo dõi bên trái, hoạt động/lịch tập bên phải */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-            {/* Cột trái: danh sách học viên cần chăm sóc */}
-            <div className="min-w-0">
-              <div ref={inactiveSectionRef} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-full">
-                <div className="p-4 md:p-5 border-b border-slate-100 flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Text.Title size="large" className="font-bold text-gray-900">
-                      Học viên cần theo dõi &amp; tương tác
-                    </Text.Title>
-                    <Text className="text-xs text-gray-500 mt-0.5">{inactiveCount} khách vắng từ 7 ngày</Text>
-                  </div>
-                  <Button className="inline-flex items-center justify-center text-center flex-shrink-0" variant="text" size="small" onClick={handleOpenInactiveList}>Xem tất cả</Button>
+          </section>
+
+          {/* Công việc cần xử lý */}
+          <section className="order-1 lg:order-2">
+
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+
+              <div className="px-4 py-4 border-b border-slate-100">
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Cần xử lý
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3 md:p-4">
+
+                {/* Chờ liên hệ */}
+                <button
+                  type="button"
+                  onClick={handleOpenUnreadZalo}
+                  className={`min-w-0 rounded-xl border p-3 text-left transition-colors ${
+                    unreadCount > 0
+                      ? "bg-blue-50 border-blue-200 hover:bg-blue-100"
+                      : "bg-slate-50 border-slate-100"
+                  }`}
+                >
+                  <span
+                    className={`block text-2xl font-bold ${
+                      unreadCount > 0
+                        ? "text-blue-700"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {unreadCount}
+                  </span>
+
+                  <span className="block mt-1 text-xs font-medium text-slate-600">
+                    Chờ liên hệ
+                  </span>
+                </button>
+
+                {/* Yêu cầu đổi lịch */}
+                <button
+                  type="button"
+                  onClick={() => goTo("/workouts")}
+                  className={`min-w-0 rounded-xl border p-3 text-left transition-colors ${
+                    pendingRescheduleCount > 0
+                      ? "bg-amber-50 border-amber-200 hover:bg-amber-100"
+                      : "bg-slate-50 border-slate-100"
+                  }`}
+                >
+                  <span
+                    className={`block text-2xl font-bold ${
+                      pendingRescheduleCount > 0
+                        ? "text-amber-800"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {pendingRescheduleCount}
+                  </span>
+
+                  <span className="block mt-1 text-xs font-medium text-slate-600">
+                    Chờ đổi lịch
+                  </span>
+                </button>
+
+                {/* Học viên vắng tập */}
+                <button
+                  type="button"
+                  onClick={handleOpenInactiveList}
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                >
+                  <span
+                    className={`block text-2xl font-bold ${
+                      inactiveCount > 0
+                        ? "text-amber-800"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {inactiveCount}
+                  </span>
+
+                  <span className="block mt-1 text-xs font-medium text-slate-600">
+                    Vắng từ 7 ngày
+                  </span>
+                </button>
+
+                {/* Học viên sắp hết gói */}
+                <button
+                  type="button"
+                  onClick={handleOpenLowSessionList}
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                >
+
+                  <span
+                    className={`block text-2xl font-bold ${
+                      lowSessionCount > 0
+                        ? "text-amber-800"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {lowSessionCount}
+                  </span>
+
+                  <span className="block mt-1 text-xs font-medium text-slate-600">
+                    Sắp hết gói
+                  </span>
+
+                </button>
+
+              </div>
+
+              {/* Yêu cầu liên hệ mới nhất */}
+              {unreadCount > 0 && latestContactRequest && (
+                <div className="mx-3 md:mx-4 mb-3 md:mb-4 bg-blue-50 border border-blue-100 rounded-xl p-3">
+
+                  <p className="text-xs font-semibold text-blue-700">
+                    Yêu cầu liên hệ mới nhất
+                  </p>
+
+                  <p className="mt-1 text-sm font-semibold text-slate-900">
+                    {latestContactRequest.name}
+                  </p>
+
+                  <p className="mt-1 text-sm text-slate-600 break-words">
+                    {latestContactRequest.lastZaloMessage}
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    {formatZaloTimeLabel(
+                      latestContactRequest.lastZaloTime
+                    )}
+                    {" · Yêu cầu #"}
+                    {latestContactRequest.zaloRevision}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleOpenUnreadZalo}
+                    className="mt-2 text-sm font-semibold text-blue-700 min-h-[44px]"
+                  >
+                    Xử lý yêu cầu
+                  </button>
+
                 </div>
-                <div className="p-3 md:p-4 space-y-2">
+              )}
+
+            </div>
+
+          </section>
+
+          {/* Lịch tập và học viên cần theo dõi */}
+          <div className="order-2 lg:order-3 grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
+
+            {/* Lịch tập hôm nay */}
+            <section className="lg:col-span-3 min-w-0 bg-white rounded-2xl border border-slate-200 overflow-hidden">
+
+              <div className="flex items-center justify-between gap-3 px-4 py-4 md:px-5 border-b border-slate-100">
+
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    Lịch tập hôm nay
+                  </h2>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    {todaySessions.length} buổi tập trong ngày
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goTo("/workouts")}
+                  className="shrink-0 min-h-[44px] px-3 text-sm font-semibold text-blue-600"
+                >
+                  Xem lịch
+                </button>
+
+              </div>
+
+              {todaySessions.length > 0 ? (
+
+                <div>
+                  {todaySessions.map((session) => (
+                    <TodaySessionRow
+                      key={session.id}
+                      session={session}
+                      onClick={() => goTo("/workouts")}
+                    />
+                  ))}
+                </div>
+
+              ) : (
+
+                <div className="px-4 py-12 text-center">
+
+                  <p className="text-sm font-medium text-slate-700">
+                    Chưa có buổi tập hôm nay
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => goTo("/workouts")}
+                    className="app-btn app-btn--primary app-btn--sm mt-3 px-4"
+                  >
+                    Xem lịch tập
+                  </button>
+
+                </div>
+
+              )}
+
+            </section>
+
+            {/* Học viên cần theo dõi */}
+            <section
+              ref={inactiveSectionRef}
+              className="lg:col-span-2 min-w-0 bg-white border border-slate-200 rounded-2xl overflow-hidden"
+            >
+
+              <div className="flex items-center justify-between gap-3 px-4 py-4 md:px-5 border-b border-slate-100">
+
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    Học viên cần theo dõi
+                  </h2>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    {inactiveCount} học viên vắng từ 7 ngày
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleOpenInactiveList}
+                  className="shrink-0 min-h-[44px] text-sm font-semibold text-blue-600"
+                >
+                  Xem tất cả
+                </button>
+
+              </div>
+
+              {inactiveClients.length > 0 ? (
+
+                <div>
                   {inactiveClients.map((client) => (
                     <InactiveClientCard
                       key={client.id}
@@ -707,68 +878,39 @@ function DashboardPage() {
                       onContactZalo={contactClientViaZalo}
                     />
                   ))}
-                  {inactiveClients.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <Text>Không có học viên cần hỏi thăm. Tuyệt vời!</Text>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Cột phải: lịch tập hôm nay + chỉ số nhanh */}
-            <div className="min-w-0">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-full flex flex-col">
-                <div className="p-4 md:p-5 border-b border-slate-100">
-                  <Text.Title size="large" className="font-bold text-gray-900">
-                    Lịch tập hôm nay
-                  </Text.Title>
-                  <Text className="text-xs text-gray-500 mt-0.5">
-                    {todaySessions.length} buổi trong ngày • {unreadCount} khách chờ Zalo
-                  </Text>
                 </div>
 
-                <div className="p-3 md:p-4 space-y-4 flex-1">
-                  {/* 3 chỉ số nhanh */}
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5 flex flex-col items-center justify-center text-center">
-                      <span className="text-lg font-bold text-rose-700">{unreadCount}</span>
-                      <span className="text-[10px] font-semibold text-rose-600">Chờ Zalo</span>
-                    </div>
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex flex-col items-center justify-center text-center">
-                      <span className="text-lg font-bold text-amber-700">{inactiveCount}</span>
-                      <span className="text-[10px] font-semibold text-amber-600">Vắng &gt;= 7</span>
-                    </div>
-                    <div className="rounded-xl bg-orange-50 border border-orange-200 p-2.5 flex flex-col items-center justify-center text-center">
-                      <span className="text-lg font-bold text-orange-700">{lowSessionCount}</span>
-                      <span className="text-[10px] font-semibold text-orange-600">Sắp hết gói</span>
-                    </div>
-                  </div>
+              ) : (
 
-                  {/* Danh sách buổi tập hôm nay */}
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-xs font-bold text-slate-700">Danh sách buổi tập</span>
-                      <Button className="inline-flex items-center justify-center text-center" variant="text" size="small" onClick={() => goTo("/workouts")}>Xem lịch tập</Button>
-                    </div>
-                    <div className="space-y-2">
-                      {todaySessions.map((session) => (
-                        <TodaySessionRow key={session.id} session={session} onClick={() => goTo("/workouts")} />
-                      ))}
-                      {todaySessions.length === 0 && (
-                        <div className="text-center py-8 text-gray-500">
-                          <Text>Hôm nay chưa có buổi tập nào.</Text>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                <div className="px-4 py-12 text-center">
+                  <p className="text-sm text-slate-500">
+                    Không có học viên vắng từ 7 ngày.
+                  </p>
                 </div>
-              </div>
-            </div>
+
+              )}
+
+            </section>
+
           </div>
+
+          {/* Đăng xuất trên mobile */}
+          <div className="order-4 md:hidden">
+
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50"
+            >
+              Đăng xuất
+            </button>
+
+          </div>
+
         </div>
+
       </div>
-      </div>
+
     </Page>
   );
 }

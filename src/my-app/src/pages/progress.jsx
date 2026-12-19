@@ -50,6 +50,25 @@ const METRICS = [
   },
 ];
 
+// Cấu hình riêng cho ô BMI ở phần tổng quan (không đưa vào biểu đồ 3 chỉ số)
+const BMI_METRIC = {
+  key: "bmi",
+  label: "BMI",
+  name: "BMI",
+  unit: "",
+  decimals: 1,
+  boxClass: "bg-slate-50 border-slate-200 text-slate-800",
+  barClass: "bg-slate-500",
+  textClass: "text-slate-600",
+  goodWhenLower: true,
+};
+
+function formatMetricValue(value, unit, decimals = 1) {
+  const text = Number(value).toFixed(decimals);
+  if (!unit) return text;
+  return unit === "%" ? `${text}%` : `${text} ${unit}`;
+}
+
 // ============================================
 // HELPERS
 // ============================================
@@ -94,15 +113,18 @@ function deltaOf(latestRecord, oldestRecord, key) {
 
 function formatDelta(delta, unit) {
   const sign = delta > 0 ? "+" : "";
-  return `${sign}${delta.toFixed(1)} ${unit}`;
+  if (!unit) return `${sign}${delta.toFixed(1)}`;
+  return unit === "%"
+    ? `${sign}${delta.toFixed(1)}%`
+    : `${sign}${delta.toFixed(1)} ${unit}`;
 }
 
 function deltaBadgeClass(metric, delta) {
-  if (delta === null || delta === 0) return "bg-white/70 text-slate-500 border border-slate-200";
+  if (delta === null || delta === 0) return "app-badge app-badge--neutral";
   const isGood = metric.goodWhenLower ? delta < 0 : delta > 0;
   return isGood
-    ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-    : "bg-red-100 text-red-700 border border-red-200";
+    ? "app-badge app-badge--success"
+    : "app-badge app-badge--danger";
 }
 
 function barHeightPercent(value, min, max) {
@@ -148,15 +170,12 @@ const CalendarIcon = ({ className = "w-3.5 h-3.5 text-slate-400" }) => (
 // ============================================
 function PageHeader({ title, subtitle, onBack }) {
   return (
-    <div
-      className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-3 sm:px-4 md:px-8 pb-3 pr-24"
-      style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-    >
-      <div className="flex items-center gap-2">
+    <div className="app-page-header">
+      <div className="app-page-header__row">
         <BackButton onClick={onBack} />
         <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold text-gray-900 leading-tight truncate">{title}</h1>
-          <p className="text-xs text-gray-500 truncate">{subtitle}</p>
+          <h1 className="app-page-header__title truncate">{title}</h1>
+          <p className="app-page-header__subtitle truncate">{subtitle}</p>
         </div>
       </div>
     </div>
@@ -173,15 +192,16 @@ function MetricBox({ metric, record, delta }) {
     >
       <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight">{metric.label}</span>
       <span className="text-lg font-bold leading-tight mt-1">
-        {record ? Number(record[metric.key]).toFixed(metric.decimals) : "--"}
+        {record
+          ? formatMetricValue(record[metric.key], metric.unit, metric.decimals)
+          : "--"}
       </span>
-      <span className="text-[10px] font-medium opacity-70 leading-tight">{metric.unit}</span>
       {delta !== null && delta !== undefined ? (
-        <span className={`mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-tight ${deltaBadgeClass(metric, delta)}`}>
+        <span className={`mt-1 ${deltaBadgeClass(metric, delta)}`}>
           {formatDelta(delta, metric.unit)}
         </span>
       ) : (
-        <span className="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium leading-tight bg-white/70 text-slate-400 border border-slate-200">
+        <span className="mt-1 app-badge app-badge--neutral">
           Lần đầu
         </span>
       )}
@@ -215,14 +235,14 @@ function TrendChart({ recordsAsc }) {
   if (!recordsAsc || recordsAsc.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+    <div className="app-card">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-sm font-bold text-slate-900 leading-snug">Biểu đồ biến chuyển qua các lần đo</h2>
-        <span className="items-center justify-center text-center whitespace-nowrap flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+        <h2 className="app-section-title leading-snug">Biểu đồ biến chuyển qua các lần đo</h2>
+        <span className="shrink-0 app-badge app-badge--neutral">
           {recordsAsc.length} lần đo
         </span>
       </div>
-      <p className="text-[11px] text-slate-400 mt-0.5">Cột đậm nhất là lần đo gần nhất</p>
+      <p className="text-[11px] text-slate-400 mt-1">Cột đậm nhất là lần đo gần nhất</p>
 
       <div className="mt-3 divide-y divide-slate-100">
         {METRICS.map((metric) => {
@@ -238,7 +258,7 @@ function TrendChart({ recordsAsc }) {
                   {metric.name} ({metric.unit})
                 </span>
                 {delta !== null ? (
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${deltaBadgeClass(metric, delta)}`}>
+                  <span className={deltaBadgeClass(metric, delta)}>
                     {formatDelta(delta, metric.unit)}
                   </span>
                 ) : (
@@ -379,32 +399,32 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+    <div className="app-card">
       {/* Header: ngày đo + điểm InBody + nút Sửa/Xóa */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <CalendarIcon className="w-4 h-4 text-slate-400 flex-shrink-0" />
           <span className="text-sm font-bold text-slate-900 truncate">{record.date}</span>
           {isLatest && (
-            <span className="items-center justify-center text-center whitespace-nowrap flex-shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+            <span className="shrink-0 app-badge app-badge--info">
               Mới nhất
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1.5 flex-shrink-0">
           {!isEditing && (
             <>
               <button
                 type="button"
                 onClick={startEdit}
-                className="inline-flex items-center justify-center text-center text-xs font-semibold text-blue-700 px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 active:bg-blue-100"
+                className="app-btn app-btn--soft app-btn--xs"
               >
                 Sửa
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center justify-center text-center text-xs font-semibold text-red-600 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 active:bg-red-100"
+                className="app-btn app-btn--danger-soft app-btn--xs"
               >
                 Xóa
               </button>
@@ -415,7 +435,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
 
       {/* Xác nhận xóa ngay trong thẻ */}
       {confirmDelete && !isEditing && (
-        <div className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2">
+        <div className="app-alert app-alert--danger mt-3 space-y-2">
           <p className="text-xs font-semibold text-red-700 text-center">
             Xác nhận xóa bản ghi InBody này?
           </p>
@@ -424,9 +444,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
               type="button"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className={`inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold ${
-                isDeleting ? "bg-red-300" : "bg-red-600"
-              }`}
+              className="app-btn app-btn--danger app-btn--sm"
             >
               {isDeleting ? "Đang xóa..." : "Xóa"}
             </button>
@@ -434,7 +452,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
               type="button"
               onClick={() => setConfirmDelete(false)}
               disabled={isDeleting}
-              className="inline-flex items-center justify-center text-center px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
+              className="app-btn app-btn--secondary app-btn--sm"
             >
               Hủy
             </button>
@@ -446,7 +464,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
       {isEditing ? (
         <form onSubmit={handleSave} className="mt-3 space-y-3">
           <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">Ngày đo</label>
+            <label className="app-label">Ngày đo</label>
             <input
               type="date"
               value={editForm.dateIso}
@@ -457,7 +475,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Cân nặng (kg)</label>
+              <label className="app-label">Cân nặng (kg)</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -469,7 +487,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Tỷ lệ mỡ (%)</label>
+              <label className="app-label">Tỷ lệ mỡ (%)</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -484,7 +502,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Cơ xương (kg)</label>
+              <label className="app-label">Cơ xương (kg)</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -496,7 +514,7 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">BMI</label>
+              <label className="app-label">BMI</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -509,33 +527,31 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">Nhận xét của PT</label>
+            <label className="app-label">Nhận xét của PT</label>
             <textarea
               value={editForm.note}
               onChange={(e) => setEditField("note", e.target.value)}
               rows={2}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-900"
+              className="app-textarea"
             />
           </div>
 
           {editError && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-2.5 text-center">
-              {editError}
-            </div>
+            <div className="app-alert app-alert--danger">{editError}</div>
           )}
 
-          <div className="flex justify-end gap-2">
+          <div className="app-form-actions">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="inline-flex items-center justify-center text-center h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold"
+              className="app-btn app-btn--secondary"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center text-center h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold active:bg-blue-700 disabled:opacity-50"
+              className="app-btn app-btn--primary"
             >
               {saving ? "Đang lưu..." : "Lưu thay đổi"}
             </button>
@@ -547,14 +563,14 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
           <div className="grid grid-cols-2 gap-2 mt-3">
             <MiniMetric label="Cân nặng" value={`${Number(record.weight).toFixed(1)} kg`} tone="blue" />
             <MiniMetric label="Cơ xương" value={`${Number(record.smm).toFixed(1)} kg`} tone="emerald" />
-            <MiniMetric label="Tỷ lệ mỡ" value={`${Number(record.pbf).toFixed(1)} %`} tone="amber" />
+            <MiniMetric label="Tỷ lệ mỡ" value={`${Number(record.pbf).toFixed(1)}%`} tone="amber" />
             <MiniMetric label="BMI" value={Number(record.bmi).toFixed(1)} />
           </div>
 
           {record.note && (
-            <div className="mt-2.5 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
-              <span className="text-[10px] font-bold uppercase text-blue-700">Nhận xét của PT</span>
-              <p className="text-xs text-blue-800 leading-relaxed mt-0.5">{record.note}</p>
+            <div className="mt-2.5 bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <span className="text-[10px] font-bold uppercase tracking-wide text-blue-700">Nhận xét của PT</span>
+              <p className="text-xs text-blue-800 leading-relaxed mt-1 app-break whitespace-pre-line">{record.note}</p>
             </div>
           )}
         </>
@@ -580,14 +596,13 @@ function SectionTitle({ index, title, desc }) {
   );
 }
 
-const FieldLabel = ({ children, required }) => (
-  <label className="text-xs font-semibold text-slate-600 mb-1 block leading-tight">
-    {children} {required && <span className="text-red-500">*</span>}
+const FieldLabel = ({ children, required, htmlFor }) => (
+  <label htmlFor={htmlFor} className="app-label">
+    {children} {required && <span className="app-required">*</span>}
   </label>
 );
 
-const inputClass =
-  "w-full h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500";
+const inputClass = "app-input";
 
 // Trang form thêm bản ghi InBody (route "/progress-add")
 export function ProgressAddView() {
@@ -696,31 +711,30 @@ export function ProgressAddView() {
 
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
       <PageHeader
         title="Thêm bản ghi InBody"
         subtitle={client.name + " • " + client.phone}
         onBack={() => navigate(-1)}
       />
 
-      <form onSubmit={handleSubmit} className="p-3 sm:p-4 md:px-8 space-y-4">
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-          <p className="text-[11px] text-blue-800 leading-relaxed">
-            Nhập chỉ số từ máy InBody sau buổi đo. Hệ thống lưu ngày đo, cân nặng,
-            SMM, PBF, BMI và nhận xét. Chiều cao chỉ dùng để tính BMI tạm thời,
-            không được lưu vào lịch sử.
-          </p>
+      <form onSubmit={handleSubmit} className="p-3 sm:p-4 md:px-8 space-y-3.5">
+        <div className="app-alert app-alert--info text-left">
+          Nhập chỉ số từ máy InBody sau buổi đo. Hệ thống lưu ngày đo, cân nặng,
+          SMM, PBF, BMI và nhận xét. Chiều cao chỉ dùng để tính BMI tạm thời,
+          không được lưu vào lịch sử.
         </div>
 
         {/* NHÓM 1 — Chỉ số cơ bản & tổng quan */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div className="app-card space-y-3.5">
           <SectionTitle index="1" title="Chỉ số cơ bản & tổng quan" desc="Thông tin chung của lần đo" />
 
           <div>
-            <FieldLabel required>Ngày đo</FieldLabel>
+            <FieldLabel required htmlFor="inbody-date">Ngày đo</FieldLabel>
             {/* Khung bọc chặt: giữ input luôn nằm trong thẻ, không tràn ra ngoài trên iOS */}
-            <div className="relative w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="relative w-full overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
               <input
+                id="inbody-date"
                 type="date"
                 value={form.dateIso}
                 onChange={(e) => setField("dateIso", e.target.value)}
@@ -744,13 +758,14 @@ export function ProgressAddView() {
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
             </div>
-            {errors.dateIso && <p className="text-[11px] text-red-600 mt-1">{errors.dateIso}</p>}
+            {errors.dateIso && <p className="app-error-text">{errors.dateIso}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <FieldLabel>Chiều cao hỗ trợ tính BMI (cm)</FieldLabel>
+              <FieldLabel htmlFor="inbody-height">Chiều cao (cm)</FieldLabel>
               <input
+                id="inbody-height"
                 type="number"
                 inputMode="decimal"
                 step="0.5"
@@ -760,14 +775,15 @@ export function ProgressAddView() {
                 placeholder="172"
                 className={inputClass}
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Không lưu vào lịch sử; chỉ dùng tính BMI.
+              <p className="app-helper">
+                Hỗ trợ tính BMI, không lưu lịch sử.
               </p>
-              {errors.height && <p className="text-[11px] text-red-600 mt-1">{errors.height}</p>}
+              {errors.height && <p className="app-error-text">{errors.height}</p>}
             </div>
             <div>
-              <FieldLabel required>Cân nặng (kg)</FieldLabel>
+              <FieldLabel required htmlFor="inbody-weight">Cân nặng (kg)</FieldLabel>
               <input
+                id="inbody-weight"
                 type="number"
                 inputMode="decimal"
                 step="0.1"
@@ -777,19 +793,20 @@ export function ProgressAddView() {
                 placeholder="70.5"
                 className={inputClass}
               />
-              {errors.weight && <p className="text-[11px] text-red-600 mt-1">{errors.weight}</p>}
+              {errors.weight && <p className="app-error-text">{errors.weight}</p>}
             </div>
           </div>
         </div>
 
         {/* NHÓM 2 — Thành phần Cơ - Mỡ */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div className="app-card space-y-3.5">
           <SectionTitle index="2" title="Thành phần Cơ - Mỡ" desc="Khối lượng cơ xương và tỷ lệ mỡ" />
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <FieldLabel required>Cơ xương - SMM (kg)</FieldLabel>
+              <FieldLabel required htmlFor="inbody-smm">Cơ xương SMM (kg)</FieldLabel>
               <input
+                id="inbody-smm"
                 type="number"
                 inputMode="decimal"
                 step="0.1"
@@ -799,11 +816,12 @@ export function ProgressAddView() {
                 placeholder="31.2"
                 className={inputClass}
               />
-              {errors.smm && <p className="text-[11px] text-red-600 mt-1">{errors.smm}</p>}
+              {errors.smm && <p className="app-error-text">{errors.smm}</p>}
             </div>
             <div>
-              <FieldLabel required>Tỷ lệ mỡ - PBF (%)</FieldLabel>
+              <FieldLabel required htmlFor="inbody-pbf">Tỷ lệ mỡ PBF (%)</FieldLabel>
               <input
+                id="inbody-pbf"
                 type="number"
                 inputMode="decimal"
                 step="0.1"
@@ -813,18 +831,18 @@ export function ProgressAddView() {
                 placeholder="22.4"
                 className={inputClass}
               />
-              {errors.pbf && <p className="text-[11px] text-red-600 mt-1">{errors.pbf}</p>}
+              {errors.pbf && <p className="app-error-text">{errors.pbf}</p>}
             </div>
           </div>
         </div>
 
         {/* NHÓM 3 — BMI */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div className="app-card space-y-3.5">
           <SectionTitle index="3" title="Chỉ số BMI" desc="Tự động theo cân nặng & chiều cao hỗ trợ, vẫn có thể sửa tay" />
 
           <div>
-            <div className="flex items-center justify-between">
-              <FieldLabel required>Chỉ số BMI</FieldLabel>
+            <div className="flex items-end justify-between gap-2">
+              <FieldLabel required htmlFor="inbody-bmi">Chỉ số BMI</FieldLabel>
               <button
                 type="button"
                 onClick={() => {
@@ -832,12 +850,13 @@ export function ProgressAddView() {
                   setBmiManual(false);
                   setErrors((prev) => ({ ...prev, bmi: "" }));
                 }}
-                className="inline-flex items-center justify-center text-center text-[11px] font-semibold text-blue-600 px-2 py-0.5 mb-1 rounded-md bg-blue-50 border border-blue-200 active:bg-blue-100"
+                className="app-btn app-btn--soft app-btn--xs mb-1.5"
               >
                 Tự động tính
               </button>
             </div>
             <input
+              id="inbody-bmi"
               type="number"
               inputMode="decimal"
               step="0.1"
@@ -850,47 +869,44 @@ export function ProgressAddView() {
               placeholder="25.1"
               className={inputClass}
             />
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="app-helper">
               Tự động theo cân nặng &amp; chiều cao, vẫn có thể sửa tay.
             </p>
-            {errors.bmi && <p className="text-[11px] text-red-600 mt-1">{errors.bmi}</p>}
+            {errors.bmi && <p className="app-error-text">{errors.bmi}</p>}
           </div>
         </div>
 
         {/* NHÓM 4 — Đánh giá của PT */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div className="app-card space-y-3">
           <SectionTitle index="4" title="Đánh giá của PT" desc="Nhận xét & điều chỉnh dinh dưỡng/tập luyện" />
           <textarea
+            id="inbody-note"
             value={form.note}
             onChange={(e) => setField("note", e.target.value)}
             rows={4}
             placeholder="Ví dụ: Mỡ giảm tốt, cơ xương tăng nhẹ. Tăng thêm 1 buổi HIIT mỗi tuần và giữ protein 2g/kg."
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="app-textarea"
           />
         </div>
 
         {/* Lỗi backend khi lưu chỉ số */}
         {submitError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-            {submitError}
-          </div>
+          <div className="app-alert app-alert--danger">{submitError}</div>
         )}
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="app-form-actions pt-1">
           <button
             type="button"
             onClick={() => navigate(-1)}
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center text-center h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 active:bg-gray-50"
+            className="app-btn app-btn--secondary"
           >
             Hủy
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`inline-flex items-center justify-center text-center h-10 px-4 rounded-lg text-sm font-semibold text-white shadow-sm ${
-              isSubmitting ? "bg-blue-300" : "bg-blue-600 active:bg-blue-700"
-            }`}
+            className="app-btn app-btn--primary"
           >
             {isSubmitting ? "Đang lưu..." : "Lưu chỉ số InBody"}
           </button>
@@ -941,7 +957,7 @@ export default function ProgressPage() {
   if (!selectedClient) {
     return (
       <Page className="h-full w-full overflow-hidden bg-slate-100">
-        <div className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
+        <div className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
           <PageHeader
             title="Chỉ số InBody"
             subtitle="Đang tải dữ liệu học viên..."
@@ -1002,7 +1018,7 @@ export default function ProgressPage() {
   // ----- (4) GIAO DIỆN -----
   return (
     <Page className="h-full w-full overflow-hidden bg-slate-100">
-      <div ref={scrollRef} className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-28 bg-slate-100">
+      <div ref={scrollRef} className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
       {/* Màn hình chính (luôn hiển thị phía sau lớp trượt) */}
       <div>
           <PageHeader
@@ -1033,14 +1049,14 @@ export default function ProgressPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm học viên theo tên hoặc SĐT..."
-                  className="w-full h-10 pl-9 pr-3 text-sm rounded-xl border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="app-input app-input--search"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleOpenAdd}
                 aria-label="Thêm bản ghi InBody"
-                className="text-center flex-shrink-0 w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm active:bg-blue-700"
+                className="shrink-0 w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm active:bg-blue-700"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1066,12 +1082,9 @@ export default function ProgressPage() {
                   <button
                     key={client.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setSelectedClientId(client.id)}
-                    className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs border flex items-center justify-center gap-1.5 transition-colors ${
-                      isActive
-                        ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-sm"
-                        : "bg-slate-100 text-slate-600 border-slate-200 font-medium hover:bg-slate-200/70"
-                    }`}
+                    className="app-chip shrink-0"
                   >
                     {client.name}
                   </button>
@@ -1086,18 +1099,16 @@ export default function ProgressPage() {
           <div className="px-3 sm:px-4 md:px-8 pt-4 space-y-4">
             {/* Lỗi backend khi xóa bản ghi */}
             {actionError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center">
-                {actionError}
-              </div>
+              <div className="app-alert app-alert--danger">{actionError}</div>
             )}
             {/* ---------- Tổng quan hiện tại ---------- */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <div className="app-card">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-slate-900 truncate">{selectedClient.name}</h2>
                   <p className="text-xs text-slate-500 mt-0.5">{selectedClient.phone}</p>
                 </div>
-                <span className="items-center justify-center text-center whitespace-nowrap flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="shrink-0 app-badge app-badge--info app-badge--md">
                   {selectedClient.goal}
                 </span>
               </div>
@@ -1110,9 +1121,9 @@ export default function ProgressPage() {
                 </span>
               </div>
 
-              {/* 3 ô chỉ số: luôn 1 hàng 3 cột */}
-              <div className="grid grid-cols-3 gap-2 w-full mt-3">
-                {METRICS.map((metric) => (
+              {/* 4 ô chỉ số: Cân nặng / Cơ xương / Tỷ lệ mỡ / BMI thống nhất 2x2 */}
+              <div className="grid grid-cols-2 gap-2.5 w-full mt-3">
+                {[...METRICS, BMI_METRIC].map((metric) => (
                   <MetricBox
                     key={metric.key}
                     metric={metric}
@@ -1122,20 +1133,13 @@ export default function ProgressPage() {
                 ))}
               </div>
 
-              {/* BMI của lần đo mới nhất (các chỉ số lõi còn lại nằm trong 3 ô trên) */}
-              {latest && (
-                <div className="grid grid-cols-1 gap-2 mt-2">
-                  <MiniMetric label="BMI" value={Number(latest.bmi).toFixed(1)} />
-                </div>
-              )}
-
               {latest && previous && (
-                <p className="text-[11px] text-slate-400 text-center mt-2">
+                <p className="text-[11px] text-slate-500 text-center mt-2.5">
                   So với lần đo trước ({previous.date})
                 </p>
               )}
               {records.length <= 1 && (
-                <p className="text-[11px] text-slate-400 text-center mt-2">
+                <p className="text-[11px] text-slate-500 text-center mt-2.5">
                   Chưa đủ dữ liệu để so sánh — hãy thêm ít nhất 2 lần đo.
                 </p>
               )}
@@ -1143,7 +1147,7 @@ export default function ProgressPage() {
 
             {/* ---------- Biểu đồ / Lịch sử ---------- */}
             {records.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
+              <div className="app-card p-8 text-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -1167,9 +1171,9 @@ export default function ProgressPage() {
               <>
                 <TrendChart recordsAsc={recordsAsc} />
 
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-slate-900">Lịch sử đo InBody</h2>
-                  <span className="inline-flex items-center justify-center text-center whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="app-section-title">Lịch sử đo InBody</h2>
+                  <span className="app-badge app-badge--neutral app-badge--md">
                     {records.length} bản ghi
                   </span>
                 </div>

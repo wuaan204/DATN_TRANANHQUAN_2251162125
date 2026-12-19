@@ -17,22 +17,24 @@ function diffValue(latest, previous, key) {
   return Number.isNaN(value) ? null : value;
 }
 
-// "Chênh lệch" dạng "+1.2 kg" / "-0.5 %"
+// "Chênh lệch" dạng "+1.2 kg" / "-0.5%" (thống nhất đơn vị toàn app)
 function formatDelta(value, unit) {
   if (value === null) return "";
   const rounded = Math.round(value * 10) / 10;
-  if (rounded === 0) return `0 ${unit}`;
-  return `${rounded > 0 ? "+" : ""}${rounded} ${unit}`;
+  const numberText = rounded === 0 ? "0" : `${rounded > 0 ? "+" : ""}${rounded}`;
+  return unit === "%" ? `${numberText}%` : `${numberText} ${unit}`;
 }
 
-// Màu badge: xanh khi thay đổi có lợi, vàng khi tăng cân / tăng mỡ
+// Badge chênh lệch: xanh khi thay đổi có lợi, vàng khi tăng cân / tăng mỡ
 function deltaClass(value, lowerIsBetter) {
-  if (value === null || value === 0)
-    return "bg-slate-100 text-slate-600 border-slate-200";
+  if (value === null || value === 0) return "app-badge app-badge--neutral";
   const isGood = lowerIsBetter ? value < 0 : value > 0;
-  return isGood
-    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-    : "bg-amber-50 text-amber-700 border-amber-200";
+  return isGood ? "app-badge app-badge--success" : "app-badge app-badge--warning";
+}
+
+// Định dạng giá trị kèm đơn vị: kg có khoảng cách, % dính liền
+function formatMetricValue(value, unit) {
+  return unit === "%" ? `${value}%` : unit ? `${value} ${unit}` : value;
 }
 
 // ============================================================
@@ -92,15 +94,12 @@ export default function ClientInbodyPage() {
     <Page className="h-full w-full overflow-hidden bg-slate-100">
       <div
         ref={scrollRef}
-        className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden pb-24 md:pb-6 bg-slate-100"
+        className="app-page-scroll app-bottom-safe h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100"
       >
         {/* Header dính trên */}
-        <div
-          className="sticky top-0 z-30 bg-white border-b border-slate-200 w-full px-4 md:px-8 pb-3"
-          style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 36px)" }}
-        >
-          <h1 className="text-xl font-bold text-gray-900">Tiến độ InBody</h1>
-          <p className="text-sm text-gray-500">
+        <div className="app-page-header">
+          <h1 className="app-page-header__title">Tiến độ InBody</h1>
+          <p className="app-page-header__subtitle app-break">
             {currentUser ? currentUser.name : "Học viên"} · Chỉ số do PT cập nhật
           </p>
         </div>
@@ -108,7 +107,7 @@ export default function ClientInbodyPage() {
         <div className="px-3 sm:px-4 md:px-8 pt-4 space-y-4">
           {/* Chưa có dữ liệu đo */}
           {!latest && (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
+            <div className="app-card p-8 text-center">
               <p className="text-sm font-semibold text-slate-700">
                 Chưa có dữ liệu InBody
               </p>
@@ -121,9 +120,9 @@ export default function ClientInbodyPage() {
           {/* 4 chỉ số của lần đo mới nhất */}
           {latest && (
             <>
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+              <div className="app-card">
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <h2 className="text-sm font-bold text-slate-800">
+                  <h2 className="app-section-title">
                     Lần đo mới nhất
                   </h2>
                   <span className="text-[11px] text-slate-500">
@@ -135,23 +134,19 @@ export default function ClientInbodyPage() {
                   {metrics.map((metric) => (
                     <div
                       key={metric.label}
-                      className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center"
+                      className="app-stat-tile p-3"
                     >
                       <span className="text-[11px] font-semibold text-slate-500">
                         {metric.label}
                       </span>
-                      <span className="text-lg font-bold text-slate-900 leading-tight">
-                        {metric.value}
-                        <span className="text-xs font-semibold text-slate-500 ml-0.5">
-                          {metric.unit}
-                        </span>
+                      <span className="mt-0.5 text-lg font-bold text-slate-900 leading-tight">
+                        {formatMetricValue(metric.value, metric.unit)}
                       </span>
                       {metric.delta !== null && (
                         <span
-                          className={`mt-1 inline-flex items-center justify-center text-center whitespace-nowrap px-2 py-0.5 rounded-full border text-[10px] font-bold ${deltaClass(
-                            metric.delta,
-                            metric.lowerIsBetter
-                          )}`}
+                          className={`mt-1 ${
+                            deltaClass(metric.delta, metric.lowerIsBetter)
+                          }`}
                         >
                           {formatDelta(metric.delta, metric.unit)}
                         </span>
@@ -161,7 +156,7 @@ export default function ClientInbodyPage() {
                 </div>
 
                 {previous && (
-                  <p className="text-[10px] text-slate-400 text-center mt-3">
+                  <p className="text-[11px] text-slate-500 text-center mt-3">
                     So với lần đo trước ({formatMeasuredAt(previous.measuredAt)})
                   </p>
                 )}
@@ -169,46 +164,43 @@ export default function ClientInbodyPage() {
 
               {/* Lịch sử các lần đo */}
               <div>
-                <h2 className="text-sm font-bold text-slate-800 mb-2">
+                <h2 className="app-section-title mb-2">
                   Lịch sử đo ({records.length})
                 </h2>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {records.map((record) => (
-                    <div
-                      key={record.id}
-                      className="bg-white rounded-xl border border-slate-200 shadow-sm p-3"
-                    >
-                      <p className="text-xs font-bold text-slate-800">
+                    <div key={record.id} className="app-card p-3.5">
+                      <p className="text-sm font-bold text-slate-900">
                         {formatMeasuredAt(record.measuredAt)}
                       </p>
                       <div className="grid grid-cols-4 gap-1 mt-2 text-center">
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] text-slate-500">Cân nặng</p>
-                          <p className="text-xs font-semibold text-slate-800">
+                          <p className="text-xs font-semibold text-slate-800 whitespace-nowrap">
                             {Number(record.weight).toFixed(1)} kg
                           </p>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] text-slate-500">Tỷ lệ mỡ</p>
-                          <p className="text-xs font-semibold text-slate-800">
+                          <p className="text-xs font-semibold text-slate-800 whitespace-nowrap">
                             {Number(record.bodyFat).toFixed(1)}%
                           </p>
                         </div>
-                        <div>
-                          <p className="text-[10px] text-slate-500">Cơ</p>
-                          <p className="text-xs font-semibold text-slate-800">
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-slate-500">Cơ xương</p>
+                          <p className="text-xs font-semibold text-slate-800 whitespace-nowrap">
                             {Number(record.muscleMass).toFixed(1)} kg
                           </p>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] text-slate-500">BMI</p>
-                          <p className="text-xs font-semibold text-slate-800">
+                          <p className="text-xs font-semibold text-slate-800 whitespace-nowrap">
                             {Number(record.bmi).toFixed(1)}
                           </p>
                         </div>
                       </div>
                       {record.note && (
-                        <p className="text-[11px] text-slate-500 mt-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
+                        <p className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 app-break whitespace-pre-line">
                           {record.note}
                         </p>
                       )}

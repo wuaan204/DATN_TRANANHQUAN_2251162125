@@ -56,7 +56,10 @@ export default function LoginPage() {
       <div className="app-page-scroll h-full w-full overflow-y-auto overflow-x-hidden bg-slate-100">
         <div
           className="min-h-full w-full flex flex-col items-center justify-center px-4 py-8"
-          style={{ paddingTop: "max(env(safe-area-inset-top, 0px), 32px)" }}
+          style={{
+            paddingTop: "max(env(safe-area-inset-top, 0px), 32px)",
+            paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))",
+          }}
         >
           {/* Tiêu đề ứng dụng */}
           <div className="w-full max-w-sm flex flex-col items-center text-center mb-5">
@@ -74,30 +77,33 @@ export default function LoginPage() {
             className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4"
           >
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="app-label" htmlFor="login-phone">
                 Số điện thoại
               </label>
               <input
+                id="login-phone"
                 type="tel"
+                inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0900000000"
                 autoComplete="username"
-                className="w-full h-11 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="app-input"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="app-label" htmlFor="login-password">
                 Mật khẩu
               </label>
               <input
+                id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
                 autoComplete="current-password"
-                className="w-full h-11 rounded-lg border border-gray-300 bg-white text-gray-900 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="app-input"
               />
             </div>
 
@@ -105,7 +111,7 @@ export default function LoginPage() {
             {errorMessage && (
               <div
                 role="alert"
-                className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg p-3 text-center leading-snug"
+                className="app-alert app-alert--danger"
               >
                 {errorMessage}
               </div>
@@ -114,9 +120,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`w-full h-11 rounded-lg text-sm font-bold flex items-center justify-center text-center text-white ${
-                isSubmitting ? "bg-blue-400" : "bg-blue-600 active:bg-blue-700"
-              }`}
+              className="app-btn app-btn--primary app-btn--block"
             >
               {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
@@ -131,14 +135,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemoAccount(DEMO_PT)}
-                className="flex-1 px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold flex items-center justify-center text-center"
+                className="app-btn app-btn--soft app-btn--sm flex-1"
               >
                 Điền tài khoản PT
               </button>
               <button
                 type="button"
                 onClick={() => fillDemoAccount(DEMO_CLIENT)}
-                className="flex-1 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center text-center"
+                className="app-btn app-btn--success-soft app-btn--sm flex-1"
               >
                 Điền tài khoản Học viên mẫu
               </button>
