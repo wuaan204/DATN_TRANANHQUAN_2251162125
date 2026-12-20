@@ -260,7 +260,7 @@ Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs
 - Zalo OA chỉ **mô phỏng một chiều**; chưa có OA production, webhook thật hay chat 2 chiều.
 - `docs/api-specification.md` mới là khung tiêu đề; đặc tả API hiện nằm ở mục 5 của README và `docs/architecture.md`.
 - Test tự động hiện phủ **backend** và kiểm tra tĩnh frontend (28 tệp, 316 ca, đạt 316/316 sau khi đồng bộ 2 kiểm tra tĩnh theo refactor UI `1cf04b0`); frontend chưa có test component thực.
-- Video demo đã quay và khai báo manifest tuần 13 tại `defense/demo_video.mp4` (`type: demo_video`, local, untracked, không commit; 6:41); nếu hệ thống chấm từ xa không truy cập được file local cần phương án lưu trữ ngoài. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò; **chưa có PT/học viên thực tế tham gia đánh giá độc lập**; checklist 8 Use Case chờ sinh viên xác nhận kết quả.
+- Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (manifest tuần 13 E-W13-041, `type: demo_video`; 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); bản local `defense/demo_video.mp4` tiếp tục được ignore. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò; **chưa có PT/học viên thực tế tham gia đánh giá độc lập**; checklist 8 Use Case chờ sinh viên xác nhận kết quả.
 - JWT lưu trong `localStorage`; production nên dùng `nativeStorage` của Zalo.
 - Chưa kiểm thử trên điện thoại thật; mới kiểm tra bằng Zalo Dev Simulator và iframe 390px.
 - Không có WebSocket/SSE/push và **chưa triển khai Polling**; dữ liệu đồng bộ theo request và lần tải/thao tác.

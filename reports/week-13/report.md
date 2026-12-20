@@ -25,7 +25,7 @@
   - `internal-acceptance-note.md` — ghi nhận trung thực kiểm thử nghiệm thu nội bộ do sinh viên Trần Anh Quân tự thực hiện thủ công trên cả hai vai trò PT/Học viên, phạm vi MVP/Use Case chính; chưa có PT/học viên thực tế tham gia đánh giá độc lập; 26 ảnh 19/12/2026 chỉ minh họa giao diện, không phải UAT.
   - `internal-acceptance-checklist.md` — checklist 8 Use Case chính (UC-01…UC-07, UC-11), cột kết quả từng ca để trống chờ sinh viên tự kiểm tra và xác nhận.
   - `test-reproduction.md` — log tái lập và xử lý 2 kiểm tra tĩnh frontend.
-- Khai báo video demo local `defense/demo_video.mp4` vào manifest `E-W13-041` (`type: demo_video`, `path: defense/demo_video.mp4`, không commit/push): 6:41 (400,83 s), 1310×716, H.264/AAC, 497.391.801 bytes. Ghi rõ nếu hệ thống chấm từ xa không truy cập được file local cần phương án lưu trữ ngoài.
+- Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4`, khai báo manifest `E-W13-041` (`type: demo_video`, `path: evidence/week-12/demo/demo_video.mp4`): 65.825.543 bytes (~62,8 MiB), 2:36 (156,17 s), 1244×680, H.264 (không có luồng audio). Bản `defense/demo_video.mp4` được ignore và giữ local.
 - Rà soát read-only `docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx` (Chương 3 và 4.1–4.3 đã có nội dung) và cập nhật bảng đề xuất tại `thesis-review.md` (gồm kiểm thử nội bộ vs UAT, ảnh minh họa không phải UAT, Polling, số liệu tuần 13, mã CI run, Word chưa sửa).
 - Xác nhận **Polling chưa được triển khai**: không có `setInterval`/polling trong `src/my-app/src` hay `src/backend/src` (chỉ đồng hồ `clock.jsx`); đồng bộ hiện tại là request-time + tải lại sau thao tác, không WebSocket/SSE/push.
 
@@ -44,17 +44,17 @@
 - E-W13-012: log áp dụng migration trên DB test cô lập.
 - E-W13-013…038: 26 ảnh chụp giao diện ngày 19/12/2026 — chỉ minh họa quyển đồ án, **không phải UAT**.
 - E-W13-039/040: log `validate_submission.py` và `validate_g2.py`.
-- E-W13-041: video demo local `defense/demo_video.mp4` (`type: demo_video`, untracked, không commit).
+- E-W13-041: video demo nén đã commit `evidence/week-12/demo/demo_video.mp4` (`type: demo_video`).
 - E-W13-042/043: ghi nhận kiểm thử nghiệm thu nội bộ và checklist 8 Use Case chờ sinh viên xác nhận kết quả.
 
 ## Vướng mắc & hạng mục còn thiếu
 - **Declaration trong `report.yaml` đang để `false/false` — chưa được sinh viên xác nhận; không tự xác nhận thay.**
 - Checklist kiểm thử nghiệm thu nội bộ 8 Use Case chưa có kết quả từng ca và ngày kiểm thử (sinh viên tự điền); chưa có PT/học viên thực tế tham gia đánh giá độc lập.
-- Video demo local untracked có thể không truy cập được khi chấm từ xa; ngày quay/commit video chưa xác nhận; kịch bản lệch thời lượng (3:25/8:25 so với 6:41).
+- Video demo đã commit bản nén tại `evidence/week-12/demo/demo_video.mp4` (truy cập được từ xa); còn lưu ý kịch bản lệch thời lượng (3:25/8:25 so với 2:36), video nén không có luồng audio và ngày quay/commit video chưa xác nhận.
 - File Word quyển đồ án chưa được chỉnh sửa theo bảng đề xuất (đúng yêu cầu không tự sửa Word); cần sinh viên phê duyệt.
 - Validation: `validate_submission.py` OK; `validate_g2.py` 6/6 PASS (bao gồm G2-5 với video demo trong manifest).
 
 ## Kế hoạch tuần sau
 - Sinh viên điền checklist 8 Use Case và xác nhận ngày kiểm thử nếu muốn ghi.
-- Cập nhật quyển đồ án theo bảng đề xuất đã duyệt; quyết định lưu trữ video nếu chấm từ xa cần URL.
+- Cập nhật quyển đồ án theo bảng đề xuất đã duyệt; rà soát kịch bản demo theo video nén (2:36, không audio) và xác nhận ngày quay/commit video.
 - Chuẩn bị tuần 14: đóng băng sản phẩm (G3), slide bảo vệ và phương án dự phòng.

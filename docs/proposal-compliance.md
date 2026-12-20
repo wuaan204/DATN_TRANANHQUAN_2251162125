@@ -128,7 +128,7 @@ Nội dung test tự động đã bao phủ:
 7. `WorkSchedule` là cấu hình toàn cục cho một PT; nếu mở rộng nhiều PT phải thêm khóa ngoại `ptId`.
 8. Zalo OA chỉ mô phỏng một chiều; không có hội thoại hai chiều, không gửi tin thật.
 9. Không có WebSocket/SSE/push và chưa triển khai Polling; dữ liệu đồng bộ theo request và lần tải/thao tác.
-10. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công, trực tiếp trên cả hai vai trò PT/Học viên, phạm vi MVP và các Use Case chính; **chưa có PT/học viên thực tế tham gia đánh giá độc lập (chưa có UAT độc lập)** và chưa có kết quả từng ca/ngày kiểm thử được xác nhận (checklist 8 UC đang chờ sinh viên điền). 26 ảnh chụp 19/12/2026 chỉ minh họa giao diện quyển đồ án, không phải minh chứng UAT. Video demo đã khai báo manifest tuần 13 tại `defense/demo_video.mp4` (`type: demo_video`, file local untracked không commit; nếu chấm từ xa không truy cập được cần lưu trữ ngoài).
+10. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công, trực tiếp trên cả hai vai trò PT/Học viên, phạm vi MVP và các Use Case chính; **chưa có PT/học viên thực tế tham gia đánh giá độc lập (chưa có UAT độc lập)** và chưa có kết quả từng ca/ngày kiểm thử được xác nhận (checklist 8 UC đang chờ sinh viên điền). 26 ảnh chụp 19/12/2026 chỉ minh họa giao diện quyển đồ án, không phải minh chứng UAT. Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (manifest tuần 13 E-W13-041 `type: demo_video`; 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); bản `defense/demo_video.mp4` được ignore và giữ local.
 
 ## 7. Xác nhận của sinh viên
 

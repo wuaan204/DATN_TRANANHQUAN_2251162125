@@ -346,7 +346,7 @@ evidence/
 - Nếu video dung lượng lớn, lưu ở Drive/YouTube không công khai và khai báo minh chứng `demo_video` theo đúng schema/manifest của hệ thống chấm tiến độ; kiểm tra giáo viên có quyền xem. Không đưa video lớn lên Git nếu không phù hợp.
 - Dùng cùng video cho minh chứng end-to-end và video dự phòng nếu hệ thống kiểm tra chấp nhận.
 - Kiểm tra lại công cụ validate báo cáo và minh chứng của repository trước khi nộp.
-- **Ghi chú tuần 13:** file local `defense/demo_video.mp4` hiện dài 6:41 (400,83 giây), 1310×716, H.264/AAC, 497.391.801 bytes; đã được khai báo manifest tuần 13 `E-W13-041` (`type: demo_video`, `path: defense/demo_video.mp4`) theo xác nhận của sinh viên, dùng làm minh chứng end-to-end và video dự phòng. File đang untracked, **không commit/push**. Nếu hệ thống chấm tiến độ từ xa không truy cập được file local, sinh viên cần quyết định phương án lưu trữ ngoài và cập nhật `url`. Kịch bản còn lệch thời lượng (header 3:25, mốc cảnh đến 08:25 so với video 6:41); cần sinh viên rà soát khi dùng kịch bản thuyết minh.
+- **Ghi chú tuần 13:** video đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (65.825.543 bytes ~62,8 MiB; thời lượng 156,17 giây / 2:36; 1244×680; H.264; không có luồng audio), khai báo manifest tuần 13 `E-W13-041` (`type: demo_video`, `path: evidence/week-12/demo/demo_video.mp4`), dùng làm minh chứng end-to-end và video dự phòng. Bản `defense/demo_video.mp4` được ignore và giữ local. Kịch bản còn lệch thời lượng (header 3:25, mốc cảnh đến 08:25 so với video nén 2:36); cần sinh viên rà soát khi dùng kịch bản thuyết minh.
 
 ## 16. Phương án dự phòng khi bảo vệ
 

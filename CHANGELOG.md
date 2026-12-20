@@ -8,7 +8,7 @@
 - Lần chạy đầu phát hiện 2 kiểm tra tĩnh frontend lỗi thời sau refactor UI `1cf04b0` (`#305` phase5-frontend.test.cjs:91, `#309` phase6b-frontend.test.cjs:42); sau phê duyệt, đã đồng bộ 2 test này theo `PackageSummaryCard` và câu chữ BMI/chiều cao tương đương, chạy lại đạt 316/316; chi tiết tại `evidence/week-13/results/test-reproduction.md`.
 - Cập nhật `scripts/reproduce_results.py` và `scripts/validate_g2.py` đọc log tuần 13; sinh lại `experiments/results/metrics_summary.csv/.md`.
 - Bổ sung `evidence/week-13/` (log, bảng đối chiếu mục tiêu, rà soát quyển đồ án read-only, rà soát kiểm thử nghiệm thu nội bộ/video, checklist 8 Use Case) và báo cáo tuần 13.
-- Khai báo video demo local `defense/demo_video.mp4` vào manifest `E-W13-041` (`type: demo_video`, không commit); ghi nhận trung thực kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện (chưa có PT/học viên độc lập tham gia, 26 ảnh 19/12/2026 chỉ minh họa giao diện, không phải UAT).
+- Khai báo video demo đã nén `evidence/week-12/demo/demo_video.mp4` vào manifest `E-W13-041` (`type: demo_video`, 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); giữ bản local `defense/demo_video.mp4` được ignore. Ghi nhận trung thực kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện (chưa có PT/học viên độc lập tham gia, 26 ảnh 19/12/2026 chỉ minh họa giao diện, không phải UAT).
 - Xác nhận **Polling chưa được triển khai** trong mã nguồn; đồng bộ hiện tại theo request/lần tải.
 
 ## [v1.0.0-mvp] — 2026-12-13
