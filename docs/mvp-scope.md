@@ -41,7 +41,7 @@ Xây dựng **Zalo Mini App** giúp một Personal Trainer (PT) quản lý học
 
 Cơ chế: JWT (7 ngày) + `JwtAuthGuard` + `RolesGuard` + decorator `@Roles('PT' | 'CLIENT')`. `clientId` của học viên **luôn lấy từ JWT**, không nhận từ body/query.
 
-Tài khoản: PT được seed sẵn; tài khoản CLIENT do PT cấp tự động trong cùng transaction khi tạo hồ sơ (mật khẩu mặc định `123456`), không có đăng ký công khai, bị khóa (403) khi hồ sơ `isArchived = true`. Giao diện chia nhánh sau đăng nhập: PT vào khu quản trị, học viên vào Cổng Học viên 4 tab.
+Tài khoản: PT được seed sẵn; tài khoản CLIENT do PT cấp tự động trong cùng transaction khi tạo hồ sơ với mật khẩu khởi tạo sinh ngẫu nhiên hiển thị một lần (tài khoản seed/demo dùng `123456`), không có đăng ký công khai, bị khóa (403) khi hồ sơ `isArchived = true`. Giao diện chia nhánh sau đăng nhập: PT vào khu quản trị, học viên vào Cổng Học viên 4 tab.
 
 Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT duyệt/từ chối (kiểm tra lại khung giờ, ghi `ptNote`) → Học viên thấy trạng thái mới. Mỗi bước đều đi qua kiểm tra quyền và cách ly dữ liệu.
 
@@ -68,7 +68,7 @@ Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT du
 | Push notification, email, SMS | Chưa có hạ tầng; trong phạm vi chỉ có trạng thái chờ trên dashboard |
 | Đa ngôn ngữ | Giao diện tiếng Việt là yêu cầu của người dùng |
 | Xuất báo cáo PDF/Excel | Không nằm trong 6 chức năng lõi |
-| Quên mật khẩu / đổi mật khẩu tự phục vụ | Học viên dùng mật khẩu mặc định `123456` do PT cấp |
+| Quên mật khẩu / đổi mật khẩu tự phục vụ | Tài khoản học viên mới dùng mật khẩu ngẫu nhiên hiển thị một lần do PT cấp; seed/demo dùng `123456`; chưa có màn hình tự đổi mật khẩu |
 | Đồng bộ hai chiều với Google Calendar | Ngoài phạm vi, cần OAuth và xử lý xung đột |
 
 ## 6. Giả định và ràng buộc

@@ -1,0 +1,10 @@
+﻿# Lệnh: npm run build (nest build) | Commit: 1cf04b0d553d204844030d6c40f7a16917a49164 | Node v24.22.1 | npm 11.19.1 | Thời điểm: 2026-12-20T20:33:11.3923549+07:00
+
+
+> backend@1.0.0 build
+> nest build
+
+
+exit_code=0
+ELAPSED_MS=13459
+

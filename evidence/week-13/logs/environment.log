@@ -1,0 +1,77 @@
+Environment evidence - PT Manager CRM - Week 13 (updated after approved test sync)
+Generated: 2026-12-20T20:51:52.005354+07:00
+Commit HEAD: 1cf04b0d553d204844030d6c40f7a16917a49164 (working tree includes approved updates to 2 frontend static tests and restored old screenshots)
+Branch: main
+Node.js: v24.22.1
+npm: 11.19.1
+OS: Microsoft Windows 11 Pro 10.0.22621 64-bit
+Database test: PostgreSQL 19 local temporary cluster, 127.0.0.1:55432, database pt_manager_test, user pt_test (trust local only); production/audit/.env.test Neon databases NOT used
+Migrations applied on test DB: 20261217000000_baseline_schema, 20261217000100_phase1b_additive, 20261217000200_phase1d_constraints
+Build backend: npm run build (nest build) -> exit 0, 13459 ms
+Build frontend: npm run build (vite build .) -> exit 0, 14617 ms, 543 modules, JS 538.31 kB, CSS 155.79 kB
+Test command: node --test --test-concurrency=1 --test-reporter=tap <28 test files>
+Test result (final run): 316 tests, 316 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=48204.5554; wall=48.352s; exit=0
+Initial run before approved test sync: 314/316 (2 failures #305 tests/unit/phase5-frontend.test.cjs:91 and #309 tests/unit/phase6b-frontend.test.cjs:42 due stale static assertions after UI refactor 1cf04b0). After explicit user approval, those 2 static tests were synchronized to the shared PackageSummaryCard and equivalent BMI/height wording; full suite rerun passed 316/316.
+Working tree changes preserved: user-added docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx, defense/demo_video.mp4, 26 new screenshots under evidence/week-11/screenshots; 23 old screenshots restored from git per user approval.
+
+git status --short at run time:
+M CHANGELOG.md
+ M README.md
+ M ai-logs/week-13.yaml
+ M defense/demo-script.md
+ M docs/architecture.md
+ M docs/final/usecase-review.md
+ M docs/mvp-scope.md
+ M docs/proposal-compliance.md
+ M docs/requirements.md
+ M docs/test-plan.md
+ M docs/use-cases.md
+ M evidence/week-13/manifest.yaml
+ M experiments/results/metrics_summary.csv
+ M experiments/results/metrics_summary.md
+ M reports/week-13/report.md
+ M reports/week-13/report.yaml
+ M scripts/reproduce_results.py
+ M scripts/validate_g2.py
+ M tests/unit/phase5-frontend.test.cjs
+ M tests/unit/phase6b-frontend.test.cjs
+ M thesis/outline.md
+?? defense/demo_video.mp4
+?? docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx
+?? evidence/week-11/screenshots/chankhunggio.jpg
+?? evidence/week-11/screenshots/chat_zalo_pt.jpg
+?? evidence/week-11/screenshots/chitiet_hocvien.jpg
+?? evidence/week-11/screenshots/cho_pt_duyet.jpg
+?? evidence/week-11/screenshots/chon_lichmoi.jpg
+?? evidence/week-11/screenshots/dang_nhap.jpg
+?? evidence/week-11/screenshots/dsach_hocvien.jpg
+?? evidence/week-11/screenshots/hoso_hocvien.jpg
+?? evidence/week-11/screenshots/inbody-hocvien.jpg
+?? evidence/week-11/screenshots/ketqua_doilich.jpg
+?? evidence/week-11/screenshots/lich_tap.jpg
+?? evidence/week-11/screenshots/lichlamviec.jpg
+?? evidence/week-11/screenshots/lichsu_doilich.jpg
+?? evidence/week-11/screenshots/lichsu_inbody.jpg
+?? evidence/week-11/screenshots/lichsu_tuongtac.jpg
+?? evidence/week-11/screenshots/lienhe_pt.jpg
+?? evidence/week-11/screenshots/pt_duyet_doilich.jpg
+?? evidence/week-11/screenshots/sau_hoanthanh.jpg
+?? evidence/week-11/screenshots/tao_buoitap2.jpg
+?? evidence/week-11/screenshots/taobuoitap_1.jpg
+?? evidence/week-11/screenshots/them_hocvien.jpg
+?? evidence/week-11/screenshots/them_inbody.jpg
+?? evidence/week-11/screenshots/tongquan_inbody.jpg
+?? evidence/week-11/screenshots/tongquan_pt1.jpg
+?? evidence/week-11/screenshots/tongquan_pt2.jpg
+?? evidence/week-11/screenshots/truochoanthanh.jpg
+?? evidence/week-13/logs/backend-build.log
+?? evidence/week-13/logs/environment.log
+?? evidence/week-13/logs/frontend-build.log
+?? evidence/week-13/logs/prisma-migrate-deploy.log
+?? evidence/week-13/logs/test-run.log
+?? evidence/week-13/logs/validate_g2_week13.log
+?? evidence/week-13/logs/validate_submission_week13.log
+?? evidence/week-13/results/requirement-traceability.md
+?? evidence/week-13/results/test-reproduction.md
+?? evidence/week-13/results/thesis-review.md
+?? evidence/week-13/results/uat-demo-review.md

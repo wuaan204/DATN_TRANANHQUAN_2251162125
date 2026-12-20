@@ -2,6 +2,8 @@
 
 > Năm luồng quan trọng nhất của đồ án. Mỗi use case ghi rõ tác nhân, tiền điều kiện,
 > luồng chính, luồng lỗi, hậu điều kiện và vị trí mã nguồn tương ứng.
+>
+> **Lưu ý đồng bộ (tuần 13):** Tài liệu này là bản 5 UC giai đoạn trước, mã UC trong file này **khác và không được dùng** để đối chiếu quyển đồ án/checklist. Bộ 8 Use Case chính thức đã được phê duyệt theo `docs/final/usecase-final.md` và `docs/final/usecase-review.md` gồm: `UC-01` Đăng nhập hệ thống, `UC-02` Quản lý hồ sơ và tài khoản học viên, `UC-03` Thiết lập lịch làm việc và khung giờ bận, `UC-04` Xác nhận hoàn thành buổi tập và trừ gói tập, `UC-05` Gửi yêu cầu đổi lịch tập, `UC-06` Phê duyệt/từ chối yêu cầu đổi lịch, `UC-07` Gửi và tiếp nhận yêu cầu liên hệ, `UC-11` Quản lý lịch buổi tập. Các UC-08, UC-09, UC-10, UC-12 là Use Case hỗ trợ (lưu ý UC-08 là “Xem thống kê tổng quan và cảnh báo chăm sóc”, không phải “Quản lý lịch buổi tập”). Một số chi tiết dưới đây đã cũ so với mã nguồn HEAD (xem ghi chú từng mục).
 
 ## Danh sách
 
@@ -27,9 +29,9 @@
 2. Nhập tên, SĐT, mục tiêu, tổng số buổi (mặc định 24), trạng thái (mặc định `Đang tập`), ghi chú.
 3. Giao diện gửi `POST /api/clients`.
 4. Backend kiểm tra `Client.phone` chưa tồn tại.
-5. Trong một transaction: tạo `Client`, băm mật khẩu mặc định `123456`, tạo `User` role `CLIENT` gắn `clientId`.
+5. Trong một transaction: tạo `Client`, sinh mật khẩu khởi tạo ngẫu nhiên (`generateInitialPassword`), băm bằng bcrypt, tạo `User` role `CLIENT` gắn `clientId`; trả `initialPassword` một lần cho PT.
 6. Trả hồ sơ kèm `inactiveDays = 0`; danh sách và dashboard làm mới.
-7. PT thông báo cho học viên: đăng nhập bằng SĐT + `123456`.
+7. PT chuyển thông tin đăng nhập (SĐT + mật khẩu khởi tạo hiển thị một lần) cho học viên; tài khoản seed/demo dùng `123456`.
 
 **Luồng lỗi**
 
@@ -91,7 +93,7 @@
 7. Tạo `RescheduleRequest` trạng thái `PENDING`.
 8. PT thấy banner trên Dashboard và thẻ yêu cầu đầu trang `Lịch & Buổi tập`.
 9. PT bấm `Duyệt đổi lịch` → `PATCH /api/reschedule-requests/:id/approve`.
-10. Trong transaction: kiểm tra lại khung giờ, dời buổi (`dateLabel`, `time`, `status = "Sắp tới"`), đặt yêu cầu `APPROVED` + `ptNote`, đồng bộ trạng thái Zalo và tạo `InteractionLog`.
+10. Trong transaction: kiểm tra lại khung giờ, dời buổi (`dateLabel`, `sessionDate`, `sessionDateCanonical`, `time`, `status = "Sắp tới"`, reset nhắc lịch), đặt yêu cầu `APPROVED` + `ptNote`, tạo `InteractionLog` (không xóa cờ Zalo của học viên).
 11. Học viên thấy trạng thái `Đã duyệt`; buổi tập chuyển sang ngày mới.
 
 **Luồng lỗi**
@@ -107,7 +109,7 @@
 
 **Mã nguồn:** `src/backend/src/reschedule-requests/reschedule-requests.service.ts`, `src/backend/src/sessions/slot-availability.ts`, `src/my-app/src/pages/client/sessions.jsx`, `src/my-app/src/pages/workouts.jsx`.
 
-**Ghi chú đã biết:** `Session.sessionDate` không được cập nhật khi duyệt; giao diện nhóm theo `dateLabel` nên hiển thị vẫn đúng, nhưng truy vấn theo `sessionDate` sẽ lệch.
+**Ghi chú đã biết:** Từ Phase 6B, duyệt đổi lịch cập nhật cả `sessionDate` và `sessionDateCanonical` (nợ kỹ thuật cũ đã được xử lý); yêu cầu không còn hiệu lực được chuyển trạng thái `INVALIDATED`.
 
 ---
 

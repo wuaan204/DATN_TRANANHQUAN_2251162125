@@ -1,40 +1,108 @@
 # Báo cáo tuần 13 — DATN-K64-SV107 (2026-12-21 → 2026-12-27)
 # Giai đoạn: NGHIỆM THU & VIẾT QUYỂN
-# Trọng tâm tuần (minh hoạ): Viết quyển: chương kết quả, đánh giá, hạn chế; số liệu khớp bảng tái lập.
-# Sản phẩm gợi ý: thesis/, experiments/results/
-# Chưa có nhiệm vụ chính thức trên LMS: tự khai việc đã làm bằng mã W13-S01, S02… (bắt buộc có title). GVHD có thể chuyển thành nhiệm vụ chính thức.
-# BẢN MẪU do LMS sinh. Điền nội dung thật, đổi declaration thành true khi cam kết, rồi XÓA dòng `draft: true`.
-# Hệ thống bỏ qua tệp còn `draft: true` khi quét định kỳ.
+# Trọng tâm tuần: Viết quyển: chương kết quả, đánh giá, hạn chế; số liệu khớp bảng tái lập.
+# Nhiệm vụ tự khai W13-S01: Hoàn thiện báo cáo kết quả và đánh giá hệ thống PT Manager CRM.
 schema_version: '1.0'
 project_id: DATN-K64-SV107
 week: 13
-draft: true
 period:
   start: '2026-12-21'
   end: '2026-12-27'
   phase: 'NGHIỆM THU & VIẾT QUYỂN'
 report:
-  summary: 'Tóm tắt việc đã làm trong tuần — có số liệu, không viết chung chung.'
+  summary: 'Hoàn thiện W13-S01 trên HEAD 1cf04b0: build backend (13.459 ms) và frontend Vite (14.617 ms, 543 module, JS 538,31 kB) thành công; chạy lại toàn bộ 28 tệp/316 ca kiểm thử tuần tự trên PostgreSQL 19 test cô lập local (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được phê duyệt) đạt 316/316 (100%), 234/234 ca integration đạt; cập nhật experiments/results/ từ log thật; hoàn thành bảng đối chiếu mục tiêu, rà soát read-only quyển đồ án Chương 3 và 4.1-4.3; xác nhận Polling chưa triển khai trong mã nguồn; ghi nhận trung thực kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò (chưa có PT/học viên độc lập tham gia, 26 ảnh 19/12/2026 chỉ minh họa giao diện, không phải UAT); khai báo video demo local defense/demo_video.mp4 vào manifest E-W13-041; tạo checklist nghiệm thu nội bộ 8 Use Case (kết quả từng ca để trống chờ sinh viên xác nhận). validate_submission OK; validate_g2 6/6 PASS (G2-5 đã có video trong manifest). Hạng mục còn thiếu được ghi rõ: kết quả từng ca checklist/ngày kiểm thử chưa xác nhận, chưa có người dùng độc lập tham gia UAT, video local untracked cần phương án lưu trữ nếu chấm từ xa không truy cập được, file Word chưa chỉnh sửa theo bảng đề xuất.'
 tasks:
-  -
-    task_id: W13-S01
-    title: 'Sinh viên tự khai: Viết chương kết quả và đánh giá'
-    status: not_started
-    self_reported_progress: 0
+  - task_id: W13-S01
+    title: 'Hoàn thiện báo cáo kết quả và đánh giá hệ thống PT Manager CRM'
+    status: completed
+    self_reported_progress: 100
     result:
-      description: 'Tuần này chưa có nhiệm vụ chính thức trên LMS: đổi title thành việc thật em đã/đang làm, mô tả kết quả. Thêm W13-S02… nếu có nhiều việc.'
-      metrics: {  }
-    evidence_ids: []
+      description: 'Audit read-only toàn bộ repository; tái lập build/test trên commit 1cf04b0 với PostgreSQL 19 test cô lập local (127.0.0.1:55432/pt_manager_test, đủ 3 migration, không dùng production/audit/Neon); lưu log thật vào evidence/week-13/logs/ (test-run.log, backend-build.log, frontend-build.log, prisma-migrate-deploy.log, environment.log); cập nhật scripts/reproduce_results.py và validate_g2.py đọc log tuần 13, sinh lại experiments/results/metrics_summary.csv/.md; tạo evidence/week-13/results/ gồm test-reproduction.md, requirement-traceability.md, thesis-review.md, uat-demo-review.md, internal-acceptance-note.md, internal-acceptance-checklist.md; rà soát read-only docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx (Chương 3, 4.1-4.3, một số nội dung Chương 1-2) và cập nhật bảng đề xuất không sửa Word; ghi nhận và phân loại đúng minh chứng: kiểm thử tự động 316/316 (log tuần 13), 26 ảnh chụp 19/12/2026 là minh chứng giao diện minh họa quyển đồ án KHÔNG phải UAT, kiểm thử nghiệm thu nội bộ do sinh viên Trần Anh Quân tự thực hiện thủ công trên cả 2 vai trò PT/Học viên phạm vi MVP/Use Case chính (chưa có PT/học viên độc lập tham gia; chưa có ngày kiểm thử/kết quả từng ca — checklist 8 UC để trống chờ sinh viên xác nhận), video demo local defense/demo_video.mp4 khai báo E-W13-041 (type demo_video, không commit, metadata 6:41/1310x716/H.264+AAC/497.391.801 bytes). Sau phê duyệt đã đồng bộ 2 kiểm tra tĩnh frontend (#305/#309) và khôi phục 23 ảnh lịch sử tuần 11; chạy lại 316/316 đạt (100%), 0 lỗi, 0 bỏ qua, exit 0. Không sửa mã nguồn ứng dụng, schema, API hay giao diện; không sửa file Word; không commit/push.'
+      metrics:
+        tests_total: 316
+        tests_passed: 316
+        tests_failed: 0
+        pass_rate: 100
+        integration_tests_passed: 234
+        build_backend_ms: 13459
+        build_frontend_ms: 14617
+        frontend_modules: 543
+        features_implemented: 10
+        features_total: 10
+        api_endpoints_verified: 33
+        schema_models_verified: 8
+        screenshots_19_12: 26
+        internal_acceptance_cases: 8
+        uat_independent_verified: 0
+        demo_video_declared: 1
+    evidence_ids:
+      - E-W13-001
+      - E-W13-002
+      - E-W13-003
+      - E-W13-004
+      - E-W13-005
+      - E-W13-006
+      - E-W13-007
+      - E-W13-008
+      - E-W13-009
+      - E-W13-010
+      - E-W13-011
+      - E-W13-012
+      - E-W13-013
+      - E-W13-014
+      - E-W13-015
+      - E-W13-016
+      - E-W13-017
+      - E-W13-018
+      - E-W13-019
+      - E-W13-020
+      - E-W13-021
+      - E-W13-022
+      - E-W13-023
+      - E-W13-024
+      - E-W13-025
+      - E-W13-026
+      - E-W13-027
+      - E-W13-028
+      - E-W13-029
+      - E-W13-030
+      - E-W13-031
+      - E-W13-032
+      - E-W13-033
+      - E-W13-034
+      - E-W13-035
+      - E-W13-036
+      - E-W13-037
+      - E-W13-038
+      - E-W13-039
+      - E-W13-040
+      - E-W13-041
+      - E-W13-042
+      - E-W13-043
 learning:
-  -
-    topic: 'Chủ đề đã học'
-    application: 'Áp dụng vào đồ án thế nào'
-blockers: []
+  - topic: 'Tái lập kết quả kiểm thử trên database cô lập và không dùng kết quả cũ'
+    application: 'Khởi tạo cluster PostgreSQL tạm chỉ trên 127.0.0.1:55432, áp đủ 3 migration, chạy node --test --test-concurrency=1 và ghi log TAP thật cho tuần 13 thay vì dựa vào log tuần 11/12.'
+  - topic: 'Kiểm tra tĩnh frontend dễ lỗi thời khi refactor UI'
+    application: 'Hai ca #305/#309 lỗi do component/câu chữ UI đã đổi ở commit 1cf04b0 trong khi test tĩnh đọc trực tiếp file cũ; sau phê duyệt đã đồng bộ test theo component/câu chữ tương đương, giữ assertion nghiệp vụ và chạy lại đạt 316/316.'
+  - topic: 'Phân loại minh chứng kiểm thử tự động, kiểm thử nội bộ, giao diện và video'
+    application: 'Không gọi kiểm thử nội bộ do sinh viên tự làm là UAT độc lập; 26 ảnh 19/12/2026 chỉ là hình minh họa giao diện; video local được khai báo manifest demo_video nhưng nêu rõ giới hạn truy cập từ xa và không commit file lớn.'
+blockers:
+  - description: 'Checklist kiểm thử nghiệm thu nội bộ 8 Use Case chính (E-W13-043) chưa có kết quả từng ca và ngày kiểm thử do sinh viên chưa xác nhận; chưa có PT/học viên thực tế tham gia đánh giá độc lập (không có UAT độc lập). Declaration trong báo cáo để false/false chờ sinh viên tự xác nhận (không tự xác nhận thay).'
+    attempted_solution: 'Đã lập internal-acceptance-note.md ghi nhận trung thực phương pháp/người thực hiện/phạm vi/giới hạn và internal-acceptance-checklist.md để trống kết quả từng ca cho sinh viên tự điền; không tự tạo kết quả hay ngày kiểm thử; declaration chưa được xác nhận.'
+    support_required: true
+  - description: 'Video demo là file local defense/demo_video.mp4 untracked (497.391.801 bytes, không commit theo yêu cầu); nếu hệ thống chấm tiến độ từ xa không truy cập được file local sẽ cần phương án lưu trữ ngoài; ngày quay/commit video chưa được xác nhận; kịch bản demo còn lệch thời lượng (3:25/8:25 so với video 6:41).'
+    attempted_solution: 'Đã kiểm tra metadata ffprobe, khai báo E-W13-041 type demo_video path defense/demo_video.mp4 và ghi rõ giới hạn tại uat-demo-review.md; chờ sinh viên quyết định nếu cần URL công khai.'
+    support_required: false
+  - description: 'File Word quyển đồ án docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx chưa được chỉnh sửa theo bảng đề xuất (theo đúng yêu cầu không tự sửa Word).'
+    attempted_solution: 'Đã rà soát read-only, cập nhật bảng đề xuất chi tiết tại evidence/week-13/results/thesis-review.md; chờ sinh viên phê duyệt từng mục trước khi cập nhật Word.'
+    support_required: false
 ai_usage:
   log_path: ai-logs/week-13.yaml
 next_week:
   proposed_tasks:
-    - 'Việc dự kiến tuần sau'
+    - 'Sinh viên điền kết quả từng ca checklist 8 Use Case và xác nhận ngày kiểm thử nếu muốn ghi; bổ sung nếu có đánh giá độc lập của PT/học viên.'
+    - 'Cập nhật file Word quyển đồ án theo bảng đề xuất đã được duyệt; quyết định phương án lưu trữ video nếu chấm từ xa không truy cập được file local.'
+    - 'Chuẩn bị tuần 14: đóng băng sản phẩm (G3), rà soát cuối báo cáo, slide và phương án dự phòng.'
 declaration:
   evidence_is_authentic: false
   ai_usage_disclosed: false

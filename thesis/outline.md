@@ -44,30 +44,20 @@ Mục tiêu: trình bày hiện thực thực tế, kết quả build, kết qu�
 - **3.1. Môi trường và công nghệ:** TypeScript, JavaScript, Python; NestJS, React, Prisma, Tailwind CSS, Zalo Mini App (`project.yaml`).
 - **3.2. Hiện thực backend:** các module trong `src/backend/src/` gồm auth/RBAC, clients, sessions, inbody, interactions, dashboard, work-schedule, reschedule-requests, client-portal, prisma.
 - **3.3. Hiện thực Zalo Mini App:** các trang PT trong `src/my-app/src/pages/`, Cổng Học viên trong `src/my-app/src/pages/client/`, `src/my-app/src/components/BrandLogo.jsx`, `src/my-app/src/context/AppContext.jsx`, `src/my-app/src/services/api.js`.
-- **3.4. Kiểm thử tự động:** 5 tệp trong `tests/unit/` và `tests/integration/`, kết quả 71/71 test đạt, 0 lỗi (`evidence/week-11/logs/test-run.log`).
-- **3.5. Kết quả build và số đo kỹ thuật:** `experiments/results/metrics_summary.md`, `experiments/results/metrics_summary.csv`, log build tại `evidence/week-11/logs/backend-build.log` và `evidence/week-11/logs/frontend-build.log`.
-- **3.6. Đối chiếu đề cương 2 vai trò:** `docs/proposal-compliance.md` (Đạt / Điều chỉnh / Chưa; giải thích Zalo OA mô phỏng và đồng bộ theo request).
-- **3.7. Minh chứng giao diện:** 10 ảnh chụp đã ẩn thông tin cá nhân trong `evidence/week-11/screenshots/`:
-  - `01-auth-login-2role.jpg`
-  - `02-pt-dashboard-desktop.jpg`
-  - `03-pt-clients-filters.jpg`
-  - `04-pt-schedule-real-calendar.jpg`
-  - `05-pt-working-schedule-config_1.jpg`
-  - `05-pt-working-schedule-config_2.jpg`
-  - `06-pt-inbody-delta-interactions_1.jpg`
-  - `06-pt-inbody-delta-interactions_2.jpg`
-  - `07-client-portal-reschedule.jpg`
-  - `08-client-zalo-oa-and-pt-approval.jpg`
-- **3.8. Kết quả thử nghiệm và hạn chế:** dựa trên `experiments/results/metrics_summary.md` và `docs/proposal-compliance.md`; nêu rõ giới hạn Zalo OA mô phỏng, đồng bộ không dùng WebSocket/push.
+- **3.4. Kiểm thử tự động:** 28 tệp (11 unit + 17 integration) trong `tests/`, 316 ca. Lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt): **316/316 đạt (100%)**, 234/234 ca integration đạt; log `evidence/week-13/logs/test-run.log`; chi tiết lần đầu và xử lý tại `evidence/week-13/results/test-reproduction.md`.
+- **3.5. Kết quả build và số đo kỹ thuật:** `experiments/results/metrics_summary.md`, `experiments/results/metrics_summary.csv` (sinh từ log tuần 13), log build tại `evidence/week-13/logs/backend-build.log` (13.459 ms) và `evidence/week-13/logs/frontend-build.log` (14.617 ms, `vite build .`, 543 module, JS 538,31 kB, CSS 155,79 kB).
+- **3.6. Đối chiếu đề cương 2 vai trò:** `docs/proposal-compliance.md` (Đạt / Điều chỉnh / Chưa; giải thích Zalo OA mô phỏng và đồng bộ theo request; xác nhận chưa triển khai Polling/WebSocket/SSE/push).
+- **3.7. Minh chứng giao diện:** 26 ảnh chụp giao diện ngày 19/12/2026 trong `evidence/week-11/screenshots/` (nguồn người dùng cung cấp, đã khai báo trong `evidence/week-13/manifest.yaml` E-W13-013…038; **chỉ minh họa giao diện quyển đồ án, không phải minh chứng UAT**), gồm nhóm: đăng nhập, tổng quan PT, danh sách/chi tiết/thêm học viên, lịch tập/lịch làm việc/chặn khung giờ, tạo buổi tập, trước–sau hoàn thành, InBody, luồng đổi lịch và liên hệ Zalo OA mô phỏng.
+- **3.8. Kết quả thử nghiệm và hạn chế:** dựa trên `experiments/results/metrics_summary.md`, `docs/proposal-compliance.md` và `evidence/week-13/results/`; nêu rõ giới hạn Zalo OA mô phỏng một chiều, không WebSocket/SSE/push và **chưa triển khai Polling**, đồng bộ theo request/lần tải; ghi nhận **kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò, chưa có PT/học viên thực tế tham gia đánh giá độc lập** (checklist 8 UC chờ xác nhận); video demo khai báo local `defense/demo_video.mp4` E-W13-041 (untracked, không commit).
 - **Hình/bảng dự kiến:** ảnh màn hình từ `evidence/week-11/screenshots/`, bảng kết quả test/build, bảng đối chiếu đề cương.
 
 ## 5. Chương 4 — Kết luận (10%)
 
 Mục tiêu: tổng kết kết quả đạt được, hạn chế, bài học kinh nghiệm và hướng phát triển.
 
-- **4.1. Kết quả đạt được:** tóm tắt MVP 2 vai trò từ `CHANGELOG.md` và `experiments/results/metrics_summary.md`.
-- **4.2. Hạn chế:** Zalo OA chưa tích hợp chính thức, chưa có WebSocket/SSE/push, chưa đổi mật khẩu học viên (theo `docs/proposal-compliance.md`).
-- **4.3. Hướng phát triển:** tích hợp Zalo OA/ZNS chính thức, đồng bộ thời gian thực, mở rộng nhiều PT/multi-tenant.
+- **4.1. Kết quả đạt được:** tóm tắt MVP 2 vai trò từ `CHANGELOG.md`, `experiments/results/metrics_summary.md` (10/10 nhóm tính năng, 1 điều chỉnh Zalo OA, 8/8 model, 33/33 endpoint, 316/316 test trên HEAD `1cf04b0` sau đồng bộ test tĩnh, 234/234 integration đạt, build thành công).
+- **4.2. Hạn chế:** Zalo OA chưa tích hợp chính thức; không WebSocket/SSE/push và chưa triển khai Polling; chưa có màn hình tự đổi mật khẩu (tài khoản mới được cấp mật khẩu ngẫu nhiên một lần); mới có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện, chưa có PT/học viên thực tế tham gia đánh giá độc lập và chưa có kết quả từng ca được xác nhận; video demo lưu local untracked chưa commit (theo `docs/proposal-compliance.md`, `evidence/week-13/results/`).
+- **4.3. Hướng phát triển:** tích hợp Zalo OA/ZNS chính thức; đồng bộ gần thời gian thực (WebSocket/SSE hoặc Polling nếu được chọn — chưa triển khai); duy trì DB test cô lập/CI; mở rộng nhiều PT/multi-tenant; tự đổi mật khẩu, `nativeStorage`, tối ưu bundle.
 - **4.4. Bài học kinh nghiệm:** quy trình kiểm thử tự động, CI và quản lý minh chứng theo tuần.
 - **4.5. Tài liệu tham khảo:** cập nhật `thesis/references.bib` từ `docs/literature-notes.md`.
 

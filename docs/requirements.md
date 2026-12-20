@@ -16,7 +16,7 @@
 | Tác nhân | Mô tả | Xác thực |
 |---|---|---|
 | PT | Personal Trainer / quản trị viên, toàn quyền trên dữ liệu của mình | SĐT + mật khẩu, role `PT` |
-| Học viên | Khách tập của PT, chỉ thấy dữ liệu của mình | Tài khoản do PT cấp tự động, mật khẩu mặc định `123456`, role `CLIENT` |
+| Học viên | Khách tập của PT, chỉ thấy dữ liệu của mình | Tài khoản do PT cấp tự động với mật khẩu khởi tạo sinh ngẫu nhiên hiển thị một lần (tài khoản seed/demo dùng `123456`), role `CLIENT` |
 | Hệ thống | Job/seed/CI, không có giao diện | Script và workflow |
 
 ## 3. Yêu cầu chức năng — PT
@@ -28,7 +28,7 @@
 | FR-PT-03 | Xem dashboard | B | Một lần gọi trả đủ: tổng học viên, đang tập, buổi trong tuần, số bản ghi InBody, khách chờ Zalo, buổi hôm nay, số yêu cầu chờ |
 | FR-PT-04 | Danh sách học viên | B | Chỉ trả học viên chưa lưu trữ; sắp xếp khách chờ Zalo trước, sau đó `updatedAt` giảm dần; mỗi dòng có `inactiveDays` |
 | FR-PT-05 | Lọc CRM trên giao diện | N | Lọc `Tất cả`, `Chờ phản hồi Zalo`, `Vắng >= 7 ngày`, `Sắp hết gói`, `Đang tập`; pill lọc cuộn ngang trên iPhone |
-| FR-PT-06 | Thêm học viên | B | Tạo hồ sơ + tài khoản CLIENT trong cùng transaction; mật khẩu mặc định `123456`; SĐT trùng trả 409 |
+| FR-PT-06 | Thêm học viên | B | Tạo hồ sơ + tài khoản CLIENT trong cùng transaction; mật khẩu khởi tạo sinh ngẫu nhiên hiển thị một lần cho PT; SĐT trùng trả 409 |
 | FR-PT-07 | Xem chi tiết học viên | B | Trả hồ sơ kèm buổi tập, InBody, ghi chú; 404 nếu đã lưu trữ |
 | FR-PT-08 | Sửa hồ sơ | B | Sửa tên/mục tiêu/gói/trạng thái/ghi chú; đổi SĐT thì đồng bộ `User.phone` và `User.name`; SĐT trùng trả 409 |
 | FR-PT-09 | Lưu trữ học viên | B | Xóa mềm `isArchived = true`; ẩn khỏi danh sách/dashboard; giữ lịch sử |
@@ -91,10 +91,10 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 | BR-09 | Không hủy/đổi lịch buổi `Đã hoàn thành`; không xin đổi lịch buổi `Đã hoàn thành` hoặc `Đã hủy` | `sessions.service.ts`, `reschedule-requests.service.ts` |
 | BR-10 | Học viên chỉ đổi lịch buổi của mình; buổi người khác trả **404** (không lộ tồn tại) | `reschedule-requests.service.ts` `create()` |
 | BR-11 | PT duyệt đổi lịch phải kiểm tra lại khung giờ; nếu vừa bị chiếm thì 409 và yêu cầu vẫn `PENDING` | `approve()` |
-| BR-12 | Duyệt đổi lịch cập nhật `Client.hasUnreadZalo = false`, `lastZaloTime`, `lastZaloMessage` và tạo `InteractionLog` | `approve()` |
+| BR-12 | Duyệt đổi lịch cập nhật ngày/giờ buổi, reset nhắc lịch và tạo `InteractionLog`; **không xóa** cờ chưa đọc/liên hệ Zalo của học viên | `approve()` |
 | BR-13 | SĐT là duy nhất trong `Client` và `User`; đổi SĐT phải đồng bộ cả hai | `clients.service.ts` |
 | BR-14 | Xóa học viên là **xóa mềm**; học viên đã lưu trữ không đăng nhập được | `remove()`, `auth.service.ts` |
-| BR-15 | Cảnh báo vắng chỉ tính khách `Đang tập`, ngưỡng **≥ 7 ngày** theo `lastInteractionAt` | `dashboard.service.ts` |
+| BR-15 | Cảnh báo vắng chỉ tính khách `Đang tập`, ngưỡng **≥ 7 ngày** theo `lastWorkoutDate` (nếu chưa từng hoàn thành thì tính từ `createdAt`), không theo `lastInteractionAt` | `dashboard.service.ts`, `inactive-days.ts` |
 | BR-16 | Lịch làm việc có đúng 7 thứ; `activeSlots` chỉ chứa khung giờ chuẩn | `work-schedule.service.ts` |
 | BR-17 | Chặn trùng cùng `normalizedDate` + `time` bị từ chối (409), kể cả khi hai request đồng thời | `@@unique` + bắt `P2002` |
 | BR-18 | Ngày nghiệp vụ dùng `DD/MM/YYYY`; `Hôm nay`/`Ngày mai` được quy đổi tại thời điểm gọi theo UTC+7 | `date-utils.ts` |
@@ -127,13 +127,13 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 
 ## 8. Ràng buộc và giới hạn đã biết
 
-- Test tự động backend đã có trong `tests/` (71 test `node:test`, chạy trên `src/backend/dist`); frontend chưa có test component, `tests/e2e` vẫn là kịch bản thủ công.
+- Test tự động có 28 tệp/316 ca `node:test` (11 unit + 17 integration) chạy trên `src/backend/dist`; lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt 316/316, 234/234 integration đạt; frontend chưa có test component thực, `tests/e2e` vẫn là kịch bản thủ công. Log: `evidence/week-13/logs/test-run.log`.
 - JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage`.
 - Chưa kiểm thử trên điện thoại thật; mới dùng Zalo Dev Simulator và iframe 390px.
 - Zalo OA chỉ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật vì chưa có OA doanh nghiệp được xác thực.
 - Đánh giá người dùng với PT và khách hàng mẫu được thực hiện trong tuần 12 (cửa G2), không phải đợt thử nghiệm dài sau khi khóa tính năng.
 - Bundle frontend còn cảnh báo >500 kB, chưa code-split.
-- `sessionDate` không được cập nhật khi PT duyệt đổi lịch; giao diện nhóm theo `dateLabel`.
+- Không có WebSocket/SSE/push và chưa triển khai Polling; dữ liệu đồng bộ theo request/lần tải (không còn nợ `sessionDate` khi duyệt đổi lịch — đã cập nhật cả `sessionDate`/`sessionDateCanonical`).
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
 
 ## 9. Truy vết

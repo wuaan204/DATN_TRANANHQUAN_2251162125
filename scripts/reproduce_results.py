@@ -23,13 +23,19 @@ from __future__ import annotations
 import csv
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parent.parent
-LOG_DIR = ROOT / "evidence" / "week-11" / "logs"
+LATEST_LOG_DIR = ROOT / "evidence" / "week-13" / "logs"
+FALLBACK_LOG_DIR = ROOT / "evidence" / "week-11" / "logs"
+LOG_DIR = LATEST_LOG_DIR if (LATEST_LOG_DIR / "test-run.log").is_file() else FALLBACK_LOG_DIR
 OUT_DIR = ROOT / "experiments" / "results"
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -247,7 +253,7 @@ def parse_test_log(text: str) -> dict:
         "failed": number(r"^# fail (\d+)"),
         "duration_ms": None,
         "exit_code": number(r"^exit_code=(\d+)"),
-        "source": "evidence/week-11/logs/test-run.log",
+        "source": rel(LOG_DIR / "test-run.log"),
     }
     duration = re.search(r"^# duration_ms ([\d.]+)", text, re.MULTILINE)
     if duration:
@@ -303,7 +309,7 @@ def parse_backend_build(text: str) -> dict:
     return {
         "status": "passed" if exit_code and exit_code.group(1) == "0" else "not_run",
         "duration_ms": int(elapsed.group(1)) if elapsed else None,
-        "source": "evidence/week-11/logs/backend-build.log",
+        "source": rel(LOG_DIR / "backend-build.log"),
     }
 
 
@@ -322,7 +328,7 @@ def parse_frontend_build(text: str) -> dict:
         "modules": int(modules.group(1)) if modules else None,
         "js_kb": float(js_kb.group(1)) if js_kb else None,
         "css_kb": float(css_kb.group(1)) if css_kb else None,
-        "source": "evidence/week-11/logs/frontend-build.log",
+        "source": rel(LOG_DIR / "frontend-build.log"),
     }
 
     # Fallback: đo trực tiếp bundle đã build nếu log thiếu số
@@ -611,7 +617,9 @@ def build_metrics(features, tests, backend, frontend, schema, routes, health):
             "value": health["status"],
             "unit": "",
             "source": health["source"],
-            "note": "offline: dùng số đo build/test đã lưu, không bịa số",
+            "note": "3 lần gọi GET /api/health khi backend đang chạy"
+            if health["status"] == "online"
+            else "offline: dùng số đo build/test đã lưu, không bịa số",
         },
         {
             "metric_id": "api.health_latency_avg",
@@ -655,11 +663,12 @@ def write_csv(rows: list[dict], path: Path) -> None:
 
 
 def write_markdown(rows, features, summary, tests, backend, frontend, schema, routes, health, path):
+    log_dir_label = rel(LOG_DIR)
     lines = [
         "# Bảng số liệu G2 — DATN-K64-SV107",
         "",
         "> Tệp này do `python scripts/reproduce_results.py` sinh tự động từ log đo thật",
-        "> trong `evidence/week-11/logs/` và mã nguồn hiện tại. Không có số liệu ước lượng.",
+        f"> trong `{log_dir_label}/` và mã nguồn hiện tại. Không có số liệu ước lượng.",
         "",
         "## 1. Tóm tắt",
         "",
@@ -728,11 +737,12 @@ def write_markdown(rows, features, summary, tests, backend, frontend, schema, ro
         "",
         "## 5. Giới hạn và tính trung thực",
         "",
-        "- Số test/build lấy từ log thật trong `evidence/week-11/logs/`; nếu log thiếu, script",
+        f"- Số test/build lấy từ log thật trong `{log_dir_label}/`; nếu log thiếu, script",
         "  chạy lại test hoặc đo bundle thật, không điền số giả.",
         "- Độ phủ API là kiểm tra **hợp đồng tĩnh** (route + phân quyền), không phải đo tải.",
-        "- Test tự động không kết nối database thật: dùng Prisma giả để kiểm tra transaction,",
-        "  RBAC và cách ly dữ liệu; kiểm thử E2E trên Zalo Simulator vẫn là minh chứng thủ công.",
+        "- Test tích hợp chạy trên PostgreSQL test riêng đã áp dụng migration và dùng HTTP",
+        "  NestJS thật; test đơn vị không cần database. Kiểm thử E2E trên Zalo Simulator",
+        "  hoặc thiết bị thật vẫn là minh chứng thủ công.",
         "- Zalo OA được đánh dấu **Điều chỉnh**: luồng 1 chiều mô phỏng, ghi trực tiếp vào CRM,",
         "  không gửi qua hạ tầng Zalo do chưa có OA doanh nghiệp được xác thực.",
         "",
@@ -753,7 +763,8 @@ def main() -> int:
     if tests["total"] is None:
         tests, live_output = run_tests_live()
         if live_output:
-            (LOG_DIR / "test-run.log").write_text(
+            LATEST_LOG_DIR.mkdir(parents=True, exist_ok=True)
+            (LATEST_LOG_DIR / "test-run.log").write_text(
                 live_output, encoding="utf-8", newline="\n"
             )
 

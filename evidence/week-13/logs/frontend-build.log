@@ -1,0 +1,45 @@
+﻿# Lệnh: npm run build (vite build .) | Commit: 1cf04b0d553d204844030d6c40f7a16917a49164 | Node v24.22.1 | npm 11.19.1 | Thời điểm: 2026-12-20T20:33:12.1767701+07:00
+
+
+> my-app@1.0.0 build
+> vite build .
+
+npm.cmd : [33mThe CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+At line:1 char:81
++ ... stics.Stopwatch]::StartNew(); $out = & npm.cmd run build 2>&1 | Out-S ...
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+vite v5.4.21 building for production...
+transforming...
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+
+warn - The `purge`/`content` options have changed in Tailwind CSS v3.0.
+warn - Update your configuration file to eliminate this warning.
+warn - https://tailwindcss.com/docs/upgrade-guide#configure-content-sources
+Γ£ô 543 modules transformed.
+rendering chunks...
+computing gzip size...
+www/index.html                         1.32 kB Γöé gzip:   0.74 kB
+www/assets/index-CiFRK_qT.css        155.79 kB Γöé gzip:  23.96 kB
+www/assets/index.C_-Taax7.module.js  538.31 kB Γöé gzip: 151.73 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: 
+https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+Γ£ô built in 12.64s
+
+exit_code=0
+ELAPSED_MS=14617
+

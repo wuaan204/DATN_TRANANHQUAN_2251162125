@@ -21,7 +21,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOG_DIR = ROOT / "evidence" / "week-11" / "logs"
+LATEST_LOG_DIR = ROOT / "evidence" / "week-13" / "logs"
+FALLBACK_LOG_DIR = ROOT / "evidence" / "week-11" / "logs"
+LOG_DIR = LATEST_LOG_DIR if (LATEST_LOG_DIR / "test-run.log").is_file() else FALLBACK_LOG_DIR
 RESULTS = ROOT / "experiments" / "results"
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")

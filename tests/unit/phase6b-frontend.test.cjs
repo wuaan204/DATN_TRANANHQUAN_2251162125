@@ -59,8 +59,8 @@ test('AUD-02: InBody UI/payload chỉ dùng các trường được lưu, chiề
       `progress.jsx còn trường không được lưu: ${removed}`
     );
   }
-  assert.match(progress, /Chiều cao hỗ trợ tính BMI/);
-  assert.match(progress, /Không lưu vào lịch sử/);
+  assert.match(progress, /Chiều cao chỉ dùng để tính BMI/);
+  assert.match(progress, /không (?:được )?lưu (?:vào )?lịch sử/i);
   assert.match(progress, /pbf < 0 \|\| pbf > 100/);
   assert.match(progress, /pbf >= 0 && pbf <= 100/);
 

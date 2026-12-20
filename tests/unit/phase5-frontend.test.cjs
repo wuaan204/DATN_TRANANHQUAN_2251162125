@@ -93,10 +93,15 @@ test('Client Portal hiển thị tách biệt còn lại / đã đặt / có th�
     const content = readApp(file);
     assert.match(content, /scheduledSessions/);
     assert.match(content, /availableToBook/);
-    assert.match(content, /Buổi còn lại/);
-    assert.match(content, /Đã đặt chưa kết thúc/);
-    assert.match(content, /Có thể đặt thêm/);
+    assert.match(content, /PackageSummaryCard/);
+    assert.match(content, /scheduledSessions=\{scheduledSessions\}/);
+    assert.match(content, /availableToBook=\{availableToBook\}/);
   }
+  // Nhãn dùng chung đã được tách sang PackageSummaryCard (refactor UI 1cf04b0)
+  const packageSummary = readApp('components/client/package-summary.jsx');
+  assert.match(packageSummary, /Buổi còn lại/);
+  assert.match(packageSummary, /Đã đặt chưa kết thúc/);
+  assert.match(packageSummary, /Có thể đặt thêm/);
   const sessions = readApp('pages/client/sessions.jsx');
   assert.match(sessions, /eligibility\.isOverdue/);
   assert.match(sessions, /Quá giờ chưa ghi nhận kết quả/);

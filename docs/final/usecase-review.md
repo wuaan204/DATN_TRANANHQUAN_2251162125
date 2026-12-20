@@ -18,7 +18,7 @@
 
 - **Backend:** `auth/`, `clients/`, `sessions/`, `work-schedule/`, `reschedule-requests/`, `client-portal/`, `dashboard/`, `inbody/`, `interactions/`, `common/`, `prisma/schema.prisma`, `prisma/migrations/`, `prisma/seed.ts`.
 - **Frontend:** `pages/login.jsx`, `pages/clients.jsx`, `pages/workouts.jsx`, `pages/progress.jsx`, `pages/client/*.jsx`, `components/work-schedule-panel.jsx`, `components/client/zalo-message-panel.jsx`, `context/AppContext.jsx`, `services/api.js`, `utils/dateHelper.js`, `utils/sessionStatus.js`.
-- **Test suite:** `tests/unit/*`, `tests/integration/phase1c-db`, `phase1d-*`, `phase2-business`, `phase3-reschedule`, `phase3-concurrency`, `phase4-*`, `phase5-*`, `phase6b-*`, `rbac-isolation`, `schema-api-contract`; kết quả ghi nhận tại Code Freeze: **315/315 test pass, 0 failed, 0 skipped**.
+- **Test suite:** `tests/unit/*`, `tests/integration/phase1c-db`, `phase1d-*`, `phase2-business`, `phase3-reschedule`, `phase3-concurrency`, `phase4-*`, `phase5-*`, `phase6b-*`, `rbac-isolation`, `schema-api-contract`; kết quả ghi nhận tại Code Freeze (`f1e84bd`): **315/315 test pass, 0 failed, 0 skipped**. Cập nhật tuần 13: bộ test hiện có 28 tệp/316 ca; sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI `1cf04b0` (được duyệt), lần tái lập trên HEAD `1cf04b0` đạt **316/316**, 234/234 integration đạt — xem `evidence/week-13/results/test-reproduction.md`.
 
 ### 0.3. Nguyên tắc đối chiếu
 

@@ -14,3 +14,7 @@ data/raw/
 *.pt
 *.h5
 dist/
+# Video demo local dung lượng lớn — giữ local, không commit
+defense/demo_video.mp4
+# Bản Word quyển đồ án giữ local theo xác nhận của sinh viên — không commit
+docs/TRANANHQUAN_64HTTT3-BC_18-12-2026.docx

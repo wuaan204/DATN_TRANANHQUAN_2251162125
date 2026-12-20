@@ -202,7 +202,7 @@ cd src/backend && npm run build
 cd src/my-app && npm run build
 ```
 
-> Bộ test tự động nằm trong `tests/unit` và `tests/integration` (71 test `node:test`, chạy trên `src/backend/dist`). `tests/e2e` vẫn là kịch bản thủ công theo [docs/test-plan.md](docs/test-plan.md); log lần chạy cuối ở `evidence/week-11/logs/test-run.log`.
+> Bộ test tự động nằm trong `tests/unit` và `tests/integration` (28 tệp, 316 ca `node:test`, chạy trên `src/backend/dist`). Lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt **316/316 (100%)**; 234/234 ca integration đạt. Log tại `evidence/week-13/logs/test-run.log`; `tests/e2e` vẫn là kịch bản thủ công theo [docs/test-plan.md](docs/test-plan.md).
 
 ## 5. API tóm tắt
 
@@ -259,14 +259,15 @@ Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs
 
 - Zalo OA chỉ **mô phỏng một chiều**; chưa có OA production, webhook thật hay chat 2 chiều.
 - `docs/api-specification.md` mới là khung tiêu đề; đặc tả API hiện nằm ở mục 5 của README và `docs/architecture.md`.
-- Test tự động hiện phủ **backend** (ngày giờ, availability, RBAC, transaction, schema/API contract); frontend chưa có test component.
-- Đánh giá người dùng và quay video demo vẫn là hạng mục thủ công của cửa G2.
+- Test tự động hiện phủ **backend** và kiểm tra tĩnh frontend (28 tệp, 316 ca, đạt 316/316 sau khi đồng bộ 2 kiểm tra tĩnh theo refactor UI `1cf04b0`); frontend chưa có test component thực.
+- Video demo đã quay và khai báo manifest tuần 13 tại `defense/demo_video.mp4` (`type: demo_video`, local, untracked, không commit; 6:41); nếu hệ thống chấm từ xa không truy cập được file local cần phương án lưu trữ ngoài. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò; **chưa có PT/học viên thực tế tham gia đánh giá độc lập**; checklist 8 Use Case chờ sinh viên xác nhận kết quả.
 - JWT lưu trong `localStorage`; production nên dùng `nativeStorage` của Zalo.
 - Chưa kiểm thử trên điện thoại thật; mới kiểm tra bằng Zalo Dev Simulator và iframe 390px.
-- `sessionDate` không được cập nhật khi duyệt đổi lịch; giao diện nhóm theo `dateLabel`.
-- Bundle frontend còn cảnh báo >500 kB.
+- Không có WebSocket/SSE/push và **chưa triển khai Polling**; dữ liệu đồng bộ theo request và lần tải/thao tác.
+- Bundle frontend còn cảnh báo >500 kB (538,31 kB tuần 13).
 - Hệ thống thiết kế cho **một PT**; `WorkSchedule`/`BlockedSlot` chưa có `ptId`.
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
+- `src/backend/.env.test` hiện trỏ một database Neon riêng chưa được xác nhận cô lập; tuần 13 dùng PostgreSQL 19 local cluster tạm `127.0.0.1:55432` cho test.
 
 ## 9. Xử lý sự cố nhanh
 

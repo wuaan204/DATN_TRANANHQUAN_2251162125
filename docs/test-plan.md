@@ -40,8 +40,8 @@
 | Cấu trúc repo + schema `project.yaml` | `python scripts/validate_submission.py --structure` | Có trong CI |
 | Schema báo cáo, manifest, ai-log | `python scripts/validate_submission.py --reports` | Có trong CI |
 | Build backend | `cd src/backend && npm run build` | Đã chạy, 0 lỗi (theo feature_list) |
-| Build frontend | `cd src/my-app && npm run build` | Đã chạy, ~537 module (feat-025) |
-| Unit/integration/e2e test | `tests/` | **Chưa có** (chỉ `.gitkeep`) |
+| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | Đã chạy tuần 13: thành công, 543 module, JS 538,31 kB (`evidence/week-13/logs/frontend-build.log`) |
+| Unit/integration test | `node --test --test-concurrency=1 --test-reporter=tap <28 tệp>` | Có 28 tệp/316 ca; tuần 13 trên HEAD `1cf04b0` sau đồng bộ 2 test tĩnh frontend (được duyệt): 316/316 đạt, 234/234 integration đạt; `tests/e2e` vẫn thủ công |
 
 ## 5. Test case thủ công
 
@@ -211,18 +211,18 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | API E2E backend (clients/sessions/inbody/interactions/dashboard) | 50/50 đạt | feat-013 |
 | Phân quyền 2 vai trò + đổi lịch | 37/37 đạt | feat-018 |
 | Lịch làm việc + chặn giờ | 35/35 đạt | feat-022 |
-| Build frontend | 537 module, không lỗi TypeScript | feat-025 |
+| Build frontend | 537 module, không lỗi TypeScript (kết quả lịch sử feat-025; tuần 13: 543 module, `evidence/week-13/logs/frontend-build.log`) | feat-025, tuần 13 |
 | Build backend | 0 lỗi | feat-013, feat-022 |
 | Giao diện 375/390/440px | Đạt | feat-024, feat-025 |
 | Kiểm thử trên điện thoại thật | **Chưa có log** | — |
 
 ## 8. Khoảng trống và việc cần làm
 
-1. Thêm test tự động cho service (Jest) và API (Supertest) — hiện `tests/` trống.
-2. Ghi log/ảnh kiểm thử trên ít nhất một điện thoại Android thật (cửa G1/G2).
-3. Bổ sung test hồi quy cho `sessionDate` sau khi duyệt đổi lịch.
+1. Đồng bộ 2 kiểm tra tĩnh frontend (`tests/unit/phase5-frontend.test.cjs:91`, `tests/unit/phase6b-frontend.test.cjs:42`) sau refactor UI `1cf04b0` và chạy lại toàn bộ test.
+2. Ghi log/ảnh kiểm thử trên ít nhất một điện thoại Android thật (cửa G1/G2) và bổ sung báo cáo UAT độc lập.
+3. Đã có kiểm tra hồi quy `sessionDate` khi duyệt đổi lịch trong bộ test tích hợp; tiếp tục mở rộng test component frontend thực.
 4. Đo thời gian phản hồi API thay vì chỉ cảm nhận.
-5. Thêm kiểm tra bundle size vào CI (hiện chỉ cảnh báo >500 kB).
+5. Thêm kiểm tra bundle size vào CI (hiện chỉ cảnh báo >500 kB; tuần 13 JS 538,31 kB).
 
 ## 9. Cách chạy lại
 

@@ -63,7 +63,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 2. Đăng nhập và tổng quan hệ thống
 
-**00:25–01:00 | Hai thiết bị | UC-01**
+**00:25–01:00 | Hai thiết bị | UC-01, UC-08 (hỗ trợ)**
 
 **Thao tác**
 
@@ -101,7 +101,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 4. Quản lý lịch làm việc và đặt lịch tập
 
-**01:50–02:50 | Laptop | UC-03**
+**01:50–02:50 | Laptop | UC-03, UC-11**
 
 **Thao tác**
 
@@ -124,7 +124,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 5. Học viên tra cứu lịch tập
 
-**02:50–03:20 | Điện thoại | UC-04**
+**02:50–03:20 | Điện thoại | UC-12 (hỗ trợ)**
 
 **Thao tác**
 
@@ -143,7 +143,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 6. Học viên gửi yêu cầu đổi lịch
 
-**03:20–04:10 | Điện thoại | UC-06 (phần gửi yêu cầu)**
+**03:20–04:10 | Điện thoại | UC-05 (phần gửi yêu cầu đổi lịch)**
 
 **Thao tác**
 
@@ -167,7 +167,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 7. PT tiếp nhận và duyệt yêu cầu đổi lịch
 
-**04:10–05:05 | Hai thiết bị | UC-06 (phần duyệt yêu cầu)**
+**04:10–05:05 | Hai thiết bị | UC-06 (phần duyệt/từ chối yêu cầu)**
 
 **Thao tác**
 
@@ -193,7 +193,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 8. Hoàn thành buổi tập
 
-**05:05–05:40 | Hai thiết bị | UC-05**
+**05:05–05:40 | Hai thiết bị | UC-04**
 
 **Thao tác**
 
@@ -237,7 +237,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 10. Theo dõi tiến độ tập luyện và InBody
 
-**06:30–07:20 | Hai thiết bị | UC-08 và chức năng InBody**
+**06:30–07:20 | Hai thiết bị | UC-09 (hỗ trợ) và chức năng InBody**
 
 **Thao tác**
 
@@ -257,7 +257,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 ## 11. Tổng quan và minh chứng kiểm thử
 
-**07:20–08:00 | Laptop | UC-08**
+**07:20–08:00 | Laptop | UC-08, UC-10 (hỗ trợ)**
 
 **Thao tác**
 
@@ -273,7 +273,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 >
 > Theo kết quả kiểm thử tuần 12, hệ thống đã thực hiện 316 trường hợp kiểm thử tự động và cả 316 trường hợp đều đạt.
 
-**Lưu ý:** Số liệu 316/316 là kết quả tuần 12 đã được báo cáo; kiểm tra log và phiên bản mã nguồn đang quay trước khi sử dụng câu thuyết minh. Video minh chứng các luồng nghiệp vụ đã trình diễn, không thay thế toàn bộ bằng chứng kiểm thử hoặc chứng minh hệ thống không còn lỗi.
+**Lưu ý:** Số liệu 316/316 đã được xác nhận lại ở tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt; 234/234 integration đạt) — xem `evidence/week-13/logs/test-run.log` và `evidence/week-13/results/test-reproduction.md`. Kiểm tra log và phiên bản mã nguồn đang quay trước khi sử dụng câu thuyết minh. Video minh chứng các luồng nghiệp vụ đã trình diễn, không thay thế toàn bộ bằng chứng kiểm thử hoặc chứng minh hệ thống không còn lỗi.
 
 ## 12. Kết luận
 
@@ -287,18 +287,32 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 >
 > Em xin kết thúc phần trình diễn sản phẩm.
 
+## 12.1. Thông tin kỹ thuật cốt lõi cần nêu khi demo
+
+- Tài khoản demo: PT `0900000000` / `123456`; Học viên `0901 234 567` / `123456` (tài khoản seed/demo; học viên mới do PT tạo có mật khẩu ngẫu nhiên hiển thị một lần).
+- Lịch làm việc: đủ 7 ngày **T2–CN** trên 7 khung giờ chuẩn; mặc định T2–T7 làm việc, CN nghỉ; PT có thể chặn ngày/khung giờ.
+- Xung đột khung giờ trả mã **409** (ví dụ tạo/duyệt lịch khi khung đã có người đặt); backend kiểm tra lại bằng Availability Engine.
+- Hoàn thành buổi tập và duyệt yêu cầu đổi lịch chạy trong **transaction** để trừ gói/đổi lịch nhất quán; hoàn thành bất kỳ lúc nào khi buổi còn “Sắp tới”.
+- Đồng bộ dữ liệu: theo request và lần tải/thao tác; **không có WebSocket/SSE/push và chưa triển khai Polling** — khi chuyển thiết bị cần thao tác làm mới dữ liệu.
+
 ## 13. Ma trận đối chiếu Use Case
 
 | Use Case | Cảnh minh chứng |
 | --- | --- |
 | UC-01: Đăng nhập hệ thống | 2 |
-| UC-02: Quản lý học viên | 3 |
-| UC-03: PT xem lịch trống và đặt buổi tập | 4 |
-| UC-04: Học viên xem lịch tập cá nhân | 5 |
-| UC-05: PT đánh dấu hoàn thành buổi tập | 8 |
-| UC-06: Duyệt yêu cầu đổi lịch | 6, 7 |
-| UC-07: Học viên gửi yêu cầu liên hệ | 9 |
-| UC-08: PT xem thống kê, nhật ký | 2, 10, 11 |
+| UC-02: Quản lý hồ sơ và tài khoản học viên | 3 |
+| UC-03: Thiết lập lịch làm việc và khung giờ bận | 4 |
+| UC-04: Xác nhận hoàn thành buổi tập và trừ gói tập | 8 |
+| UC-05: Gửi yêu cầu đổi lịch tập | 6 |
+| UC-06: Phê duyệt/từ chối yêu cầu đổi lịch | 7 |
+| UC-07: Gửi và tiếp nhận yêu cầu liên hệ | 9 |
+| UC-11: Quản lý lịch buổi tập (Use Case chính) | 4, 8 |
+| UC-08: Xem thống kê tổng quan và cảnh báo chăm sóc (hỗ trợ) | 2, 11 |
+| UC-09: Quản lý và tra cứu chỉ số hình thể InBody (hỗ trợ) | 10 |
+| UC-10: Quản lý ghi chú lịch sử tương tác (hỗ trợ) | 11 |
+| UC-12: Tra cứu lịch tập và thông tin gói tập (hỗ trợ) | 5 |
+
+> **Chuẩn hóa mã Use Case:** 8 Use Case chính gồm UC-01…UC-07 và UC-11 theo `docs/final/usecase-final.md`; UC-08, UC-09, UC-10, UC-12 là Use Case hỗ trợ. UC-08 (dashboard/thống kê) không được dùng thay cho UC-11 (quản lý lịch buổi tập).
 
 ## 14. Checklist trước khi quay
 
@@ -332,6 +346,7 @@ evidence/
 - Nếu video dung lượng lớn, lưu ở Drive/YouTube không công khai và khai báo minh chứng `demo_video` theo đúng schema/manifest của hệ thống chấm tiến độ; kiểm tra giáo viên có quyền xem. Không đưa video lớn lên Git nếu không phù hợp.
 - Dùng cùng video cho minh chứng end-to-end và video dự phòng nếu hệ thống kiểm tra chấp nhận.
 - Kiểm tra lại công cụ validate báo cáo và minh chứng của repository trước khi nộp.
+- **Ghi chú tuần 13:** file local `defense/demo_video.mp4` hiện dài 6:41 (400,83 giây), 1310×716, H.264/AAC, 497.391.801 bytes; đã được khai báo manifest tuần 13 `E-W13-041` (`type: demo_video`, `path: defense/demo_video.mp4`) theo xác nhận của sinh viên, dùng làm minh chứng end-to-end và video dự phòng. File đang untracked, **không commit/push**. Nếu hệ thống chấm tiến độ từ xa không truy cập được file local, sinh viên cần quyết định phương án lưu trữ ngoài và cập nhật `url`. Kịch bản còn lệch thời lượng (header 3:25, mốc cảnh đến 08:25 so với video 6:41); cần sinh viên rà soát khi dùng kịch bản thuyết minh.
 
 ## 16. Phương án dự phòng khi bảo vệ
 

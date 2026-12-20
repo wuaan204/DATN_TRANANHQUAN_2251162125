@@ -4,8 +4,8 @@
 **Sinh viên thực hiện:** Trần Anh Quân — Lớp 64HTTT3 — MSSV 2251162125
 **Đề cương đối chiếu:** bản cập nhật mô hình **2 vai trò** (PT và Học viên), mục 1.1–1.3
 **Vai trò trong hệ thống:** PT (quản trị) và Client (Học viên tự phục vụ), phân tách bằng RBAC
-**Mốc mã nguồn:** commit `8538e06` và cây làm việc ngày 10/12/2026
-**Phạm vi kiểm tra:** `src/backend/` (NestJS + Prisma), `src/my-app/` (React/ZaUI), `tests/`, `evidence/week-11/logs/`
+**Mốc mã nguồn:** commit `1cf04b0` và cây làm việc ngày 20/12/2026
+**Phạm vi kiểm tra:** `src/backend/` (NestJS + Prisma), `src/my-app/` (React/ZaUI), `tests/`, `evidence/week-13/logs/`
 
 > Quy ước trạng thái:
 > **Đạt** — đã hiện thực và có bằng chứng trong mã nguồn/log.
@@ -31,7 +31,7 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 | ID | Mục đề cương | Cam kết | Kết quả thực tế | Trạng thái | Minh chứng |
 |---|---|---|---|---|---|
 | A-01 | 1.1 | Đăng nhập bằng SĐT + mật khẩu, băm bcrypt, JWT 7 ngày, mọi API nghiệp vụ qua `JwtAuthGuard` và `RolesGuard` | Đã hiện thực; mật khẩu so sánh bằng `bcryptjs.compare`, JWT ký qua `JwtModule` với hạn 7 ngày; mỗi controller nghiệp vụ khai báo `@UseGuards(JwtAuthGuard, RolesGuard)`, guard do `AuthModule` toàn cục cung cấp | Đạt | `src/backend/src/auth/auth.service.ts`, `auth.module.ts`, `jwt-auth.guard.ts`, `roles.guard.ts` |
-| A-02 | 1.1 | Tự cấp tài khoản CLIENT khi PT tạo hồ sơ, cùng transaction, mật khẩu mặc định `123456`, không có đăng ký công khai | `ClientsService.create()` tạo `Client` + `User` role `CLIENT` trong một transaction; không tồn tại route đăng ký | Đạt | `src/backend/src/clients/clients.service.ts` |
+| A-02 | 1.1 | Tự cấp tài khoản CLIENT khi PT tạo hồ sơ, cùng transaction, mật khẩu khởi tạo sinh ngẫu nhiên hiển thị một lần, không có đăng ký công khai | `ClientsService.create()` tạo `Client` + `User` role `CLIENT` trong một transaction, dùng `generateInitialPassword()`, chỉ trả `initialPassword` trong response tạo; không tồn tại route đăng ký. Tài khoản seed/demo dùng mật khẩu demo cố định `123456` | Đạt | `src/backend/src/clients/clients.service.ts`, `src/backend/src/common/password.ts` |
 | A-03 | 1.1 | Lưu trữ hồ sơ thì khóa tài khoản (403), giữ nguyên lịch sử | `AuthService.login()` chặn `CLIENT` có `client.isArchived`; xóa học viên là xóa mềm | Đạt | `auth.service.ts`, `clients.service.ts` |
 | A-04 | 1.1 | `clientId` luôn lấy từ JWT; học viên không đọc dữ liệu người khác; khung đã đặt che danh tính | `ClientPortalService` và `RescheduleRequestsService` đọc `user.clientId`; truy vấn luôn lọc theo `clientId`; yêu cầu đổi lịch của người khác trả 404; Availability Engine trả `Đã có lịch` cho CLIENT | Đạt | `client-portal.service.ts`, `reschedule-requests.service.ts`, `sessions/slot-availability.ts` |
 | A-05 | 1.1 | Giao diện rẽ nhánh sau đăng nhập: PT vào khu quản trị, Học viên vào Cổng Học viên 4 tab | `RootShell` chọn `AppShell` hoặc `ClientPortalShell`; CLIENT chỉ gọi các API `/client-portal/*` và `/reschedule-requests` | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/layout.jsx`, `pages/login.jsx` |
@@ -47,7 +47,7 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 | C-04 | 1.3.4 | Gửi nhanh nội dung tới PT qua Zalo OA; CRM bật cờ chưa đọc, lưu tin cuối, tạo lịch sử tương tác, hiện trạng thái chờ/đã tiếp nhận | Luồng **mô phỏng 1 chiều** đã chạy: `POST /api/client-portal/zalo-message` ghi `Client.hasUnreadZalo`, `lastZaloMessage`, `lastZaloTime`, `lastInteractionAt` và tạo `InteractionLog`; không gửi qua hạ tầng Zalo | Điều chỉnh | `src/backend/src/client-portal/client-portal.service.ts`, `client-portal.controller.ts`, `src/my-app/src/components/client/zalo-message-panel.jsx` |
 | D-01 | 1.2.2 + 1.3.2 | PT và Học viên thấy cùng một lịch làm việc, cùng thứ tự ưu tiên khung giờ | Một `buildSlotAvailability()` dùng chung cho GET availability, PT tạo/đổi lịch, CLIENT tạo yêu cầu và PT duyệt; thứ tự: nghỉ → ngoài giờ → chặn → đã đặt → trống | Đạt | `src/backend/src/sessions/slot-availability.ts`, `sessions.service.ts`, `reschedule-requests.service.ts` |
 | D-02 | 1.2.2 + 1.3.2 | Thay đổi lịch làm việc/chặn giờ của PT được phản ánh ngay trên Cổng Học viên | Sau mỗi lần lưu lịch hoặc chặn giờ, frontend gọi lại work-schedule và cache khung giờ; trang Học viên tải lại availability mỗi khi đổi ngày; backend kiểm tra lại khi ghi nên không thể đặt vào khung vừa chặn | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/work-schedule-panel.jsx`, `pages/client/sessions.jsx` |
-| D-03 | 1.3.2 (diễn giải “real-time”) | Đẩy thay đổi tức thời tới thiết bị đang mở (WebSocket/SSE/push) | Không dùng WebSocket/SSE/push; dữ liệu đồng bộ theo từng request và tải lại khi đổi ngày/thao tác. Hai thiết bị mở cùng lúc có thể thấy dữ liệu cũ cho tới lần tải kế tiếp, nhưng backend vẫn chặn trùng khi ghi | Điều chỉnh | `src/backend/src/sessions/slot-availability.ts` (kiểm tra khi ghi), `src/my-app/src/pages/client/sessions.jsx` (tải lại theo ngày) |
+| D-03 | 1.3.2 (diễn giải “real-time”) | Đẩy thay đổi tức thời tới thiết bị đang mở (WebSocket/SSE/push) | Không dùng WebSocket/SSE/push và **chưa triển khai Polling** (không có `setInterval`/polling trong `src/`); dữ liệu đồng bộ theo từng request và tải lại khi đổi ngày/thao tác. Hai thiết bị mở cùng lúc có thể thấy dữ liệu cũ cho tới lần tải kế tiếp, nhưng backend vẫn chặn trùng khi ghi | Điều chỉnh | `src/backend/src/sessions/slot-availability.ts` (kiểm tra khi ghi), `src/my-app/src/pages/client/sessions.jsx` (tải lại theo ngày) |
 | E-01 | 1.3.4 | Luồng Zalo OA một chiều để minh hoạ | Đã mô phỏng đúng một chiều Học viên → CRM của PT; không có hội thoại hai chiều, không có socket, không gửi tin thật | Điều chỉnh | `client-portal.service.ts` (`sendZaloMessage`), `zalo-message-panel.jsx` |
 | E-02 | 1.3.4 + mục 2 | Tích hợp Zalo OA chính thức: đăng ký OA doanh nghiệp, webhook xác thực, gửi tin qua OA/ZNS | Không thực hiện vì cần pháp nhân/doanh nghiệp và xác thực OA; endpoint `/clients/:id/zalo-webhook` chỉ là giả lập nội bộ, không đăng ký với Zalo | Chưa | `src/backend/src/clients/clients.controller.ts` (route mô phỏng), `docs/proposal.md` mục 2 |
 | F-01 | Mục 2 | Thanh toán, hóa đơn | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
@@ -57,7 +57,7 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 | F-05 | Mục 2 | Tích hợp thiết bị IoT/wearable | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
 | F-06 | Mục 2 | Ảnh tiến độ, video, tệp đính kèm | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
 | F-07 | Mục 2 | Nhiều PT/multi-tenant | Không hiện thực; `WorkSchedule` là cấu hình toàn cục cho một PT | Chưa | `src/backend/prisma/schema.prisma`, `work-schedule.service.ts` |
-| F-08 | 1.1 (mở rộng) | Học viên tự đổi mật khẩu sau khi nhận tài khoản | Không hiện thực; tài khoản học viên do PT cấp với mật khẩu mặc định `123456`, chưa có màn hình đổi mật khẩu | Chưa | `auth.service.ts`, `clients.service.ts` |
+| F-08 | 1.1 (mở rộng) | Học viên tự đổi mật khẩu sau khi nhận tài khoản | Không hiện thực; tài khoản học viên mới do PT cấp với mật khẩu ngẫu nhiên hiển thị một lần, chưa có màn hình tự đổi mật khẩu; tài khoản seed/demo dùng `123456` | Chưa | `auth.service.ts`, `clients.service.ts`, `common/password.ts` |
 
 ## 3. Giải thích các mục `Điều chỉnh`
 
@@ -101,11 +101,11 @@ Tất cả mục `Chưa` đều **nằm ngoài phạm vi** đã ghi trong đề 
 
 | Nội dung | Lệnh / tệp | Kết quả thực tế |
 |---|---|---|
-| Test tự động | `node --test --test-reporter=tap "tests/**/*.test.cjs"` | **71/71 đạt, 0 lỗi** — log `evidence/week-11/logs/test-run.log` |
-| Build backend | `cd src/backend && npm run build` | **passed**, log `evidence/week-11/logs/backend-build.log` |
-| Build frontend | `cd src/my-app && npm run build` | **passed**, 537 module, log `evidence/week-11/logs/frontend-build.log` |
-| Bảng số G2 | `python scripts/reproduce_results.py` | sinh `experiments/results/metrics_summary.csv` và `.md` |
-| Báo cáo tuần | `python scripts/validate_submission.py --reports` | 0 lỗi schema; W04-S01 có minh chứng E-W04-001, E-W04-002 |
+| Test tự động (HEAD `1cf04b0`) | `node --test --test-concurrency=1 --test-reporter=tap <28 tệp>` trên PostgreSQL 19 test cô lập local | **316/316 đạt (100%), 0 lỗi, 0 bỏ qua; 234/234 integration đạt** — log `evidence/week-13/logs/test-run.log` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt; lần chạy đầu 314/316) |
+| Build backend | `cd src/backend && npm run build` | **passed**, 13.459 ms, log `evidence/week-13/logs/backend-build.log` |
+| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | **passed**, 14.617 ms, 543 module, JS 538,31 kB, CSS 155,79 kB, log `evidence/week-13/logs/frontend-build.log` |
+| Bảng số G2 | `python scripts/reproduce_results.py` | sinh `experiments/results/metrics_summary.csv` và `.md` từ log `evidence/week-13/logs/` |
+| Báo cáo tuần | `python scripts/validate_submission.py --reports` | 0 lỗi schema; W04-S01 có minh chứng E-W04-001, E-W04-002; báo cáo tuần 13 hợp lệ cấu trúc |
 | Hợp đồng API | `tests/integration/schema-api-contract.test.cjs` | 33/33 endpoint bắt buộc, 8/8 model Prisma |
 
 Nội dung test tự động đã bao phủ:
@@ -119,21 +119,23 @@ Nội dung test tự động đã bao phủ:
 
 ## 6. Hạn chế đã biết
 
-1. `sessionDate` không được cập nhật khi PT duyệt đổi lịch; giao diện nhóm và hiển thị theo `dateLabel`. Đây là nợ kỹ thuật đã ghi trong `src/my-app/progress.md`.
+1. Hai ca kiểm tra tĩnh frontend cũ (`#305` phase5-frontend.test.cjs:91, `#309` phase6b-frontend.test.cjs:42) đã được đồng bộ theo refactor UI tách `PackageSummaryCard` và câu chữ BMI/chiều cao tương đương (có phê duyệt); chạy lại đạt 316/316, không bỏ qua test.
 2. JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage` của Zalo.
 3. Font Quicksand tải từ Google Fonts; có fallback nhưng phụ thuộc mạng khi demo.
-4. Bundle frontend còn cảnh báo >500 kB, chưa code-split.
-5. Test tự động dùng Prisma giả, không kết nối database thật; kiểm thử end-to-end trên Zalo Simulator vẫn là minh chứng thủ công.
+4. Bundle frontend còn cảnh báo >500 kB (538,31 kB tuần 13), chưa code-split.
+5. Test integration chạy trên PostgreSQL test riêng có migration (tuần 13 dùng cluster local tạm 127.0.0.1:55432) và HTTP NestJS thật; frontend vẫn chưa có test component, chỉ có kiểm tra tĩnh; kiểm thử E2E trên Zalo Simulator/thiết bị thật vẫn là minh chứng thủ công. Cấu hình `src/backend/.env.test` hiện trỏ Neon riêng chưa được xác nhận là DB test cô lập — không tự động dùng.
 6. Chưa kiểm thử trên điện thoại Android thật; mới kiểm thử Zalo Dev Simulator và iframe 375/390/440px.
 7. `WorkSchedule` là cấu hình toàn cục cho một PT; nếu mở rộng nhiều PT phải thêm khóa ngoại `ptId`.
 8. Zalo OA chỉ mô phỏng một chiều; không có hội thoại hai chiều, không gửi tin thật.
+9. Không có WebSocket/SSE/push và chưa triển khai Polling; dữ liệu đồng bộ theo request và lần tải/thao tác.
+10. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công, trực tiếp trên cả hai vai trò PT/Học viên, phạm vi MVP và các Use Case chính; **chưa có PT/học viên thực tế tham gia đánh giá độc lập (chưa có UAT độc lập)** và chưa có kết quả từng ca/ngày kiểm thử được xác nhận (checklist 8 UC đang chờ sinh viên điền). 26 ảnh chụp 19/12/2026 chỉ minh họa giao diện quyển đồ án, không phải minh chứng UAT. Video demo đã khai báo manifest tuần 13 tại `defense/demo_video.mp4` (`type: demo_video`, file local untracked không commit; nếu chấm từ xa không truy cập được cần lưu trữ ngoài).
 
 ## 7. Xác nhận của sinh viên
 
-Tôi xác nhận bảng đối chiếu trên phản ánh đúng mã nguồn và minh chứng hiện có tại thời điểm 10/12/2026. Các mục `Điều chỉnh` và `Chưa` đã được giải thích trung thực, không che giấu phần chưa làm được.
+Tôi xác nhận bảng đối chiếu trên phản ánh đúng mã nguồn và minh chứng hiện có tại thời điểm 20/12/2026. Các mục `Điều chỉnh` và `Chưa` đã được giải thích trung thực, không che giấu phần chưa làm được.
 
 **Sinh viên thực hiện:** Trần Anh Quân
 **MSSV:** 2251162125 — **Lớp:** 64HTTT3
-**Ngày xác nhận:** 10/12/2026
+**Ngày xác nhận:** 20/12/2026
 
 Chữ ký: .....................................................

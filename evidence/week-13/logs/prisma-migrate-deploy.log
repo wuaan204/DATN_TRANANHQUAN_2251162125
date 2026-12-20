@@ -1,0 +1,36 @@
+﻿# Lệnh: npx prisma migrate deploy | DB test local 127.0.0.1:55432/pt_manager_test | Node v24.22.1 | Thời điểm: 2026-12-20T20:50:40.4894168+07:00
+
+npx.cmd : warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please 
+migrate to a Prisma config file (e.g., `prisma.config.ts`).
+At line:1 char:662
++ ... PT_MANAGER_TEST'; $out = & npx.cmd prisma migrate deploy 2>&1 | Out-S ...
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warn The config...ma.config.ts`).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "pt_manager_test", schema "public" at "127.0.0.1:55432"
+
+3 migrations found in prisma/migrations
+
+Applying migration `20261217000000_baseline_schema`
+Applying migration `20261217000100_phase1b_additive`
+Applying migration `20261217000200_phase1d_constraints`
+
+The following migration(s) have been applied:
+
+migrations/
+  ΓööΓöÇ 20261217000000_baseline_schema/
+    ΓööΓöÇ migration.sql
+  ΓööΓöÇ 20261217000100_phase1b_additive/
+    ΓööΓöÇ migration.sql
+  ΓööΓöÇ 20261217000200_phase1d_constraints/
+    ΓööΓöÇ migration.sql
+      
+All migrations have been successfully applied.
+
+exit_code=0
+

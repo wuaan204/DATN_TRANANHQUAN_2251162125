@@ -89,7 +89,8 @@
 | PT | `/api/clients`, `/api/inbody`, `/api/interactions`, `/api/dashboard` | `@Roles('PT')` ở cấp controller |
 | PT | `/api/sessions` (trừ `availability`), `/api/reschedule-requests` (GET/approve/reject) | `@Roles('PT')` |
 | PT | `PUT /api/work-schedule`, `POST/DELETE /api/work-schedule/blocked-slots` | Ghi cấu hình |
-| PT + CLIENT | `GET /api/sessions/availability`, `GET /api/work-schedule` | Học viên thấy lý do an toàn, không thấy tên khách khác |
+| PT | `GET /api/work-schedule` | Từ Phase 6B chỉ PT đọc cấu hình lịch làm việc |
+| PT + CLIENT | `GET /api/sessions/availability` | Học viên thấy lý do an toàn, không thấy tên khách khác |
 | CLIENT | `/api/client-portal/*` | `@Roles('CLIENT')`, `clientId` lấy từ JWT |
 | CLIENT | `POST /api/reschedule-requests` | Chỉ buổi của mình |
 
@@ -141,7 +142,7 @@ Hàm `assertSlotBookable()` được gọi ở: PT tạo buổi, PT đổi lịc
 | Validation | `ValidationPipe({ whitelist: true, transform: true })` |
 | JWT | `JWT_SECRET`, hết hạn `7d` |
 | Frontend API base | `VITE_API_URL` (mặc định `http://localhost:4000/api`) |
-| Build frontend | `npm run build` (zmp) → `src/my-app/www/` |
+| Build frontend | `npm run build` (`vite build .`) → `src/my-app/www/` |
 | Seed | `npm run prisma:seed` (PT + 5 học viên + 7 lịch làm việc) |
 
 ## 5. Quyết định thiết kế và lý do
@@ -161,11 +162,11 @@ Hàm `assertSlotBookable()` được gọi ở: PT tạo buổi, PT đổi lịc
 
 ## 6. Giới hạn và rủi ro kiến trúc
 
-- **Test tự động backend đã có** (71 test `node:test` trong `tests/`, chạy trên mã đã build); frontend chưa có test component, kiểm chứng bằng build + smoke test ghi trong `feature_list.json`.
-- **JWT trong `localStorage`** có thể bị đọc nếu XSS; production nên dùng `nativeStorage` và CSP chặt hơn.
-- **Token còn hiệu lực tới 7 ngày** sau khi tài khoản bị lưu trữ (chỉ chặn ở lần đăng nhập mới).
-- **`sessionDate` không đồng bộ** khi duyệt đổi lịch; chỉ `dateLabel` đúng.
-- **Bundle >500 kB**, chưa code-split.
+- **Test tự động** có 28 tệp/316 ca `node:test` (11 unit + 17 integration) chạy trên mã đã build; lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt 316/316, 234/234 integration đạt trên PostgreSQL 19 test cô lập local; frontend chưa có test component thực.
+- **JWT trong `localStorage`** có thể bị đọc nếu XSS; production nên dùng `nativeStorage` và CSP chặt hơn. `JwtAuthGuard` kiểm tra lại tài khoản/hồ sơ mỗi request nên hồ sơ lưu trữ bị chặn ngay cả khi token cũ còn hạn.
+- **`sessionDate`/`sessionDateCanonical` đã được cập nhật** khi duyệt đổi lịch (nợ cũ đã sửa).
+- **Không có WebSocket/SSE/push và chưa triển khai Polling**; dữ liệu đồng bộ theo request và lần tải/thao tác.
+- **Bundle >500 kB** (538,31 kB tuần 13), chưa code-split.
 - **Một PT toàn hệ thống**: `WorkSchedule` và `BlockedSlot` không có khóa ngoại tới PT.
 - **Không có HTTPS nội bộ** khi chạy local; production cần reverse proxy và biến môi trường thật.
 - **Phụ thuộc Google Fonts** cho Quicksand; có fallback nhưng vẫn cần mạng.
