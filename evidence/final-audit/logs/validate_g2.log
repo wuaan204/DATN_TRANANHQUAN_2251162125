@@ -1,0 +1,38 @@
+========================================================================
+GATE G2 ΓÇö KIß╗éM TRA G├ôI MVP 6 Hß║áNG Mß╗ñC (DATN-K64-SV107)
+========================================================================
+
+[PASS] G2-1 Chß║íy end-to-end (build + hß╗úp ─æß╗ông API)
+    - backend-build.log: passed (15029 ms)
+    - frontend-build.log: passed (15618 ms)
+    - Hß╗úp ─æß╗ông API: 33/33 endpoint
+
+[PASS] G2-2 Bß║úng sß╗æ (experiments/results)
+    - proposal.feature_completion=100.00%
+    - test.pass_rate=100.00%
+    - database.schema_coverage=100.00%
+    - api.endpoint_coverage=100.00%
+    - 22 d├▓ng sß╗æ liß╗çu trong CSV
+
+[PASS] G2-3 Kiß╗âm thß╗¡ tß╗▒ ─æß╗Öng + log thß║¡t
+    - 333/333 test ─æß║ít, 0 lß╗ùi
+    - 30 tß╗çp test: tests/integration/phase1c-db.test.cjs, tests/integration/phase1d-concurrency.test.cjs, tests/integration/phase1d-constraints.test.cjs, tests/integration/phase2-business.test.cjs, tests/integration/phase3-concurrency.test.cjs, tests/integration/phase3-reschedule.test.cjs, tests/integration/phase4-business.test.cjs, tests/integration/phase4-concurrency.test.cjs, tests/integration/phase4-http.test.cjs, tests/integration/phase5-business.test.cjs, tests/integration/phase5-concurrency.test.cjs, tests/integration/phase5-http.test.cjs, tests/integration/phase6b-business.test.cjs, tests/integration/phase6b-http.test.cjs, tests/integration/phase6b-seed.test.cjs, tests/integration/rbac-isolation.test.cjs, tests/integration/schema-api-contract.test.cjs, tests/unit/auto-sync.test.cjs, tests/unit/availability.test.cjs, tests/unit/business-rules.test.cjs, tests/unit/date-timezone.test.cjs, tests/unit/frontend-compat.test.cjs, tests/unit/inbody-analytics.test.cjs, tests/unit/phase1c-date.test.cjs, tests/unit/phase1c-status-crm.test.cjs, tests/unit/phase3-frontend.test.cjs, tests/unit/phase4-frontend.test.cjs, tests/unit/phase5-frontend.test.cjs, tests/unit/phase6b-frontend.test.cjs, tests/unit/phone.test.cjs
+
+[PASS] G2-4 ─Éß╗æi chiß║┐u ─æß╗ü c╞░╞íng (2 vai tr├▓)
+    - Trß║íng th├íi '─Éß║ít': 19 lß║ºn
+    - Trß║íng th├íi '─Éiß╗üu chß╗ënh': 6 lß║ºn
+    - Trß║íng th├íi 'Ch╞░a': 18 lß║ºn
+    - 28 d├▓ng ─æß╗æi chiß║┐u
+    - Mß╗ìi ─æ╞░ß╗¥ng dß║½n m├ú nguß╗ôn ─æ╞░ß╗úc dß║½n ─æß╗üu tß╗ôn tß║íi
+
+[PASS] G2-5 Demo (kß╗ïch bß║ún + media)
+    - Video demo: 1 tß╗çp trong evidence/**/demo/ hoß║╖c manifest
+    - ß║ónh chß╗Ñp: 49 tß╗çp
+
+[PASS] G2-6 Minh chß╗⌐ng (manifest + ─æ╞░ß╗¥ng dß║½n thß║¡t)
+    - W04-S01: 2 minh chß╗⌐ng hß╗úp lß╗ç (E-W04-001, E-W04-002)
+    - ─É├ú kiß╗âm tra 12 task completed v├á 98 mß╗Ñc minh chß╗⌐ng
+
+========================================================================
+Kß║╛T LUß║¼N: 6/6 kiß╗âm tra tß╗▒ ─æß╗Öng ─Éß║áT; 0 hß║íng mß╗Ñc thß╗º c├┤ng c├▓n lß║íi (video demo + ß║únh chß╗Ñp).
+C├│ thß╗â nß╗Öp g├│i MVP sau khi bß╗ò sung media thß╗º c├┤ng.

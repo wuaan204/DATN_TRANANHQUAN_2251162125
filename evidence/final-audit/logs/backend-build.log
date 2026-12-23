@@ -1,0 +1,8 @@
+﻿
+> backend@1.0.0 build
+> nest build
+
+
+
+exit_code=0
+ELAPSED_MS=15029

@@ -271,9 +271,9 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 >
 > Sản phẩm sử dụng React cho giao diện, NestJS cho backend và PostgreSQL để lưu trữ dữ liệu.
 >
-> Theo kết quả kiểm thử tuần 12, hệ thống đã thực hiện 316 trường hợp kiểm thử tự động và cả 316 trường hợp đều đạt.
+> Theo kết quả final audit ngày 23/12/2026, hệ thống đã thực hiện 333 trường hợp kiểm thử tự động và cả 333 trường hợp đều đạt.
 
-**Lưu ý:** Số liệu 316/316 đã được xác nhận lại ở tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt; 234/234 integration đạt) — xem `evidence/week-13/logs/test-run.log` và `evidence/week-13/results/test-reproduction.md`. Kiểm tra log và phiên bản mã nguồn đang quay trước khi sử dụng câu thuyết minh. Video minh chứng các luồng nghiệp vụ đã trình diễn, không thay thế toàn bộ bằng chứng kiểm thử hoặc chứng minh hệ thống không còn lỗi.
+**Lưu ý:** Số liệu 333/333 gồm 99 ca unit + 234 ca integration trên working tree sau nâng cấp Polling + InBody (PostgreSQL 19 local cô lập) — xem `evidence/final-audit/logs/test-run.log` và `evidence/final-audit/results/final-audit-report.md`. Log lịch sử 316/316 trên HEAD `1cf04b0` vẫn giữ tại `evidence/week-13/logs/test-run.log`. Kiểm tra log và phiên bản mã nguồn đang quay trước khi sử dụng câu thuyết minh. Ảnh `evidence/inbody-ui/` chỉ là minh họa giao diện bằng Chrome headless, không phải UAT/thiết bị thật. Video minh chứng các luồng nghiệp vụ đã trình diễn, không thay thế toàn bộ bằng chứng kiểm thử hoặc chứng minh hệ thống không còn lỗi.
 
 ## 12. Kết luận
 
@@ -293,7 +293,8 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 - Lịch làm việc: đủ 7 ngày **T2–CN** trên 7 khung giờ chuẩn; mặc định T2–T7 làm việc, CN nghỉ; PT có thể chặn ngày/khung giờ.
 - Xung đột khung giờ trả mã **409** (ví dụ tạo/duyệt lịch khi khung đã có người đặt); backend kiểm tra lại bằng Availability Engine.
 - Hoàn thành buổi tập và duyệt yêu cầu đổi lịch chạy trong **transaction** để trừ gói/đổi lịch nhất quán; hoàn thành bất kỳ lúc nào khi buổi còn “Sắp tới”.
-- Đồng bộ dữ liệu: theo request và lần tải/thao tác; **không có WebSocket/SSE/push và chưa triển khai Polling** — khi chuyển thiết bị cần thao tác làm mới dữ liệu.
+- Đồng bộ dữ liệu: **Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff và chống race/response cũ; không có WebSocket/SSE/push nên không phải push tức thời. Khi demo, thao tác trên thiết bị này sẽ tự hiện trên thiết bị kia trong khoảng một chu kỳ + thời gian phản hồi API, không cần F5.
+- InBody: dùng chung `InBodyAnalytics` cho PT/học viên với 4 thẻ chỉ số tương tác, biểu đồ đường SVG, lọc 1/3/6 tháng/tất cả (mặc định cân nặng, 3 tháng), tooltip, đơn vị kg/%/điểm %/kg/m²; PT vẫn có thể thêm/sửa/xóa bản ghi.
 
 ## 13. Ma trận đối chiếu Use Case
 

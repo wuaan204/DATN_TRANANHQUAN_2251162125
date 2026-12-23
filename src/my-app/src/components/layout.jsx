@@ -108,7 +108,12 @@ function AuthCheckingScreen() {
 function ClientPortalShell() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser, logout } = useAppContext();
+  const { currentUser, logout, setActiveRoute } = useAppContext();
+
+  // Báo route hiện tại cho scheduler để chỉ polling nguồn cần thiết
+  useEffect(() => {
+    setActiveRoute(location.pathname);
+  }, [location.pathname, setActiveRoute]);
 
   // Bật / tắt panel nhắn tin Zalo OA dùng chung cho mọi tab
   const [isZaloPanelOpen, setIsZaloPanelOpen] = useState(false);
@@ -226,7 +231,12 @@ function ClientPortalShell() {
           <AnimationRoutes>
             <Route
               path="/client/home"
-              element={<ClientHomePage onOpenZaloMessage={openZaloMessagePanel} />}
+              element={
+                <ClientHomePage
+                  onOpenZaloMessage={openZaloMessagePanel}
+                  onOpenSessions={() => goToTab("/client/sessions")}
+                />
+              }
             />
             <Route
               path="/client/sessions"
@@ -325,7 +335,13 @@ function AppShell() {
     setActiveClientFilter,
     unreadZaloCount,
     logout,
+    setActiveRoute,
   } = useAppContext();
+
+  // Báo route hiện tại cho scheduler để chỉ polling nguồn cần thiết
+  useEffect(() => {
+    setActiveRoute(location.pathname);
+  }, [location.pathname, setActiveRoute]);
 
   // Trạng thái thu gọn sidebar: đọc đồng bộ ngay lần render đầu để không bị layout shift.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed);

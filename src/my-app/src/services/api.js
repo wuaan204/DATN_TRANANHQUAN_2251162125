@@ -14,6 +14,30 @@ const TOKEN_KEY = "pt_crm_token";
 // Sự kiện phát ra khi token hết hạn / không hợp lệ để AppContext đăng xuất sạch
 export const AUTH_EXPIRED_EVENT = "pt-auth-expired";
 
+// Theo dõi các request mutation đang chạy để scheduler tạm nhường polling,
+// tránh poll cũ chen ngang khi mutation đang cập nhật dữ liệu.
+let activeMutationCount = 0;
+const mutationActivityListeners = new Set();
+
+function notifyMutationActivity() {
+  mutationActivityListeners.forEach((listener) => {
+    try {
+      listener(activeMutationCount);
+    } catch (error) {
+      // Listener lỗi không được làm hỏng request API
+    }
+  });
+}
+
+export function getActiveMutationCount() {
+  return activeMutationCount;
+}
+
+export function subscribeMutationActivity(listener) {
+  mutationActivityListeners.add(listener);
+  return () => mutationActivityListeners.delete(listener);
+}
+
 // ----- 3 hàm quản lý token -----
 // Đọc token đã lưu (null nếu chưa đăng nhập)
 export function getAuthToken() {
@@ -42,6 +66,25 @@ export function clearAuthToken() {
 
 // Gọi 1 API và trả JSON; lỗi 400/404/409 sẽ ném message tiếng Việt từ NestJS
 export async function apiRequest(endpoint, options = {}) {
+  const method = String(options.method || "GET").toUpperCase();
+  const isMutation = method !== "GET" && !endpoint.startsWith("/auth/login");
+
+  if (isMutation) {
+    activeMutationCount += 1;
+    notifyMutationActivity();
+  }
+
+  try {
+    return await performApiRequest(endpoint, options);
+  } finally {
+    if (isMutation) {
+      activeMutationCount = Math.max(0, activeMutationCount - 1);
+      notifyMutationActivity();
+    }
+  }
+}
+
+async function performApiRequest(endpoint, options = {}) {
   let response;
 
   // Tự gắn Bearer token cho mọi request sau khi đăng nhập

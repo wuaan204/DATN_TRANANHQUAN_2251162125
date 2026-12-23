@@ -1,7 +1,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 // API của Zalo: đổi màu chữ & icon trên thanh action bar / status bar,
 // và openWebview để mở link Zalo trong môi trường Mini App
-import { configAppView, openWebview } from "zmp-sdk/apis";
+import {
+  configAppView,
+  events as zaloEvents,
+  EventName,
+  openWebview,
+} from "zmp-sdk/apis";
 // Toàn bộ hàm gọi backend NestJS được gom trong 1 file service duy nhất
 import {
   AUTH_EXPIRED_EVENT,
@@ -21,6 +26,8 @@ import {
   deleteInBodyApi,
   deleteInteractionApi,
   fetchClientById,
+  getActiveMutationCount,
+  subscribeMutationActivity,
   fetchClientPortalInBodyApi,
   fetchClientPortalProfileApi,
   fetchClientPortalSessionsApi,
@@ -60,6 +67,15 @@ import {
   REMINDER_STATUS,
   SESSION_STATUS,
 } from "../utils/sessionStatus";
+import { isEqualData } from "../utils/dataEqual.mjs";
+import { parseMetricNumber } from "../utils/inbodyAnalytics.mjs";
+import {
+  bindSyncLifecycle,
+  createLatestRequestGuard,
+  createSyncScheduler,
+  getSyncSources,
+  SYNC_CONFIG,
+} from "../utils/syncScheduler.mjs";
 
 // Danh sách các khung giờ dạy tiêu chuẩn trong ngày của PT
 export const STANDARD_TIME_SLOTS = [
@@ -183,15 +199,30 @@ function normalizeSession(session) {
 // Chuẩn hóa bản ghi InBody sang shape của trang Tiến độ.
 // Backend chỉ lưu 4 chỉ số lõi (cân nặng, PBF, SMM, BMI) + ngày đo + ghi chú;
 // không suy diễn/lưu thêm chiều cao hay khối lượng mỡ như dữ liệu đo.
-function normalizeInBodyRecord(record) {
+function normalizeInBodyRecord(rawRecord) {
+  // Kiểm tra null/undefined/chuỗi rỗng/giá trị không hợp lệ trước khi Number().
+  // Giá trị thiếu -> undefined -> NaN để tầng UI hiển thị "--", tuyệt đối không
+  // biến thành 0 giả; giá trị 0 hợp lệ vẫn được giữ nguyên.
+  const toMetricInput = (value) => {
+    const parsed = parseMetricNumber(value);
+    return parsed === null ? undefined : parsed;
+  };
+  const record = {
+    ...rawRecord,
+    weight: toMetricInput(rawRecord.weight),
+    muscleMass: toMetricInput(rawRecord.muscleMass),
+    bodyFat: toMetricInput(rawRecord.bodyFat),
+    bmi: toMetricInput(rawRecord.bmi),
+  };
+
   return {
     ...record,
     date: record.date || isoToDisplayDate(record.measuredAt),
     measuredAt: record.measuredAt,
-    weight: Number(record.weight) || 0,
-    smm: Number(record.muscleMass) || 0,
-    pbf: Number(record.bodyFat) || 0,
-    bmi: Number(record.bmi) || 0,
+    weight: Number(record.weight),
+    smm: Number(record.muscleMass),
+    pbf: Number(record.bodyFat),
+    bmi: Number(record.bmi),
   };
 }
 
@@ -327,6 +358,50 @@ export function AppProvider({ children }) {
   const [selectedProgressClientId, setSelectedProgressClientId] =
     useState(null);
 
+  // Route đang hoạt động do Layout cập nhật -> quyết định nguồn dữ liệu nào
+  // cần polling (theo vai trò + màn hình), không gọi tràn lan mọi API.
+  const [activeRoute, setActiveRoute] = useState(() => {
+    try {
+      return window.location.pathname || "/";
+    } catch (error) {
+      return "/";
+    }
+  });
+
+  // ----- REFS ĐIỀU PHỐI ĐỒNG BỘ / CHỐNG RACE CONDITION -----
+  const refreshGuardRef = useRef(null);
+  if (!refreshGuardRef.current) {
+    refreshGuardRef.current = createLatestRequestGuard();
+  }
+  const detailGuardRef = useRef(null);
+  if (!detailGuardRef.current) {
+    detailGuardRef.current = createLatestRequestGuard();
+  }
+  // Số request full refresh / detail đang xử lý
+  const fullRefreshInFlightRef = useRef(0);
+  const detailInFlightRef = useRef(new Map());
+  const schedulerRef = useRef(null);
+  const syncListenersRef = useRef(new Set());
+  const subscribeDataSyncRef = useRef(null);
+  if (!subscribeDataSyncRef.current) {
+    subscribeDataSyncRef.current = (listener) => {
+      syncListenersRef.current.add(listener);
+      return () => {
+        syncListenersRef.current.delete(listener);
+      };
+    };
+  }
+  const subscribeDataSync = subscribeDataSyncRef.current;
+
+  // Luôn đọc giá trị mới nhất bên trong scheduler / hàm async
+  const currentUserRef = useRef(null);
+  const activeRouteRef = useRef(activeRoute);
+  const selectedClientIdRef = useRef(null);
+  const refreshSyncSourcesRef = useRef(null);
+  currentUserRef.current = currentUser;
+  activeRouteRef.current = activeRoute;
+  selectedClientIdRef.current = selectedClient ? selectedClient.id : null;
+
   // Ghép clients + inBodyRecords thành dữ liệu cho trang Tiến độ
   const progressClients = buildProgressClients(clients, inBodyRecords);
 
@@ -390,34 +465,360 @@ export function AppProvider({ children }) {
 
   // ----- Helper: lưu cấu hình giờ làm + ngày chặn vào state dùng chung -----
   function storeWorkScheduleData(data) {
-    setWorkSchedules(
-      data && Array.isArray(data.schedules) ? data.schedules : []
+    const nextSchedules =
+      data && Array.isArray(data.schedules) ? data.schedules : [];
+    const nextBlockedSlots =
+      data && Array.isArray(data.blockedSlots) ? data.blockedSlots : [];
+    setWorkSchedules((previous) =>
+      isEqualData(previous, nextSchedules) ? previous : nextSchedules
     );
-    setBlockedSlots(
-      data && Array.isArray(data.blockedSlots) ? data.blockedSlots : []
+    setBlockedSlots((previous) =>
+      isEqualData(previous, nextBlockedSlots) ? previous : nextBlockedSlots
     );
   }
 
+  // ----- Các helper chỉ ghi state khi dữ liệu thực sự thay đổi -----
+  function applyClientsData(clientList) {
+    const normalizedClients = (clientList || []).map(normalizeClient);
+
+    setClients((previous) =>
+      isEqualData(previous, normalizedClients) ? previous : normalizedClients
+    );
+
+    // Giữ học viên đang xem ở trang Tiến độ; nếu bị xóa thì chọn người đầu tiên
+    setSelectedProgressClientId((current) => {
+      if (
+        current &&
+        normalizedClients.some((c) => String(c.id) === String(current))
+      ) {
+        return current;
+      }
+      return normalizedClients[0] ? normalizedClients[0].id : null;
+    });
+
+    // Đồng bộ học viên đang mở chi tiết nhưng giữ lại lịch sử đã tải
+    setSelectedClientState((current) => {
+      if (!current) return current;
+      const fresh = normalizedClients.find(
+        (c) => String(c.id) === String(current.id)
+      );
+      if (!fresh) return null;
+      const next = {
+        ...fresh,
+        interactionLogs:
+          current.interactionLogs || fresh.interactionLogs || [],
+        sessions: current.sessions || fresh.sessions || [],
+        inBodyRecords: current.inBodyRecords || fresh.inBodyRecords || [],
+      };
+      return isEqualData(current, next) ? current : next;
+    });
+
+    // Đồng bộ học viên "cần theo dõi" đang mở ở Dashboard
+    setSelectedInactiveClient((current) => {
+      if (!current) return current;
+      const next =
+        normalizedClients.find(
+          (c) => String(c.id) === String(current.id)
+        ) || null;
+      return isEqualData(current, next) ? current : next;
+    });
+  }
+
+  function applySessionsData(sessionList) {
+    const normalizedSessions = (sessionList || []).map(normalizeSession);
+    setSessions((previous) =>
+      isEqualData(previous, normalizedSessions) ? previous : normalizedSessions
+    );
+
+    // Đồng bộ buổi tập đang mở chi tiết
+    setSelectedSession((current) => {
+      if (!current) return current;
+      const next =
+        normalizedSessions.find(
+          (s) => String(s.id) === String(current.id)
+        ) || current;
+      return isEqualData(current, next) ? current : next;
+    });
+  }
+
+  function applyInBodyRecordsData(recordList) {
+    const next = recordList || [];
+    setInBodyRecords((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  function applyDashboardData(dashboardData) {
+    const next = dashboardData || null;
+    setDashboard((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  function applyRescheduleRequestsData(requestList) {
+    const next = Array.isArray(requestList) ? requestList : [];
+    setRescheduleRequests((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  function applyClientPortalProfileData(profile) {
+    const next = profile || null;
+    setClientPortalProfile((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  function applyClientPortalSessionsData(portalSessions) {
+    const next =
+      portalSessions && Array.isArray(portalSessions.sessions)
+        ? portalSessions.sessions.map(normalizeSession)
+        : [];
+    setClientPortalSessions((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  function applyClientPortalInBodyData(inbody) {
+    const next = Array.isArray(inbody) ? inbody : [];
+    setClientPortalInBody((previous) =>
+      isEqualData(previous, next) ? previous : next
+    );
+  }
+
+  // Áp chi tiết học viên (kèm lịch sử) mà không tạo object mới nếu y hệt
+  function applySelectedClientDetailData(detailRaw, clientId) {
+    const detail = normalizeClient(detailRaw);
+    if (!detail) return;
+    const targetId = String(clientId);
+
+    setClients((previous) => {
+      let changed = false;
+      const next = previous.map((client) => {
+        if (String(client.id) !== targetId) return client;
+        const merged = { ...client, ...detail };
+        if (isEqualData(client, merged)) return client;
+        changed = true;
+        return merged;
+      });
+      return changed ? next : previous;
+    });
+
+    setSelectedClientState((current) => {
+      if (!current || String(current.id) !== targetId) return current;
+      return isEqualData(current, detail) ? current : detail;
+    });
+  }
+
+  function markDetailInFlight(clientId) {
+    const key = String(clientId);
+    const map = detailInFlightRef.current;
+    map.set(key, (map.get(key) || 0) + 1);
+    return () => {
+      const remaining = (map.get(key) || 1) - 1;
+      if (remaining <= 0) map.delete(key);
+      else map.set(key, remaining);
+    };
+  }
+
+  function notifySyncSubscribers(reason) {
+    syncListenersRef.current.forEach((listener) => {
+      try {
+        listener(reason);
+      } catch (error) {
+        // Listener lỗi không được làm gián đoạn chu kỳ đồng bộ
+      }
+    });
+  }
+
+  // Fetch 1 nguồn dữ liệu theo tên nguồn (dùng chung cho polling theo màn hình)
+  async function fetchSyncSourceData(source) {
+    switch (source) {
+      case "clients":
+        return fetchClients();
+      case "sessions":
+        return fetchSessions();
+      case "inbody":
+        return fetchInBodyRecords();
+      case "dashboard":
+        return fetchDashboardApi();
+      case "rescheduleRequests":
+        return fetchRescheduleRequestsApi();
+      case "workSchedule":
+        return fetchWorkScheduleApi();
+      case "portalProfile":
+        return fetchClientPortalProfileApi();
+      case "portalSessions":
+        return fetchClientPortalSessionsApi();
+      case "portalInbody":
+        return fetchClientPortalInBodyApi();
+      default:
+        return null;
+    }
+  }
+
+  function applySyncSourceData(source, data) {
+    switch (source) {
+      case "clients":
+        applyClientsData(data);
+        break;
+      case "sessions":
+        applySessionsData(data);
+        break;
+      case "inbody":
+        applyInBodyRecordsData(data);
+        break;
+      case "dashboard":
+        applyDashboardData(data);
+        break;
+      case "rescheduleRequests":
+        applyRescheduleRequestsData(data);
+        break;
+      case "workSchedule":
+        storeWorkScheduleData(data);
+        break;
+      case "portalProfile":
+        applyClientPortalProfileData(data);
+        break;
+      case "portalSessions":
+        applyClientPortalSessionsData(data);
+        break;
+      case "portalInbody":
+        applyClientPortalInBodyData(data);
+        break;
+      default:
+        break;
+    }
+  }
+
+  // Đồng bộ các nguồn cần thiết của màn hình hiện tại (polling / focus / route).
+  // Không bật isLoading, không xóa dữ liệu cũ khi lỗi.
+  async function refreshSyncSources(reason) {
+    const userObj = currentUserRef.current;
+    if (!userObj) return true;
+
+    const requestVersion = authVersionRef.current;
+    const requestToken = refreshGuardRef.current.next();
+    const sources = getSyncSources(userObj.role, activeRouteRef.current);
+    const detailClientId = selectedClientIdRef.current;
+
+    const tasks = sources.map(async (source) => {
+      if (source === "selectedClientDetail") {
+        if (
+          !detailClientId ||
+          detailInFlightRef.current.has(String(detailClientId))
+        ) {
+          return { source, skipped: true, ok: true };
+        }
+        const detailToken = detailGuardRef.current.next();
+        const releaseDetail = markDetailInFlight(detailClientId);
+        try {
+          const data = await fetchClientById(detailClientId);
+          return {
+            source,
+            ok: true,
+            data,
+            detailToken,
+            clientId: detailClientId,
+          };
+        } catch (error) {
+          return {
+            source,
+            ok: false,
+            error,
+            detailToken,
+            clientId: detailClientId,
+          };
+        } finally {
+          releaseDetail();
+        }
+      }
+
+      try {
+        const data = await fetchSyncSourceData(source);
+        return { source, ok: true, data };
+      } catch (error) {
+        return { source, ok: false, error };
+      }
+    });
+
+    const results = await Promise.all(tasks);
+
+    // Response cũ / phiên đăng nhập cũ -> bỏ qua hoàn toàn
+    if (
+      requestVersion !== authVersionRef.current ||
+      !refreshGuardRef.current.isLatest(requestToken)
+    ) {
+      return true;
+    }
+
+    let failed = false;
+    let authExpired = false;
+
+    results.forEach((result) => {
+      if (result.source === "selectedClientDetail") {
+        if (result.skipped) return;
+        if (result.ok) {
+          if (detailGuardRef.current.isLatest(result.detailToken)) {
+            applySelectedClientDetailData(result.data, result.clientId);
+          }
+        } else if (result.error && result.error.status === 401) {
+          authExpired = true;
+        } else {
+          failed = true;
+        }
+        return;
+      }
+
+      if (result.ok) {
+        applySyncSourceData(result.source, result.data);
+      } else if (result.error && result.error.status === 401) {
+        authExpired = true;
+      } else {
+        failed = true;
+      }
+    });
+
+    if (authExpired) return true;
+    if (failed) return false;
+
+    // Báo các thành phần phụ thuộc (khung giờ khả dụng) tải lại âm thầm
+    notifySyncSubscribers(reason);
+    return true;
+  }
+  refreshSyncSourcesRef.current = refreshSyncSources;
+
   // Tải lại riêng lịch làm việc (sau khi lưu giờ hoặc chặn/mở khung giờ)
   async function refreshWorkScheduleData() {
-    const data = await fetchWorkScheduleApi();
-    storeWorkScheduleData(data);
-    return data;
+    fullRefreshInFlightRef.current += 1;
+    try {
+      const data = await fetchWorkScheduleApi();
+      storeWorkScheduleData(data);
+      return data;
+    } finally {
+      fullRefreshInFlightRef.current = Math.max(
+        0,
+        fullRefreshInFlightRef.current - 1
+      );
+    }
   }
 
   // Tải dữ liệu theo vai trò:
   // - PT: toàn bộ dữ liệu quản trị
   // - CLIENT: chỉ 4 endpoint của khu vực học viên
   //   (tuyệt đối không gọi /clients, /dashboard, /inbody toàn hệ thống)
-  async function refreshAllData(userObj = currentUser) {
+  async function refreshAllData(userObj = currentUser, options = {}) {
     // Chưa đăng nhập -> không gọi API bảo vệ nào
     if (!userObj) {
       setIsLoading(false);
       return;
     }
 
+    const { silent = false } = options || {};
     const requestVersion = authVersionRef.current;
-    setIsLoading(true);
+    const requestToken = refreshGuardRef.current.next();
+    fullRefreshInFlightRef.current += 1;
+    if (!silent) setIsLoading(true);
 
     try {
       if (userObj.role === "CLIENT") {
@@ -428,17 +829,18 @@ export function AppProvider({ children }) {
           fetchRescheduleRequestsApi(),
         ]);
 
-        // Response của phiên đăng nhập cũ -> bỏ qua hoàn toàn
-        if (requestVersion !== authVersionRef.current) return;
+        // Response của phiên đăng nhập cũ / request cũ -> bỏ qua hoàn toàn
+        if (
+          requestVersion !== authVersionRef.current ||
+          !refreshGuardRef.current.isLatest(requestToken)
+        ) {
+          return;
+        }
 
-        setClientPortalProfile(profile || null);
-        setClientPortalSessions(
-          portalSessions && Array.isArray(portalSessions.sessions)
-            ? portalSessions.sessions.map(normalizeSession)
-            : []
-        );
-        setClientPortalInBody(Array.isArray(inbody) ? inbody : []);
-        setRescheduleRequests(Array.isArray(requests) ? requests : []);
+        applyClientPortalProfileData(profile);
+        applyClientPortalSessionsData(portalSessions);
+        applyClientPortalInBodyData(inbody);
+        applyRescheduleRequestsData(requests);
         setApiError("");
         return;
       }
@@ -460,75 +862,41 @@ export function AppProvider({ children }) {
         fetchWorkScheduleApi(),
       ]);
 
-      if (requestVersion !== authVersionRef.current) return;
+      if (
+        requestVersion !== authVersionRef.current ||
+        !refreshGuardRef.current.isLatest(requestToken)
+      ) {
+        return;
+      }
 
-      const normalizedClients = (clientList || []).map(normalizeClient);
-      const normalizedSessions = (sessionList || []).map(normalizeSession);
-
-      setClients(normalizedClients);
-      setSessions(normalizedSessions);
-      setInBodyRecords(recordList || []);
-      setDashboard(dashboardData || null);
-      setRescheduleRequests(Array.isArray(requestList) ? requestList : []);
+      applyClientsData(clientList);
+      applySessionsData(sessionList);
+      applyInBodyRecordsData(recordList);
+      applyDashboardData(dashboardData);
+      applyRescheduleRequestsData(requestList);
       storeWorkScheduleData(workScheduleData);
-
-      // Giữ học viên đang xem ở trang Tiến độ; nếu bị xóa thì chọn người đầu tiên
-      setSelectedProgressClientId((current) => {
-        if (
-          current &&
-          normalizedClients.some((c) => String(c.id) === String(current))
-        ) {
-          return current;
-        }
-        return normalizedClients[0] ? normalizedClients[0].id : null;
-      });
-
-      // Đồng bộ học viên đang mở chi tiết nhưng giữ lại lịch sử đã tải
-      setSelectedClientState((current) => {
-        if (!current) return current;
-        const fresh = normalizedClients.find(
-          (c) => String(c.id) === String(current.id)
-        );
-        if (!fresh) return null;
-        return {
-          ...fresh,
-          interactionLogs:
-            current.interactionLogs || fresh.interactionLogs || [],
-          sessions: current.sessions || fresh.sessions || [],
-          inBodyRecords: current.inBodyRecords || fresh.inBodyRecords || [],
-        };
-      });
-
-      // Đồng bộ học viên "cần theo dõi" đang mở ở Dashboard
-      setSelectedInactiveClient((current) => {
-        if (!current) return current;
-        return (
-          normalizedClients.find(
-            (c) => String(c.id) === String(current.id)
-          ) || null
-        );
-      });
-
-      // Đồng bộ buổi tập đang mở chi tiết
-      setSelectedSession((current) => {
-        if (!current) return current;
-        return (
-          normalizedSessions.find(
-            (s) => String(s.id) === String(current.id)
-          ) || current
-        );
-      });
-
       setApiError("");
     } catch (error) {
       // 401 đã được api.js xóa token + phát sự kiện về màn hình đăng nhập
       if (error && error.status === 401) return;
       // Backend tắt / Neon chưa thức -> hiện banner lỗi thân thiện
-      if (requestVersion === authVersionRef.current) {
+      if (
+        requestVersion === authVersionRef.current &&
+        refreshGuardRef.current.isLatest(requestToken) &&
+        !silent
+      ) {
         setApiError(toErrorMessage(error));
       }
     } finally {
-      if (requestVersion === authVersionRef.current) {
+      fullRefreshInFlightRef.current = Math.max(
+        0,
+        fullRefreshInFlightRef.current - 1
+      );
+      if (
+        !silent &&
+        requestVersion === authVersionRef.current &&
+        fullRefreshInFlightRef.current === 0
+      ) {
         setIsLoading(false);
       }
     }
@@ -590,34 +958,101 @@ export function AppProvider({ children }) {
       window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
   }, []);
 
-  // Tải chi tiết học viên (kèm sessions / inBodyRecords / interactionLogs)
-  async function loadClientDetail(clientId) {
-    try {
-      const detail = normalizeClient(await fetchClientById(clientId));
-      if (!detail) return null;
+  // Khi bắt đầu mutation, vô hiệu hóa các response polling/detail cũ đang bay
+  useEffect(() => {
+    return subscribeMutationActivity((count) => {
+      if (count > 0) {
+        refreshGuardRef.current.invalidate();
+        detailGuardRef.current.invalidate();
+      }
+    });
+  }, []);
 
-      setSelectedClientState((current) =>
-        current && String(current.id) === String(clientId)
-          ? detail
-          : current
-      );
-      setClients((previous) =>
-        previous.map((client) =>
-          String(client.id) === String(clientId)
-            ? { ...client, ...detail }
-            : client
-        )
-      );
+  // ----- SCHEDULER ĐỒNG BỘ THEO VAI TRÒ + MÀN HÌNH -----
+  // Một timer duy nhất, tự dừng khi ẩn tab / Zalo chạy nền, refresh ngay khi quay lại.
+  useEffect(() => {
+    if (!currentUser) {
+      if (schedulerRef.current) {
+        schedulerRef.current.stop();
+        schedulerRef.current = null;
+      }
+      return;
+    }
+
+    const scheduler = createSyncScheduler({
+      intervalMs: SYNC_CONFIG.pollingIntervalMs,
+      maxBackoffMs: SYNC_CONFIG.maxBackoffMs,
+      shouldRun: () =>
+        getActiveMutationCount() === 0 &&
+        fullRefreshInFlightRef.current === 0,
+      runSync: (reason) => refreshSyncSourcesRef.current(reason),
+    });
+
+    schedulerRef.current = scheduler;
+    const lifecycle = bindSyncLifecycle({
+      scheduler,
+      zaloEvents,
+      appEvents: EventName,
+    });
+
+    if (lifecycle.isActive()) {
+      scheduler.start();
+    } else {
+      scheduler.start();
+      scheduler.pause();
+    }
+
+    return () => {
+      lifecycle.cleanup();
+      scheduler.stop();
+      if (schedulerRef.current === scheduler) {
+        schedulerRef.current = null;
+      }
+    };
+  }, [currentUser]);
+
+  // Đổi màn hình -> tải ngay các nguồn của màn hình mới (trừ khi full refresh đang chạy)
+  useEffect(() => {
+    if (!currentUser) return;
+    if (fullRefreshInFlightRef.current > 0) return;
+    const scheduler = schedulerRef.current;
+    if (scheduler) scheduler.triggerNow("route");
+  }, [activeRoute]);
+
+  // Tải chi tiết học viên (kèm sessions / inBodyRecords / interactionLogs)
+  async function loadClientDetail(clientId, options = {}) {
+    const { silent = false } = options || {};
+    const requestVersion = authVersionRef.current;
+    const detailToken = detailGuardRef.current.next();
+    const releaseDetail = markDetailInFlight(clientId);
+
+    try {
+      const raw = await fetchClientById(clientId);
+      if (requestVersion !== authVersionRef.current) return null;
+      if (!detailGuardRef.current.isLatest(detailToken)) return null;
+
+      const detail = normalizeClient(raw);
+      if (!detail) return null;
+      applySelectedClientDetailData(raw, clientId);
       return detail;
     } catch (error) {
-      setApiError(toErrorMessage(error));
+      if (
+        !silent &&
+        requestVersion === authVersionRef.current &&
+        detailGuardRef.current.isLatest(detailToken)
+      ) {
+        setApiError(toErrorMessage(error));
+      }
       return null;
+    } finally {
+      releaseDetail();
     }
   }
 
   // Chọn học viên để mở chi tiết: set ngay dữ liệu cơ bản rồi tải lịch sử
   const setSelectedClient = (client) => {
     if (!client) {
+      detailGuardRef.current.invalidate();
       setSelectedClientState(null);
       return;
     }
@@ -1211,11 +1646,15 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Số học viên đang chờ PT trả lời Zalo
+  // Số học viên đang chờ PT trả lời Zalo.
+  // Ưu tiên danh sách clients (luôn được polling ở mọi màn hình PT) để badge
+  // dùng chung luôn đúng kể cả khi dashboard không phải nguồn đang poll.
   const unreadZaloCount =
-    dashboard && typeof dashboard.unreadZaloCount === "number"
-      ? dashboard.unreadZaloCount
-      : clients.filter((client) => client.hasUnreadZalo === true).length;
+    clients.length > 0
+      ? clients.filter((client) => client.hasUnreadZalo === true).length
+      : dashboard && typeof dashboard.unreadZaloCount === "number"
+        ? dashboard.unreadZaloCount
+        : 0;
 
   // Gom toàn bộ state + handler vào một object để chia sẻ qua Context
   const value = {
@@ -1232,6 +1671,8 @@ export function AppProvider({ children }) {
     isLoading,
     apiError,
     refreshAllData,
+    setActiveRoute,
+    subscribeDataSync,
 
     // Dữ liệu riêng của học viên + luồng duyệt đổi lịch
     rescheduleRequests,

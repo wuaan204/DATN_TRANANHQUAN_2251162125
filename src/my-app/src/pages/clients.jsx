@@ -19,6 +19,8 @@ import {
   SESSION_STATUS,
 } from "../utils/sessionStatus";
 import { getSlotTone } from "../utils/reschedule";
+import { isEqualData } from "../utils/dataEqual.mjs";
+import { useDataSyncSubscription } from "../utils/useDataSyncSubscription";
 
 // ============================================
 // Dữ liệu học viên nằm trong src/context/AppContext.jsx
@@ -120,6 +122,7 @@ function ReschedulePanel({ client, onClose }) {
     sessions,
     rescheduleClientSession,
     contactClientViaZalo,
+    subscribeDataSync,
   } = useAppContext();
 
   // Ngày đang chọn trong panel: "Hôm nay" hoặc "Ngày mai"
@@ -137,25 +140,36 @@ function ReschedulePanel({ client, onClose }) {
   const [slotError, setSlotError] = useState("");
   const [isSubmittingSlot, setIsSubmittingSlot] = useState(false);
   const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
+  const slotsRequestRef = useRef(0);
+  const slotsInFlightRef = useRef(false);
 
   useEffect(() => {
     let isActive = true;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
+
     async function loadSlots() {
       try {
         setIsLoadingSlots(true);
         setSlotError("");
         setSlots([]);
         const data = await fetchSlotAvailability(selectedRescheduleDay);
-        if (isActive) setSlots(Array.isArray(data) ? data : []);
+        if (isActive && slotsRequestRef.current === requestId) {
+          setSlots(Array.isArray(data) ? data : []);
+        }
       } catch (error) {
-        if (isActive) {
+        if (isActive && slotsRequestRef.current === requestId) {
           setSlots([]);
           setSlotError(
             error.message || "Không tải được lịch trống của PT."
           );
         }
       } finally {
-        if (isActive) setIsLoadingSlots(false);
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+          if (isActive) setIsLoadingSlots(false);
+        }
       }
     }
     loadSlots();
@@ -163,6 +177,32 @@ function ReschedulePanel({ client, onClose }) {
       isActive = false;
     };
   }, [selectedRescheduleDay, slotsRefreshKey]);
+
+  // Polling âm thầm khung giờ khi có chu kỳ đồng bộ (không loading, không xóa slot cũ)
+  useDataSyncSubscription(subscribeDataSync, () => {
+    if (isSubmittingSlot || slotsInFlightRef.current) return;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
+    const day = selectedRescheduleDay;
+    fetchSlotAvailability(day)
+      .then((data) => {
+        if (slotsRequestRef.current !== requestId) return;
+        const nextSlots = Array.isArray(data) ? data : [];
+        setSlots((previous) =>
+          isEqualData(previous, nextSlots) ? previous : nextSlots
+        );
+        setSlotError((previous) => (previous ? "" : previous));
+      })
+      .catch(() => {
+        // Lỗi khi refresh âm thầm: giữ nguyên danh sách đang hiển thị
+      })
+      .finally(() => {
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+        }
+      });
+  });
 
   // Buổi Sắp tới chưa bắt đầu hiện tại của học viên (nếu đã có lịch)
   const currentSession =

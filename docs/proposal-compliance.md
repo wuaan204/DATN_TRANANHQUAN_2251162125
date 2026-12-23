@@ -4,8 +4,8 @@
 **Sinh viên thực hiện:** Trần Anh Quân — Lớp 64HTTT3 — MSSV 2251162125
 **Đề cương đối chiếu:** bản cập nhật mô hình **2 vai trò** (PT và Học viên), mục 1.1–1.3
 **Vai trò trong hệ thống:** PT (quản trị) và Client (Học viên tự phục vụ), phân tách bằng RBAC
-**Mốc mã nguồn:** commit `1cf04b0` và cây làm việc ngày 20/12/2026
-**Phạm vi kiểm tra:** `src/backend/` (NestJS + Prisma), `src/my-app/` (React/ZaUI), `tests/`, `evidence/week-13/logs/`
+**Mốc mã nguồn:** commit `d017fee` + cây làm việc ngày 23/12/2026 (sau nâng cấp Polling + InBody)
+**Phạm vi kiểm tra:** `src/backend/` (NestJS + Prisma), `src/my-app/` (React/ZaUI), `tests/`, `evidence/final-audit/logs/`, `evidence/inbody-ui/`
 
 > Quy ước trạng thái:
 > **Đạt** — đã hiện thực và có bằng chứng trong mã nguồn/log.
@@ -19,12 +19,12 @@
 | Phân quyền 2 vai trò (PT & Học viên) | 5 | 0 | 0 | JWT + RBAC + cách ly dữ liệu |
 | 6 tính năng lõi của PT | 6 | 0 | 0 | Đúng mục 1.2 của đề cương |
 | 4 tính năng Cổng Học viên | 3 | 1 | 0 | Zalo OA mô phỏng 1 chiều |
-| Đồng bộ lịch làm việc PT ↔ Học viên | 2 | 1 | 0 | Không dùng WebSocket/push |
+| Đồng bộ lịch làm việc PT ↔ Học viên | 3 | 0 | 0 | Polling 2s + Refresh on Focus/Visibility; không WebSocket/SSE/push |
 | Zalo OA | 0 | 1 | 1 | Tích hợp chính thức nằm ngoài phạm vi |
 | Nội dung ngoài phạm vi | 0 | 0 | 8 | Đề cương đã loại trừ |
-| **Tổng** | **16** | **3** | **9** | Không có mục nào trong phạm vi cam kết ở trạng thái `Chưa` |
+| **Tổng** | **17** | **2** | **9** | Không có mục nào trong phạm vi cam kết ở trạng thái `Chưa` |
 
-Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Học viên** (1 mục điều chỉnh cách làm là Zalo OA mô phỏng), **5/5 nhóm phân quyền 2 vai trò** và **2/2 nhóm đồng bộ lịch làm việc** đã có bằng chứng trong mã nguồn.
+Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Học viên** (1 mục điều chỉnh cách làm là Zalo OA mô phỏng), **5/5 nhóm phân quyền 2 vai trò** và **3/3 nhóm đồng bộ lịch làm việc** đã có bằng chứng trong mã nguồn.
 
 ## 2. Bảng đối chiếu chi tiết
 
@@ -37,17 +37,17 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 | A-05 | 1.1 | Giao diện rẽ nhánh sau đăng nhập: PT vào khu quản trị, Học viên vào Cổng Học viên 4 tab | `RootShell` chọn `AppShell` hoặc `ClientPortalShell`; CLIENT chỉ gọi các API `/client-portal/*` và `/reschedule-requests` | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/layout.jsx`, `pages/login.jsx` |
 | B-01 | 1.2.1 | Quản lý khách hàng: thêm, xem, sửa, lưu trữ mềm; gia hạn gói; trạng thái Đang tập/Tạm nghỉ/Hết hạn; giữ lịch sử | Đủ CRUD + `renew` + `remove` xóa mềm; trạng thái lưu trên `Client.status`; lịch sử buổi tập/InBody/ghi chú còn nguyên | Đạt | `src/backend/src/clients/clients.service.ts`, `clients.controller.ts`, `src/my-app/src/pages/clients.jsx` |
 | B-02 | 1.2.2 | Lịch làm việc T2–CN trên 7 khung giờ; chặn ngày/giờ kèm lý do; xếp, đổi, hủy, vắng; hoàn thành trong transaction; duyệt yêu cầu sau khi kiểm tra lại khung giờ | `WorkSchedule` 7 dòng + `BlockedSlot` unique theo ngày/giờ; `SessionsService.complete()` chạy trong `$transaction`, trừ đúng 1 buổi, đồng bộ `progressText`; `approve()` kiểm tra lại bằng `assertSlotBookable` | Đạt | `work-schedule/work-schedule.service.ts`, `sessions/sessions.service.ts`, `reschedule-requests/reschedule-requests.service.ts`, `components/work-schedule-panel.jsx`, `pages/workouts.jsx` |
-| B-03 | 1.2.3 | Nhập, sửa, xóa InBody (cân nặng, mỡ, cơ, BMI); tự tính chênh lệch so với lần đo trước | Đủ CRUD InBody; giao diện tính delta so với bản ghi kế trước và hiển thị xu hướng | Đạt | `src/backend/src/inbody/inbody.service.ts`, `inbody.controller.ts`, `src/my-app/src/pages/progress.jsx` |
+| B-03 | 1.2.3 | Nhập, sửa, xóa InBody (cân nặng, mỡ, cơ, BMI); tự tính chênh lệch so với lần đo trước | Đủ CRUD InBody; component dùng chung `InBodyAnalytics` hiển thị 4 thẻ chỉ số + biểu đồ đường tương tác, bộ lọc 1/3/6 tháng/tất cả, delta so với lần trước và trong giai đoạn; đơn vị kg/%/điểm %/kg/m²; dữ liệu thiếu hiển thị `--`, không tự chuyển thành 0 | Đạt | `src/backend/src/inbody/inbody.service.ts`, `inbody.controller.ts`, `src/my-app/src/pages/progress.jsx`, `src/my-app/src/components/inbody/InBodyAnalytics.jsx`, `src/my-app/src/utils/inbodyAnalytics.mjs` |
 | B-04 | 1.2.4 | Lịch sử tương tác, việc cần làm tiếp theo, đánh dấu đã xử lý, trạng thái tin Zalo | `InteractionLog` có `content`, `nextAction`, `isActionDone`; API tạo, xem, bật/tắt trạng thái; giao diện hiển thị timeline và cờ Zalo | Đạt | `src/backend/src/interactions/interactions.service.ts`, `interactions.controller.ts`, `src/my-app/src/pages/clients.jsx` |
 | B-05 | 1.2.5 | Cảnh báo khách không tập/không tương tác từ 7 ngày, không dùng AI | `calcInactiveDays()` tính theo `lastInteractionAt`; `DashboardService` lọc `inactiveDays >= 7`, chỉ lấy khách `Đang tập`, sắp xếp lâu nhất trước | Đạt | `src/backend/src/common/inactive-days.ts`, `dashboard/dashboard.service.ts`, `src/my-app/src/pages/dashboard.jsx` |
 | B-06 | 1.2.6 | Dashboard tổng hợp một lần gọi API | `getSummary()` gom 8 truy vấn bằng `Promise.all`, trả tổng khách, đang tập, buổi trong tuần, InBody, chờ Zalo, buổi hôm nay, yêu cầu chờ duyệt, danh sách vắng | Đạt | `src/backend/src/dashboard/dashboard.service.ts`, `dashboard.controller.ts`, `src/my-app/src/pages/dashboard.jsx` |
 | C-01 | 1.3.1 | Học viên xem hồ sơ, mục tiêu, trạng thái, số buổi còn lại; không thấy ghi chú nội bộ | `getProfile()` dùng `select` không có `note`, trả `remainingSessions`; giao diện Hồ sơ hiển thị tiến độ gói | Đạt | `src/backend/src/client-portal/client-portal.service.ts`, `src/my-app/src/pages/client/profile.jsx` |
 | C-02 | 1.3.2 | Học viên xem lịch tập, khung trống thật, khung bị chặn; khung đã đặt chỉ hiện “Đã có lịch”; gửi và theo dõi yêu cầu đổi lịch | `getSessions()` lọc theo `clientId`; Availability Engine dùng chung; `sessions.jsx` tải lại khung giờ khi đổi ngày; trạng thái PENDING/APPROVED/REJECTED kèm `ptNote` | Đạt | `client-portal.service.ts`, `reschedule-requests.service.ts`, `src/my-app/src/pages/client/sessions.jsx` |
-| C-03 | 1.3.3 | Học viên xem lịch sử InBody và chênh lệch, chỉ đọc | `getInbody()` chỉ trả bản ghi của `clientId` trong JWT; trang InBody không có nút sửa/xóa | Đạt | `client-portal.service.ts`, `src/my-app/src/pages/client/inbody.jsx` |
+| C-03 | 1.3.3 | Học viên xem lịch sử InBody và chênh lệch, chỉ đọc | `getInbody()` chỉ trả bản ghi của `clientId` trong JWT; trang InBody dùng chung `InBodyAnalytics` (4 thẻ 2x2 mobile, biểu đồ tương tác, bộ lọc thời gian, lịch sử dưới biểu đồ), không có nút sửa/xóa | Đạt | `client-portal.service.ts`, `src/my-app/src/pages/client/inbody.jsx`, `src/my-app/src/components/inbody/InBodyAnalytics.jsx` |
 | C-04 | 1.3.4 | Gửi nhanh nội dung tới PT qua Zalo OA; CRM bật cờ chưa đọc, lưu tin cuối, tạo lịch sử tương tác, hiện trạng thái chờ/đã tiếp nhận | Luồng **mô phỏng 1 chiều** đã chạy: `POST /api/client-portal/zalo-message` ghi `Client.hasUnreadZalo`, `lastZaloMessage`, `lastZaloTime`, `lastInteractionAt` và tạo `InteractionLog`; không gửi qua hạ tầng Zalo | Điều chỉnh | `src/backend/src/client-portal/client-portal.service.ts`, `client-portal.controller.ts`, `src/my-app/src/components/client/zalo-message-panel.jsx` |
 | D-01 | 1.2.2 + 1.3.2 | PT và Học viên thấy cùng một lịch làm việc, cùng thứ tự ưu tiên khung giờ | Một `buildSlotAvailability()` dùng chung cho GET availability, PT tạo/đổi lịch, CLIENT tạo yêu cầu và PT duyệt; thứ tự: nghỉ → ngoài giờ → chặn → đã đặt → trống | Đạt | `src/backend/src/sessions/slot-availability.ts`, `sessions.service.ts`, `reschedule-requests.service.ts` |
-| D-02 | 1.2.2 + 1.3.2 | Thay đổi lịch làm việc/chặn giờ của PT được phản ánh ngay trên Cổng Học viên | Sau mỗi lần lưu lịch hoặc chặn giờ, frontend gọi lại work-schedule và cache khung giờ; trang Học viên tải lại availability mỗi khi đổi ngày; backend kiểm tra lại khi ghi nên không thể đặt vào khung vừa chặn | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/work-schedule-panel.jsx`, `pages/client/sessions.jsx` |
-| D-03 | 1.3.2 (diễn giải “real-time”) | Đẩy thay đổi tức thời tới thiết bị đang mở (WebSocket/SSE/push) | Không dùng WebSocket/SSE/push và **chưa triển khai Polling** (không có `setInterval`/polling trong `src/`); dữ liệu đồng bộ theo từng request và tải lại khi đổi ngày/thao tác. Hai thiết bị mở cùng lúc có thể thấy dữ liệu cũ cho tới lần tải kế tiếp, nhưng backend vẫn chặn trùng khi ghi | Điều chỉnh | `src/backend/src/sessions/slot-availability.ts` (kiểm tra khi ghi), `src/my-app/src/pages/client/sessions.jsx` (tải lại theo ngày) |
+| D-02 | 1.2.2 + 1.3.2 | Thay đổi lịch làm việc/chặn giờ của PT được phản ánh ngay trên Cổng Học viên | Sau mỗi lần lưu lịch hoặc chặn giờ, frontend gọi lại work-schedule và làm mới khung giờ; scheduler polling theo màn hình cũng phát tín hiệu refresh âm thầm cho panel/bảng ca trống đang mở; backend kiểm tra lại khi ghi nên không thể đặt vào khung vừa chặn | Đạt | `src/my-app/src/context/AppContext.jsx`, `components/work-schedule-panel.jsx`, `pages/client/sessions.jsx`, `src/my-app/src/utils/syncScheduler.mjs` |
+| D-03 | 1.3.2 (diễn giải “real-time”) | Cập nhật thay đổi gần thời gian thực tới thiết bị đang mở (WebSocket/SSE/push hoặc Polling được chấp thuận) | Đã triển khai **Polling 2.000 ms** cấu hình tập trung (`syncScheduler.mjs`) kết hợp **Refresh on Focus/Visibility/Zalo resume**, polling theo vai trò + màn hình đang hoạt động (ví dụ PT `/`: clients+dashboard+sessions; CLIENT `/client/inbody`: profile+inbody), tạm dừng khi tab ẩn/app nền, gộp trigger trùng, chống response cũ ghi đè, phối hợp mutation, backoff 2s→4s→8s→16s→30s. Không dùng WebSocket/SSE/push; backend vẫn chặn trùng khi ghi | Đạt | `src/my-app/src/utils/syncScheduler.mjs`, `src/my-app/src/context/AppContext.jsx`, `src/backend/src/sessions/slot-availability.ts` |
 | E-01 | 1.3.4 | Luồng Zalo OA một chiều để minh hoạ | Đã mô phỏng đúng một chiều Học viên → CRM của PT; không có hội thoại hai chiều, không có socket, không gửi tin thật | Điều chỉnh | `client-portal.service.ts` (`sendZaloMessage`), `zalo-message-panel.jsx` |
 | E-02 | 1.3.4 + mục 2 | Tích hợp Zalo OA chính thức: đăng ký OA doanh nghiệp, webhook xác thực, gửi tin qua OA/ZNS | Không thực hiện vì cần pháp nhân/doanh nghiệp và xác thực OA; endpoint `/clients/:id/zalo-webhook` chỉ là giả lập nội bộ, không đăng ký với Zalo | Chưa | `src/backend/src/clients/clients.controller.ts` (route mô phỏng), `docs/proposal.md` mục 2 |
 | F-01 | Mục 2 | Thanh toán, hóa đơn | Không hiện thực — ngoài phạm vi đề cương | Chưa | `docs/proposal.md` mục 2 |
@@ -59,7 +59,7 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 | F-07 | Mục 2 | Nhiều PT/multi-tenant | Không hiện thực; `WorkSchedule` là cấu hình toàn cục cho một PT | Chưa | `src/backend/prisma/schema.prisma`, `work-schedule.service.ts` |
 | F-08 | 1.1 (mở rộng) | Học viên tự đổi mật khẩu sau khi nhận tài khoản | Không hiện thực; tài khoản học viên mới do PT cấp với mật khẩu ngẫu nhiên hiển thị một lần, chưa có màn hình tự đổi mật khẩu; tài khoản seed/demo dùng `123456` | Chưa | `auth.service.ts`, `clients.service.ts`, `common/password.ts` |
 
-## 3. Giải thích các mục `Điều chỉnh`
+## 3. Giải thích các mục `Điều chỉnh` và phạm vi đồng bộ
 
 ### 3.1. Zalo OA mô phỏng một chiều (C-04, E-01)
 
@@ -80,15 +80,18 @@ Trong phạm vi cam kết: **6/6 tính năng PT**, **4/4 tính năng Cổng Họ
 
 Vì vậy đồ án **không tuyên bố** đã tích hợp Zalo OA thật. Hệ thống chỉ chứng minh luồng nghiệp vụ: tin nhắn của Học viên đi vào CRM, bật cờ chưa đọc, sinh việc cần làm cho PT và hiển thị trạng thái tiếp nhận. Khi bảo vệ, hạn chế này được nêu rõ (E-02 = `Chưa`, ngoài phạm vi).
 
-### 3.2. Đồng bộ lịch làm việc “real-time” (D-03)
+### 3.2. Cơ chế đồng bộ dữ liệu (D-03)
 
-Hệ thống **không dùng WebSocket/SSE** nên không đẩy thay đổi tới một tab đang mở ngay lập tức. Cách đồng bộ hiện tại:
+Hệ thống **không dùng WebSocket/SSE/push** nhưng đã triển khai **Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume** theo yêu cầu thực tế của giảng viên hướng dẫn:
 
-- PT lưu lịch làm việc/chặn giờ → frontend gọi lại `/api/work-schedule` và làm mới cache khung giờ.
-- Học viên tải lại khung giờ mỗi khi đổi ngày hoặc mở lại màn hình xin đổi lịch.
+- Scheduler tập trung tại `src/my-app/src/utils/syncScheduler.mjs`: chu kỳ mặc định 2.000 ms, một timer duy nhất, chỉ một chu kỳ đồng bộ tại một thời điểm, chống trigger trùng và chạy lại nếu có focus đến muộn.
+- Nguồn dữ liệu chọn theo vai trò + route (`getSyncSources`): PT `/` gồm clients + dashboard + sessions; PT `/workouts` gồm clients + sessions + requests + work-schedule; CLIENT `/client/inbody` gồm portalProfile + portalInbody… Không gọi toàn bộ `refreshAllData()` mỗi chu kỳ.
+- Tạm dừng khi tab ẩn hoặc Zalo `AppPaused`; refresh ngay khi tab visible/focus/Zalo `AppResumed`; gọi lại sau khi request cũ kết thúc để không mất trigger; lỗi mạng -> backoff 2s → 4s → 8s → 16s → 30s, thành công reset 2s.
+- Chống race condition bằng sequence guard (`createLatestRequestGuard`), `authVersionRef`, theo dõi mutation đang chạy; không bật `isLoading` toàn cục và chỉ `setState` khi dữ liệu thực sự thay đổi.
+- PT lưu lịch làm việc/chặn giờ → frontend gọi lại `/api/work-schedule` và phát tín hiệu refresh âm thầm cho các panel/bảng ca trống đang mở; scheduler cũng tự cập nhật khung giờ.
 - Mọi thao tác ghi (tạo buổi, đổi lịch, gửi yêu cầu, duyệt yêu cầu) đều gọi `assertSlotBookable()` trên server, nên dữ liệu cũ trên giao diện không thể tạo ra đặt trùng.
 
-Đây là đồng bộ theo thời điểm truy vấn (request-time consistency), phù hợp MVP một PT và không cần hạ tầng socket. Nếu hai thiết bị mở cùng lúc, giao diện có thể còn dữ liệu cũ đến lần tải kế tiếp; đây là hạn chế đã biết, không phải cam kết real-time push của đề cương.
+Đây không phải push tức thời tuyệt đối: độ trễ xấp xỉ một chu kỳ polling + thời gian phản hồi API, dữ liệu tạm dừng cập nhật khi app nền. Tuy nhiên đáp ứng kịch bản hai phiên PT/học viên tự cập nhật mà không cần F5; không cần thay đổi backend/API/schema.
 
 ## 4. Các mục `Chưa`
 
@@ -101,12 +104,14 @@ Tất cả mục `Chưa` đều **nằm ngoài phạm vi** đã ghi trong đề 
 
 | Nội dung | Lệnh / tệp | Kết quả thực tế |
 |---|---|---|
-| Test tự động (HEAD `1cf04b0`) | `node --test --test-concurrency=1 --test-reporter=tap <28 tệp>` trên PostgreSQL 19 test cô lập local | **316/316 đạt (100%), 0 lỗi, 0 bỏ qua; 234/234 integration đạt** — log `evidence/week-13/logs/test-run.log` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt; lần chạy đầu 314/316) |
-| Build backend | `cd src/backend && npm run build` | **passed**, 13.459 ms, log `evidence/week-13/logs/backend-build.log` |
-| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | **passed**, 14.617 ms, 543 module, JS 538,31 kB, CSS 155,79 kB, log `evidence/week-13/logs/frontend-build.log` |
-| Bảng số G2 | `python scripts/reproduce_results.py` | sinh `experiments/results/metrics_summary.csv` và `.md` từ log `evidence/week-13/logs/` |
+| Test tự động final audit 23/12/2026 (working tree) | `node --test --test-concurrency=1 --test-reporter=tap <30 tệp>` trên PostgreSQL 19 local cô lập `127.0.0.1:55433` | **333/333 đạt (100%), 0 lỗi, 0 bỏ qua; 234/234 integration đạt; 99 unit tests đạt** — log `evidence/final-audit/logs/test-run.log`; gồm 8 ca scheduler/lifecycle/cleanup (`auto-sync.test.cjs`) và 9 ca phân tích InBody (`inbody-analytics.test.cjs`) |
+| Test lịch sử tuần 13 (HEAD `1cf04b0`) | `node --test --test-concurrency=1 --test-reporter=tap <28 tệp>` | **316/316 đạt (100%)** — log `evidence/week-13/logs/test-run.log` (giữ nguyên minh chứng lịch sử) |
+| Build backend | `cd src/backend && npm run build` | **passed**, 15.029 ms, log `evidence/final-audit/logs/backend-build.log` |
+| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | **passed**, 15.618 ms, 548 module, JS 559,55 kB, CSS 157,79 kB, log `evidence/final-audit/logs/frontend-build.log` |
+| Bảng số G2 | `python scripts/reproduce_results.py` | sinh `experiments/results/metrics_summary.csv` và `.md` từ log `evidence/final-audit/logs/` (ưu tiên final-audit; fallback tuần 13/tuần 11) |
 | Báo cáo tuần | `python scripts/validate_submission.py --reports` | 0 lỗi schema; W04-S01 có minh chứng E-W04-001, E-W04-002; báo cáo tuần 13 hợp lệ cấu trúc |
 | Hợp đồng API | `tests/integration/schema-api-contract.test.cjs` | 33/33 endpoint bắt buộc, 8/8 model Prisma |
+| Ảnh minh họa InBody | `python`/Chrome headless + backend local | 10 ảnh `evidence/inbody-ui/*` khai báo E-W13-055..064; chỉ là minh họa giao diện, không phải UAT/thiết bị thật |
 
 Nội dung test tự động đã bao phủ:
 
@@ -116,18 +121,20 @@ Nội dung test tự động đã bao phủ:
 - RBAC `PT`/`CLIENT`, `clientId` lấy từ JWT, 404 khi xin đổi lịch buổi của người khác, không trả ghi chú nội bộ.
 - Ngưỡng cảnh báo vắng `>= 7 ngày`, lịch làm việc đúng 7 thứ, chống chặn trùng ngày + giờ.
 - Schema Prisma, hợp đồng 33 endpoint và 7 khung giờ backend/frontend khớp nhau.
+- Scheduler polling: chu kỳ 2.000 ms, chọn nguồn theo vai trò/màn hình, không chạy chồng request, gộp trigger, focus đến muộn không bị mất, backoff tăng dần/reset, tạm nhường khi mutation, ẩn tab/Zalo pause dừng, visible/resume refresh, cleanup listener/timer.
+- InBody: giá trị 0 hợp lệ vs dữ liệu thiếu, format kg/%/điểm %/kg/m², lọc tháng lịch (cuối tháng/năm nhuận), tọa độ trục X theo timestamp thực tế, 0/1/trùng điểm, không NaN/0 giả.
 
 ## 6. Hạn chế đã biết
 
-1. Hai ca kiểm tra tĩnh frontend cũ (`#305` phase5-frontend.test.cjs:91, `#309` phase6b-frontend.test.cjs:42) đã được đồng bộ theo refactor UI tách `PackageSummaryCard` và câu chữ BMI/chiều cao tương đương (có phê duyệt); chạy lại đạt 316/316, không bỏ qua test.
+1. Hai ca kiểm tra tĩnh frontend cũ (`#305` phase5-frontend.test.cjs:91, `#309` phase6b-frontend.test.cjs:42) đã được đồng bộ theo refactor UI tách `PackageSummaryCard` và câu chữ BMI/chiều cao tương đương (có phê duyệt); chạy lại đạt 316/316, không bỏ qua test. Final audit 23/12/2026 đạt 333/333 và không sửa thêm test hiện có.
 2. JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage` của Zalo.
 3. Font Quicksand tải từ Google Fonts; có fallback nhưng phụ thuộc mạng khi demo.
-4. Bundle frontend còn cảnh báo >500 kB (538,31 kB tuần 13), chưa code-split.
-5. Test integration chạy trên PostgreSQL test riêng có migration (tuần 13 dùng cluster local tạm 127.0.0.1:55432) và HTTP NestJS thật; frontend vẫn chưa có test component, chỉ có kiểm tra tĩnh; kiểm thử E2E trên Zalo Simulator/thiết bị thật vẫn là minh chứng thủ công. Cấu hình `src/backend/.env.test` hiện trỏ Neon riêng chưa được xác nhận là DB test cô lập — không tự động dùng.
-6. Chưa kiểm thử trên điện thoại Android thật; mới kiểm thử Zalo Dev Simulator và iframe 375/390/440px.
+4. Bundle frontend còn cảnh báo >500 kB (final audit 23/12/2026: 559,55 kB, 548 module), chưa code-split.
+5. Test integration chạy trên PostgreSQL test riêng có migration (tuần 13 dùng cluster local tạm 127.0.0.1:55432; final audit 23/12/2026 dùng cluster local 127.0.0.1:55433) và HTTP NestJS thật; frontend vẫn chưa có test component render, chỉ có kiểm tra tĩnh + test hành vi thuần cho scheduler/InBody; kiểm thử E2E trên Zalo Simulator/thiết bị thật vẫn là minh chứng thủ công. Cấu hình `src/backend/.env.test` hiện trỏ Neon riêng chưa được xác nhận là DB test cô lập — không tự động dùng.
+6. Chưa kiểm thử trên điện thoại Android/Zalo thật; mới kiểm thử Zalo Dev Simulator, iframe 375/390/440px và Chrome headless desktop/mobile cho ảnh InBody; chưa có UAT độc lập.
 7. `WorkSchedule` là cấu hình toàn cục cho một PT; nếu mở rộng nhiều PT phải thêm khóa ngoại `ptId`.
 8. Zalo OA chỉ mô phỏng một chiều; không có hội thoại hai chiều, không gửi tin thật.
-9. Không có WebSocket/SSE/push và chưa triển khai Polling; dữ liệu đồng bộ theo request và lần tải/thao tác.
+9. Không có WebSocket/SSE/push; đã triển khai Polling 2.000 ms + Refresh on Focus/Visibility/Zalo resume (tạm dừng khi nền, backoff, chống race/response cũ). Đây không phải push tức thời tuyệt đối; độ trễ xấp xỉ một chu kỳ + phản hồi API.
 10. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công, trực tiếp trên cả hai vai trò PT/Học viên, phạm vi MVP và các Use Case chính; **chưa có PT/học viên thực tế tham gia đánh giá độc lập (chưa có UAT độc lập)** và chưa có kết quả từng ca/ngày kiểm thử được xác nhận (checklist 8 UC đang chờ sinh viên điền). 26 ảnh chụp 19/12/2026 chỉ minh họa giao diện quyển đồ án, không phải minh chứng UAT. Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (manifest tuần 13 E-W13-041 `type: demo_video`; 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); bản `defense/demo_video.mp4` được ignore và giữ local.
 
 ## 7. Xác nhận của sinh viên

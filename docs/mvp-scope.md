@@ -19,7 +19,7 @@ Xây dựng **Zalo Mini App** giúp một Personal Trainer (PT) quản lý học
 |---|---|---|---|---|
 | F1 | **Client CRUD** | Thêm, xem, sửa, lưu trữ (xóa mềm) học viên; hồ sơ gồm tên, SĐT, mục tiêu, gói tập, trạng thái, ghi chú | Tạo mới thành công; SĐT trùng trả 409; sửa đồng bộ tài khoản đăng nhập; lưu trữ ẩn khỏi danh sách nhưng giữ lịch sử | `src/backend/src/clients/`, `src/my-app/src/pages/clients.jsx` |
 | F2 | **Workouts / Sessions** | Xếp buổi tập theo 7 khung giờ chuẩn; đổi lịch; hủy/vắng; hoàn thành buổi và trừ gói | Không cho trùng khung giờ (409); hoàn thành trong transaction; `progressText` đúng `Buổi X/Y` | `src/backend/src/sessions/`, `src/my-app/src/pages/workouts.jsx` |
-| F3 | **InBody** | Nhập và xem lịch sử cân nặng, mỡ cơ thể, khối cơ, BMI; hiển thị chênh lệch so với lần trước | Tạo/sửa/xóa bản ghi; validate chỉ số; học viên chỉ đọc dữ liệu của mình | `src/backend/src/inbody/`, `src/my-app/src/pages/progress.jsx` |
+| F3 | **InBody** | Nhập và xem lịch sử cân nặng, mỡ cơ thể, khối cơ, BMI; 4 thẻ chỉ số + biểu đồ đường tương tác, lọc 1/3/6 tháng/tất cả, tooltip và lịch sử dưới biểu đồ (dùng chung PT/học viên) | Tạo/sửa/xóa bản ghi; validate chỉ số; học viên chỉ đọc dữ liệu của mình; dữ liệu thiếu hiển thị `--`, không tạo 0/NaN/điểm giả | `src/backend/src/inbody/`, `src/my-app/src/pages/progress.jsx`, `src/my-app/src/pages/client/inbody.jsx`, `src/my-app/src/components/inbody/InBodyAnalytics.jsx`, `src/my-app/src/utils/inbodyAnalytics.mjs` |
 | F4 | **Interactions** | Ghi chú tương tác, việc cần làm tiếp theo, đánh dấu đã xử lý; lịch sử theo học viên | Thêm/sửa trạng thái/xóa ghi chú; ghi chú mới nhất lên đầu | `src/backend/src/interactions/`, `src/my-app/src/pages/clients.jsx` |
 | F5 | **Dashboard** | Một lần gọi trả về: tổng học viên, đang tập, buổi trong tuần, số bản ghi InBody, khách chờ Zalo, buổi hôm nay, yêu cầu đổi lịch chờ duyệt | Số liệu khớp CSDL; buổi hôm nay có tên/SĐT; có banner yêu cầu chờ | `src/backend/src/dashboard/`, `src/my-app/src/pages/dashboard.jsx` |
 | F6 | **Cảnh báo vắng ≥ 7 ngày** | Tính `inactiveDays` động từ `lastInteractionAt`; đưa khách vắng ≥ 7 ngày lên dashboard, sắp xếp lâu nhất trước | Khách 7 ngày xuất hiện; khách 6 ngày không xuất hiện; danh sách giảm dần theo số ngày | `src/backend/src/common/inactive-days.ts`, `dashboard.service.ts` |
@@ -51,6 +51,7 @@ Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT du
 - Luồng học viên xin đổi lịch → PT duyệt/từ chối (`RescheduleRequest`).
 - Lịch làm việc thực tế của PT theo 7 thứ + chặn ngày/khung giờ + Availability Engine dùng chung.
 - Mô phỏng Zalo OA một chiều (gửi tin vào CRM, đánh dấu đã tiếp nhận).
+- Tự động đồng bộ dữ liệu giữa các phiên PT/học viên bằng Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume theo vai trò/màn hình (không dùng WebSocket/SSE/push; tạm dừng khi app nền).
 - Dữ liệu demo: 5 học viên gốc, seed 500 học viên để kiểm tra tải.
 
 ## 5. Ngoài phạm vi (không làm trong 10 tuần triển khai, tuần 3–12)

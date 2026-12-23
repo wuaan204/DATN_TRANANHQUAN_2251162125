@@ -1,0 +1,28 @@
+Environment evidence - PT Manager CRM - Final audit after polling + InBody upgrade
+Generated: 2026-12-23T17:10:43+07:00
+Commit HEAD: d017feef4c2bb96ec48ac4b43ad7577e475866e1 (working tree includes uncommitted changes from approved polling, client UI/UX and InBody upgrade tasks)
+Branch: main
+Node.js: v24.22.1
+npm: 11.19.1
+OS: Microsoft Windows 11 Pro 10.0.22621 64-bit
+Database test: PostgreSQL 19 local temporary cluster, 127.0.0.1:55433, database pt_manager_test (local-only cluster; production/audit/.env.test Neon databases NOT used)
+Migrations applied on test DB: 20261217000000_baseline_schema, 20261217000100_phase1b_additive, 20261217000200_phase1d_constraints
+Build backend: npm run build (nest build) -> exit 0, 15029 ms
+Build frontend: npm run build (vite build .) -> exit 0, 15618 ms, 548 modules, JS 559.55 kB, CSS 157.79 kB
+Test command: node --test --test-concurrency=1 --test-reporter=tap <30 test files>
+Test result: 333 tests, 333 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=31777.4081; wall=31.878s; exit=0
+Test composition: 13 unit test files (99 tests) + 17 integration test files (234 tests); new tests since week 13: auto-sync scheduler/lifecycle (8) and inbody-analytics (9).
+
+Historical evidence preserved:
+- evidence/week-13/logs/test-run.log (316/316, working tree 20/12/2026) remains unchanged.
+- evidence/week-13/results/metrics_summary-316.md/.csv are historical copies of the week-13 metrics before final-audit regeneration.
+
+Validation scripts:
+- python scripts/validate_submission.py -> OK (0 schema errors)
+- python scripts/validate_g2.py -> 6/6 automated checks PASS (G2-5 media present from historical demo + screenshots; does not imply real-device/UAT)
+
+UI verification (manual/headless Chrome, not a real Zalo device / not UAT):
+- Local backend + built frontend served on localhost:3000 with isolated test DB and seed data.
+- Captured evidence/inbody-ui/pt-desktop.png, pt-mobile.png, client-desktop.png, client-mobile.png, client-bodyfat.png, client-empty-range.png, client-tooltip.png, client-empty-state.png, client-one-record.png, client-after-polling.png.
+- Verified metric switch (weight -> body fat), range filter empty state, tooltip, single point rendering, empty state, and polling update without F5 (PT API add/delete InBody reflected in client UI within polling cycle).
+- No real-device Zalo Mini App test or independent UAT result was produced.

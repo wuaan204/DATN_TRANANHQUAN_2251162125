@@ -40,8 +40,8 @@
 | Cấu trúc repo + schema `project.yaml` | `python scripts/validate_submission.py --structure` | Có trong CI |
 | Schema báo cáo, manifest, ai-log | `python scripts/validate_submission.py --reports` | Có trong CI |
 | Build backend | `cd src/backend && npm run build` | Đã chạy, 0 lỗi (theo feature_list) |
-| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | Đã chạy tuần 13: thành công, 543 module, JS 538,31 kB (`evidence/week-13/logs/frontend-build.log`) |
-| Unit/integration test | `node --test --test-concurrency=1 --test-reporter=tap <28 tệp>` | Có 28 tệp/316 ca; tuần 13 trên HEAD `1cf04b0` sau đồng bộ 2 test tĩnh frontend (được duyệt): 316/316 đạt, 234/234 integration đạt; `tests/e2e` vẫn thủ công |
+| Build frontend | `cd src/my-app && npm run build` (`vite build .`) | Final audit 23/12/2026: thành công, 548 module, JS 559,55 kB, CSS 157,79 kB (`evidence/final-audit/logs/frontend-build.log`); tuần 13 lịch sử: 543 module, JS 538,31 kB |
+| Unit/integration test | `node --test --test-concurrency=1 --test-reporter=tap <30 tệp>` | Có 30 tệp/333 ca; final audit 23/12/2026: 333/333 đạt (99 unit + 234 integration), 0 lỗi, 0 bỏ qua trên PostgreSQL 19 local cô lập (`evidence/final-audit/logs/test-run.log`); tuần 13 lịch sử: 28 tệp/316 ca (`evidence/week-13/logs/test-run.log`); `tests/e2e` vẫn thủ công |
 
 ## 5. Test case thủ công
 
@@ -103,6 +103,12 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-I04 | PT | Xóa bản ghi | Danh sách giảm, có xác nhận trước khi xóa |
 | TC-I05 | PT | Nhập `bodyFat = 150` | 400, không lưu |
 | TC-I06 | Học viên | Xem InBody của mình | Chỉ đọc, không có nút sửa/xóa |
+| TC-I07 | PT/Học viên | Mở tab InBody có nhiều lần đo | 4 thẻ chỉ số (giá trị mới nhất + chênh lệch lần trước), biểu đồ đường tương tác, mặc định cân nặng/3 tháng, lịch sử dưới biểu đồ |
+| TC-I08 | PT/Học viên | Chọn thẻ Tỷ lệ mỡ và bộ lọc 1 tháng không có dữ liệu | Đơn vị `%` cho giá trị, `điểm %` cho chênh lệch; empty state rõ ràng và vẫn chọn được khoảng khác |
+| TC-I09 | Học viên | Có 1 lần đo hoặc thiếu chỉ số | Chỉ 1 điểm/không vẽ đường nếu 1 lần đo; hiển thị “Chưa đủ dữ liệu”/`--`, không tạo 0/NaN/điểm giả |
+| TC-I10 | PT/Học viên | Bấm/chạm vào điểm đo | Tooltip hiển thị ngày đo, giá trị + đơn vị, chênh lệch so với điểm trước |
+| TC-SYNC01 | PT + Học viên ở 2 phiên | Học viên gửi yêu cầu liên hệ, chuyển sang tab PT | PT tự thấy cảnh báo/danh sách chờ/nội dung mới trong ~1 chu kỳ polling 2s hoặc ngay khi focus, không F5 |
+| TC-SYNC02 | PT thêm/xóa bản ghi InBody khi học viên đang mở tab InBody | Học viên tự cập nhật giá trị mới trong ~1 chu kỳ polling, không reset chỉ số/bộ lọc đang chọn |
 
 ### 5.5 Ghi chú tương tác
 
@@ -211,10 +217,11 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | API E2E backend (clients/sessions/inbody/interactions/dashboard) | 50/50 đạt | feat-013 |
 | Phân quyền 2 vai trò + đổi lịch | 37/37 đạt | feat-018 |
 | Lịch làm việc + chặn giờ | 35/35 đạt | feat-022 |
-| Build frontend | 537 module, không lỗi TypeScript (kết quả lịch sử feat-025; tuần 13: 543 module, `evidence/week-13/logs/frontend-build.log`) | feat-025, tuần 13 |
-| Build backend | 0 lỗi | feat-013, feat-022 |
+| Build frontend | Final audit 23/12/2026: 548 module, JS 559,55 kB, CSS 157,79 kB (`evidence/final-audit/logs/frontend-build.log`); lịch sử feat-025 tuần 13: 543 module | feat-025, final audit |
+| Build backend | Final audit 23/12/2026: thành công, 15.029 ms (`evidence/final-audit/logs/backend-build.log`) | feat-013, feat-022, final audit |
 | Giao diện 375/390/440px | Đạt | feat-024, feat-025 |
-| Kiểm thử trên điện thoại thật | **Chưa có log** | — |
+| Kiểm thử trên điện thoại/Zalo thật | **Chưa có log**; chỉ Chrome headless desktop/mobile + Zalo Dev Simulator; không phải UAT | — |
+| Polling/InBody cuối | 333/333 test đạt; 333 ca gồm 8 auto-sync + 9 InBody analytics; ảnh `evidence/inbody-ui/` | final audit 23/12/2026 |
 
 ## 8. Khoảng trống và việc cần làm
 
@@ -222,7 +229,8 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 2. Ghi log/ảnh kiểm thử trên ít nhất một điện thoại Android thật (cửa G1/G2) và bổ sung báo cáo UAT độc lập.
 3. Đã có kiểm tra hồi quy `sessionDate` khi duyệt đổi lịch trong bộ test tích hợp; tiếp tục mở rộng test component frontend thực.
 4. Đo thời gian phản hồi API thay vì chỉ cảm nhận.
-5. Thêm kiểm tra bundle size vào CI (hiện chỉ cảnh báo >500 kB; tuần 13 JS 538,31 kB).
+5. Thêm kiểm tra bundle size vào CI (hiện chỉ cảnh báo >500 kB; final audit 23/12/2026 JS 559,55 kB).
+6. Kiểm thử trên Zalo Mini App/điện thoại thật và UAT độc lập vẫn cần bổ sung; ảnh `evidence/inbody-ui/` chỉ là minh họa Chrome headless, không thay thế UAT.
 
 ## 9. Cách chạy lại
 

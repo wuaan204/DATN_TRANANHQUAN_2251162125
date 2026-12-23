@@ -46,6 +46,8 @@
 | State dùng chung | Học viên, buổi tập, InBody, dashboard, yêu cầu đổi lịch, lịch làm việc, phiên đăng nhập | `src/my-app/src/context/AppContext.jsx` |
 | Lớp API | `fetch`, gắn `Authorization: Bearer`, tự đăng xuất khi 401 | `src/my-app/src/services/api.js` |
 | Tiện ích ngày | Quy đổi `YYYY-MM-DD` ↔ `DD/MM/YYYY`, dải 7 ngày thật | `src/my-app/src/utils/dateHelper.js` |
+| Đồng bộ dữ liệu | Scheduler Polling 2.000 ms + Refresh on Focus/Visibility/Zalo lifecycle, backoff, chống race/response cũ | `src/my-app/src/utils/syncScheduler.mjs`, `src/my-app/src/context/AppContext.jsx` |
+| Phân tích InBody | Chuẩn hóa dữ liệu thiếu/0, lọc thời gian tháng lịch, tính delta, tọa độ biểu đồ theo timestamp thực tế | `src/my-app/src/utils/inbodyAnalytics.mjs`, `src/my-app/src/components/inbody/InBodyAnalytics.jsx` |
 | Giao diện PT | Dashboard, học viên, lịch/buổi tập, InBody, đăng nhập | `src/my-app/src/pages/` |
 | Giao diện Học viên | Tổng quan, lịch tập, InBody, hồ sơ | `src/my-app/src/pages/client/` |
 
@@ -63,6 +65,14 @@
 - `zmp-ui` chỉ dùng các thành phần đã kiểm chứng (`Page`, `Header`, `App`, `ZMPRouter`, `AnimationRoutes`…); card/badge/pill dựng bằng HTML + Tailwind.
 - Chỉ dùng `useState`/`useEffect`; không dùng `useMemo`, `useCallback`, `useReducer`, `useLayoutEffect` (quy ước trong `src/my-app/AGENTS.md`, đã kiểm tra bằng grep).
 - Một vùng cuộn mỗi trang; header sticky có vùng an toàn; bottom bar dùng `env(safe-area-inset-bottom)`.
+
+### 2.3 Đồng bộ dữ liệu tự động và InBody
+
+- Frontend dùng một scheduler tập trung (`src/my-app/src/utils/syncScheduler.mjs`) với chu kỳ mặc định **2.000 ms**; chỉ chọn các nguồn dữ liệu cần thiết theo vai trò (PT/CLIENT) và route đang hoạt động (ví dụ PT `/`: `clients + dashboard + sessions`; CLIENT `/client/inbody`: `portalProfile + portalInbody`).
+- Scheduler chỉ có một timer và một request đồng bộ tại một thời điểm; gộp trigger trùng, chạy lại sau request cũ nếu có refresh on focus đến muộn, tạm dừng khi tab ẩn/Zalo `AppPaused`, refresh ngay khi visible/focus/Zalo `AppResumed`, backoff khi lỗi (2s → 4s → 8s → 16s → 30s) và reset khi thành công.
+- Chống race condition bằng sequence guard (`createLatestRequestGuard`), `authVersionRef` và theo dõi mutation đang chạy; polling/focus không bật `isLoading` toàn cục và chỉ setState khi dữ liệu thực sự thay đổi (`dataEqual.mjs`).
+- Không dùng WebSocket/SSE/push; không thay đổi API contract, backend hay schema. Trạng thái polling không phải push tức thời, độ trễ xấp xỉ một chu kỳ + phản hồi API.
+- InBody dùng chung component `InBodyAnalytics` cho PT và học viên: 4 thẻ chỉ số tương tác, biểu đồ đường SVG theo ngày đo thực tế, bộ lọc 1/3/6 tháng/tất cả, tooltip; dữ liệu thiếu không bị chuyển thành 0.
 
 ## 3. Thành phần backend
 
@@ -162,11 +172,11 @@ Hàm `assertSlotBookable()` được gọi ở: PT tạo buổi, PT đổi lịc
 
 ## 6. Giới hạn và rủi ro kiến trúc
 
-- **Test tự động** có 28 tệp/316 ca `node:test` (11 unit + 17 integration) chạy trên mã đã build; lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt 316/316, 234/234 integration đạt trên PostgreSQL 19 test cô lập local; frontend chưa có test component thực.
+- **Test tự động** có 30 tệp/333 ca `node:test` (99 unit + 234 integration) chạy trên mã đã build; final audit ngày 23/12/2026 trên working tree sau nâng cấp Polling + InBody đạt **333/333**, 234/234 integration trên PostgreSQL 19 local cluster cô lập (`127.0.0.1:55433`, đủ 3 migration); log `evidence/final-audit/logs/test-run.log`. Log lịch sử tuần 13 (28 tệp/316 ca) vẫn giữ tại `evidence/week-13/logs/test-run.log`; frontend chưa có test component render thực.
 - **JWT trong `localStorage`** có thể bị đọc nếu XSS; production nên dùng `nativeStorage` và CSP chặt hơn. `JwtAuthGuard` kiểm tra lại tài khoản/hồ sơ mỗi request nên hồ sơ lưu trữ bị chặn ngay cả khi token cũ còn hạn.
 - **`sessionDate`/`sessionDateCanonical` đã được cập nhật** khi duyệt đổi lịch (nợ cũ đã sửa).
-- **Không có WebSocket/SSE/push và chưa triển khai Polling**; dữ liệu đồng bộ theo request và lần tải/thao tác.
-- **Bundle >500 kB** (538,31 kB tuần 13), chưa code-split.
+- **Không có WebSocket/SSE/push; đã có Polling 2.000 ms + Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff và chống race/response cũ. Đồng bộ tự cập nhật không cần F5 nhưng không phải push tức thời.
+- **Bundle >500 kB** (final audit 23/12/2026: JS 559,55 kB, CSS 157,79 kB, 548 module), chưa code-split.
 - **Một PT toàn hệ thống**: `WorkSchedule` và `BlockedSlot` không có khóa ngoại tới PT.
 - **Không có HTTPS nội bộ** khi chạy local; production cần reverse proxy và biến môi trường thật.
 - **Phụ thuộc Google Fonts** cho Quicksand; có fallback nhưng vẫn cần mạng.

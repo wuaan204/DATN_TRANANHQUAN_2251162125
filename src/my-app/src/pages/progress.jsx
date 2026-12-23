@@ -4,70 +4,18 @@ import { BackButton } from "../components/icons";
 import { useAppContext, markForwardNavigation } from "../context/AppContext";
 import { saveScroll, restoreScroll } from "../utils/scroll";
 import { getVietnamTodayYmd } from "../utils/dateHelper";
+import InBodyAnalytics from "../components/inbody/InBodyAnalytics";
+import {
+  formatMetricValue,
+  normalizeInbodyRecord,
+  parseMetricNumber,
+} from "../utils/inbodyAnalytics.mjs";
 
 // ============================================
 // Dữ liệu học viên + lịch sử đo InBody nằm trong src/context/AppContext.jsx
 // Cấu trúc file: (1) Hàm hỗ trợ, (2) State, (3) Handlers, (4) Giao diện
 // height: chiều cao mặc định (cm) dùng để tính BMI tự động
 // ============================================
-
-// ============================================
-// CẤU HÌNH 3 CHỈ SỐ CHÍNH (dùng cho ô tổng quan + biểu đồ)
-// ============================================
-const METRICS = [
-  {
-    key: "weight",
-    label: "CÂN NẶNG",
-    name: "Cân nặng",
-    unit: "kg",
-    decimals: 1,
-    boxClass: "bg-blue-50 border-blue-200 text-blue-800",
-    barClass: "bg-blue-500",
-    textClass: "text-blue-600",
-    goodWhenLower: true,
-  },
-  {
-    key: "smm",
-    label: "CƠ XƯƠNG",
-    name: "Cơ xương (SMM)",
-    unit: "kg",
-    decimals: 1,
-    boxClass: "bg-emerald-50 border-emerald-200 text-emerald-800",
-    barClass: "bg-emerald-500",
-    textClass: "text-emerald-600",
-    goodWhenLower: false,
-  },
-  {
-    key: "pbf",
-    label: "TỶ LỆ MỠ",
-    name: "Tỷ lệ mỡ (PBF)",
-    unit: "%",
-    decimals: 1,
-    boxClass: "bg-amber-50 border-amber-200 text-amber-800",
-    barClass: "bg-amber-500",
-    textClass: "text-amber-600",
-    goodWhenLower: true,
-  },
-];
-
-// Cấu hình riêng cho ô BMI ở phần tổng quan (không đưa vào biểu đồ 3 chỉ số)
-const BMI_METRIC = {
-  key: "bmi",
-  label: "BMI",
-  name: "BMI",
-  unit: "",
-  decimals: 1,
-  boxClass: "bg-slate-50 border-slate-200 text-slate-800",
-  barClass: "bg-slate-500",
-  textClass: "text-slate-600",
-  goodWhenLower: true,
-};
-
-function formatMetricValue(value, unit, decimals = 1) {
-  const text = Number(value).toFixed(decimals);
-  if (!unit) return text;
-  return unit === "%" ? `${text}%` : `${text} ${unit}`;
-}
 
 // ============================================
 // HELPERS
@@ -91,9 +39,9 @@ function todayIso() {
   return getVietnamTodayYmd();
 }
 
-function shortDate(dateStr) {
-  // "20/10/2026" -> "20/10"
-  return (dateStr || "").slice(0, 5);
+function toMetricInputValue(value) {
+  const parsed = parseMetricNumber(value);
+  return parsed === null ? "" : String(parsed);
 }
 
 function calcBmi(weight, height) {
@@ -101,35 +49,6 @@ function calcBmi(weight, height) {
   const h = parseFloat(height);
   if (!(w > 0) || !(h > 0)) return "";
   return (w / ((h / 100) ** 2)).toFixed(1);
-}
-
-function deltaOf(latestRecord, oldestRecord, key) {
-  if (!latestRecord || !oldestRecord || latestRecord.id === oldestRecord.id) return null;
-  if (latestRecord[key] === undefined || oldestRecord[key] === undefined) return null;
-  const raw = Number(latestRecord[key]) - Number(oldestRecord[key]);
-  // làm tròn 1 chữ số thập phân để tránh lỗi 0.30000000000004
-  return Math.round(raw * 10) / 10;
-}
-
-function formatDelta(delta, unit) {
-  const sign = delta > 0 ? "+" : "";
-  if (!unit) return `${sign}${delta.toFixed(1)}`;
-  return unit === "%"
-    ? `${sign}${delta.toFixed(1)}%`
-    : `${sign}${delta.toFixed(1)} ${unit}`;
-}
-
-function deltaBadgeClass(metric, delta) {
-  if (delta === null || delta === 0) return "app-badge app-badge--neutral";
-  const isGood = metric.goodWhenLower ? delta < 0 : delta > 0;
-  return isGood
-    ? "app-badge app-badge--success"
-    : "app-badge app-badge--danger";
-}
-
-function barHeightPercent(value, min, max) {
-  if (max === min) return 60;
-  return 25 + (75 * (Number(value) - min)) / (max - min);
 }
 
 const BackIcon = ({ className = "w-5 h-5 text-white" }) => (
@@ -182,33 +101,6 @@ function PageHeader({ title, subtitle, onBack }) {
   );
 }
 
-// ============================================
-// Ô CHỈ SỐ (1 trong 3 cột)
-// ============================================
-function MetricBox({ metric, record, delta }) {
-  return (
-    <div
-      className={`flex flex-col items-center justify-center text-center p-2.5 rounded-xl min-w-0 border ${metric.boxClass}`}
-    >
-      <span className="text-[10px] font-semibold uppercase opacity-75 leading-tight">{metric.label}</span>
-      <span className="text-lg font-bold leading-tight mt-1">
-        {record
-          ? formatMetricValue(record[metric.key], metric.unit, metric.decimals)
-          : "--"}
-      </span>
-      {delta !== null && delta !== undefined ? (
-        <span className={`mt-1 ${deltaBadgeClass(metric, delta)}`}>
-          {formatDelta(delta, metric.unit)}
-        </span>
-      ) : (
-        <span className="mt-1 app-badge app-badge--neutral">
-          Lần đầu
-        </span>
-      )}
-    </div>
-  );
-}
-
 // Thẻ mini hiển thị 1 chỉ số phụ trong lịch sử
 function MiniMetric({ label, value, tone = "slate" }) {
   const toneClass =
@@ -229,76 +121,12 @@ function MiniMetric({ label, value, tone = "slate" }) {
 }
 
 // ============================================
-// BIỂU ĐỒ BIẾN CHUYỂN (HTML + Tailwind)
-// ============================================
-function TrendChart({ recordsAsc }) {
-  if (!recordsAsc || recordsAsc.length === 0) return null;
-
-  return (
-    <div className="app-card">
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="app-section-title leading-snug">Biểu đồ biến chuyển qua các lần đo</h2>
-        <span className="shrink-0 app-badge app-badge--neutral">
-          {recordsAsc.length} lần đo
-        </span>
-      </div>
-      <p className="text-[11px] text-slate-400 mt-1">Cột đậm nhất là lần đo gần nhất</p>
-
-      <div className="mt-3 divide-y divide-slate-100">
-        {METRICS.map((metric) => {
-          const values = recordsAsc.map((r) => Number(r[metric.key]));
-          const min = Math.min(...values);
-          const max = Math.max(...values);
-          const delta = deltaOf(recordsAsc[recordsAsc.length - 1], recordsAsc[0], metric.key);
-
-          return (
-            <div key={metric.key} className="py-3 first:pt-0 last:pb-0">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-semibold text-slate-700">
-                  {metric.name} ({metric.unit})
-                </span>
-                {delta !== null ? (
-                  <span className={deltaBadgeClass(metric, delta)}>
-                    {formatDelta(delta, metric.unit)}
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-medium text-slate-400">Chưa đủ dữ liệu</span>
-                )}
-              </div>
-
-              <div className="flex items-end gap-1.5 h-24">
-                {recordsAsc.map((record, index) => {
-                  const isLatest = index === recordsAsc.length - 1;
-                  return (
-                    <div key={record.id} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
-                      <span className={`text-[10px] font-bold leading-none mb-1 ${isLatest ? metric.textClass : "text-slate-500"}`}>
-                        {Number(record[metric.key]).toFixed(metric.decimals)}
-                      </span>
-                      <div className="w-full flex-1 flex items-end">
-                        <div
-                          className={`w-full rounded-t-md transition-all duration-300 ${metric.barClass} ${isLatest ? "" : "opacity-35"}`}
-                          style={{ height: `${barHeightPercent(record[metric.key], min, max)}%` }}
-                        />
-                      </div>
-                      <span className={`text-[9px] leading-none mt-1 whitespace-nowrap ${isLatest ? "font-bold text-slate-700" : "text-slate-400"}`}>
-                        {shortDate(record.date)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ============================================
 // CARD LỊCH SỬ ĐO
 // ============================================
 function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
+  // Chuẩn hóa an toàn để giá trị thiếu hiển thị "--" thay vì 0/NaN
+  const normalizedRecord = normalizeInbodyRecord(record);
+
   // Trạng thái sửa / xác nhận xóa ngay trong thẻ
   const [isEditing, setIsEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -307,21 +135,22 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [editForm, setEditForm] = useState({
     dateIso: vnDateToIso(record.date),
-    weight: String(record.weight ?? ""),
-    pbf: String(record.pbf ?? ""),
-    smm: String(record.smm ?? ""),
-    bmi: String(record.bmi ?? ""),
+    weight: toMetricInputValue(normalizedRecord?.weight),
+    pbf: toMetricInputValue(normalizedRecord?.bodyFat),
+    smm: toMetricInputValue(normalizedRecord?.muscleMass),
+    bmi: toMetricInputValue(normalizedRecord?.bmi),
     note: record.note || "",
   });
 
   // Mở form sửa với số liệu hiện tại của bản ghi
   const startEdit = () => {
+    const fresh = normalizeInbodyRecord(record);
     setEditForm({
       dateIso: vnDateToIso(record.date),
-      weight: String(record.weight ?? ""),
-      pbf: String(record.pbf ?? ""),
-      smm: String(record.smm ?? ""),
-      bmi: String(record.bmi ?? ""),
+      weight: toMetricInputValue(fresh?.weight),
+      pbf: toMetricInputValue(fresh?.bodyFat),
+      smm: toMetricInputValue(fresh?.muscleMass),
+      bmi: toMetricInputValue(fresh?.bmi),
       note: record.note || "",
     });
     setEditError("");
@@ -561,10 +390,10 @@ function HistoryCard({ record, isLatest, onDelete, onUpdate }) {
         <>
           {/* Chỉ hiển thị các chỉ số lõi thực sự được lưu trong CSDL */}
           <div className="grid grid-cols-2 gap-2 mt-3">
-            <MiniMetric label="Cân nặng" value={`${Number(record.weight).toFixed(1)} kg`} tone="blue" />
-            <MiniMetric label="Cơ xương" value={`${Number(record.smm).toFixed(1)} kg`} tone="emerald" />
-            <MiniMetric label="Tỷ lệ mỡ" value={`${Number(record.pbf).toFixed(1)}%`} tone="amber" />
-            <MiniMetric label="BMI" value={Number(record.bmi).toFixed(1)} />
+            <MiniMetric label="Cân nặng" value={formatMetricValue("weight", normalizedRecord?.weight)} tone="blue" />
+            <MiniMetric label="Cơ xương" value={formatMetricValue("muscleMass", normalizedRecord?.muscleMass)} tone="emerald" />
+            <MiniMetric label="Tỷ lệ mỡ" value={formatMetricValue("bodyFat", normalizedRecord?.bodyFat)} tone="amber" />
+            <MiniMetric label="BMI" value={formatMetricValue("bmi", normalizedRecord?.bmi)} />
           </div>
 
           {record.note && (
@@ -974,11 +803,6 @@ export default function ProgressPage() {
   // Các bản ghi InBody của học viên đang chọn (mới nhất -> cũ nhất)
   const records = selectedClient.inbodyRecords;
   const latest = records[0] || null;
-  // Bản ghi ngay trước lần đo mới nhất để tính delta tiến độ
-  const previous = records[1] || null;
-
-  // Bản ghi theo thứ tự cũ -> mới để vẽ biểu đồ xu hướng
-  const recordsAsc = [...records].reverse();
 
   // Lọc danh sách học viên theo từ khóa tìm kiếm (tên hoặc SĐT)
   let filteredClients = clients;
@@ -1120,29 +944,6 @@ export default function ProgressPage() {
                   <span className="font-semibold text-slate-700">{latest ? latest.date : "--"}</span>
                 </span>
               </div>
-
-              {/* 4 ô chỉ số: Cân nặng / Cơ xương / Tỷ lệ mỡ / BMI thống nhất 2x2 */}
-              <div className="grid grid-cols-2 gap-2.5 w-full mt-3">
-                {[...METRICS, BMI_METRIC].map((metric) => (
-                  <MetricBox
-                    key={metric.key}
-                    metric={metric}
-                    record={latest}
-                    delta={deltaOf(latest, previous, metric.key)}
-                  />
-                ))}
-              </div>
-
-              {latest && previous && (
-                <p className="text-[11px] text-slate-500 text-center mt-2.5">
-                  So với lần đo trước ({previous.date})
-                </p>
-              )}
-              {records.length <= 1 && (
-                <p className="text-[11px] text-slate-500 text-center mt-2.5">
-                  Chưa đủ dữ liệu để so sánh — hãy thêm ít nhất 2 lần đo.
-                </p>
-              )}
             </div>
 
             {/* ---------- Biểu đồ / Lịch sử ---------- */}
@@ -1169,7 +970,11 @@ export default function ProgressPage() {
               </div>
             ) : (
               <>
-                <TrendChart recordsAsc={recordsAsc} />
+                <InBodyAnalytics
+                  key={selectedClient.id}
+                  records={records}
+                  variant="pt"
+                />
 
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="app-section-title">Lịch sử đo InBody</h2>

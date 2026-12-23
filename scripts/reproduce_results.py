@@ -33,9 +33,14 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
-LATEST_LOG_DIR = ROOT / "evidence" / "week-13" / "logs"
+FINAL_AUDIT_LOG_DIR = ROOT / "evidence" / "final-audit" / "logs"
+WEEK13_LOG_DIR = ROOT / "evidence" / "week-13" / "logs"
 FALLBACK_LOG_DIR = ROOT / "evidence" / "week-11" / "logs"
-LOG_DIR = LATEST_LOG_DIR if (LATEST_LOG_DIR / "test-run.log").is_file() else FALLBACK_LOG_DIR
+LOG_DIR = (
+    FINAL_AUDIT_LOG_DIR
+    if (FINAL_AUDIT_LOG_DIR / "test-run.log").is_file()
+    else (WEEK13_LOG_DIR if (WEEK13_LOG_DIR / "test-run.log").is_file() else FALLBACK_LOG_DIR)
+)
 OUT_DIR = ROOT / "experiments" / "results"
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -728,8 +733,8 @@ def write_markdown(rows, features, summary, tests, backend, frontend, schema, ro
         "# 1. Build backend để test chạy trên mã thật",
         "cd src/backend && npm ci && npx prisma generate && npm run build",
         "",
-        "# 2. Chạy test và lưu log",
-        "node --test --test-reporter=tap \"tests/**/*.test.cjs\"",
+        "# 2. Chạy test và lưu log (DB test cô lập)",
+        "node --test --test-concurrency=1 --test-reporter=tap \"tests/**/*.test.cjs\"",
         "",
         "# 3. Sinh lại bảng số (không cần Internet hay database)",
         "python scripts/reproduce_results.py",

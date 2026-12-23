@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — 2026-12-23
+
+### Tự động đồng bộ, UI/UX học viên, nâng cấp InBody và final audit
+
+- **Tự động đồng bộ dữ liệu:** triển khai Polling 2.000 ms cấu hình tập trung (`src/my-app/src/utils/syncScheduler.mjs`) kết hợp Refresh on Focus/Visibility/Zalo resume; polling theo vai trò + màn hình đang hoạt động, tạm dừng khi tab ẩn/app nền, gộp trigger trùng, chống response cũ ghi đè, phối hợp mutation/full refresh, backoff 2s → 4s → 8s → 16s → 30s, cleanup listener/timer. Không thêm WebSocket/SSE/push, không đổi backend/API/schema/phân quyền.
+- **UI/UX học viên:** thẻ “Buổi tập kế tiếp” trên Tổng quan bấm toàn bộ để sang tab Lịch tập; trang Lịch tập sắp xếp theo Hôm nay → Sắp tới → Yêu cầu đổi lịch (thu gọn mặc định, có số chờ duyệt) → Lịch sử; giữ nguyên nghiệp vụ và dữ liệu.
+- **Nâng cấp InBody:** thêm utility `src/my-app/src/utils/inbodyAnalytics.mjs` và component dùng chung `src/my-app/src/components/inbody/InBodyAnalytics.jsx`: 4 thẻ chỉ số tương tác, biểu đồ đường SVG theo timestamp thực tế, bộ lọc 1/3/6 tháng/tất cả (mặc định cân nặng, 3 tháng), tooltip, empty state, hỗ trợ PT (4 thẻ một hàng khi đủ rộng) và học viên (2x2 mobile); đơn vị kg, %, điểm % cho chênh lệch tỷ lệ mỡ, BMI kg/m²; không tự đánh giá tốt/xấu; không tạo điểm/ngày/giá trị 0 giả. `AppContext.normalizeInBodyRecord` kiểm tra dữ liệu thiếu/invalid trước khi chuyển đổi; giữ nguyên CRUD InBody PT và quyền chỉ đọc của học viên.
+- **Kiểm thử & build (final audit 23/12/2026, DB test PostgreSQL 19 cô lập `127.0.0.1:55433`):** 30 tệp / **333/333 ca đạt** (99 unit + 234 integration), 0 lỗi, 0 bỏ qua; build backend 15.029 ms, build frontend 15.618 ms (548 module, JS 559,55 kB, CSS 157,79 kB). Giữ nguyên log lịch sử tuần 13 (316/316 trong `evidence/week-13/logs/`).
+- **Tài liệu & minh chứng:** cập nhật `experiments/results/metrics_summary.*`, `scripts/reproduce_results.py`, `scripts/validate_g2.py`, README, các tài liệu `docs/` liên quan, `defense/demo-script.md`, `thesis/outline.md`; thêm log final audit, báo cáo hậu kiểm, bảng đề xuất cập nhật Word (không sửa Word), 10 ảnh InBody trong `evidence/inbody-ui/` khai báo manifest E-W13-044..064. Lưu bản metrics tuần 13 cũ tại `evidence/week-13/results/metrics_summary-316.*`.
+
 ## [Unreleased] — 2026-12-20
 
 ### Kiểm thử, tái lập & minh chứng tuần 13

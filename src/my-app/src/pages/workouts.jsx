@@ -32,6 +32,8 @@ import {
 } from "../utils/sessionStatus";
 import { saveScroll, restoreScroll } from "../utils/scroll";
 import { getSlotTone } from "../utils/reschedule";
+import { isEqualData } from "../utils/dataEqual.mjs";
+import { useDataSyncSubscription } from "../utils/useDataSyncSubscription";
 import RequestScheduleSummary, {
   RequestStatusBadge,
 } from "../components/reschedule-summary";
@@ -111,9 +113,12 @@ function RescheduleWorkoutPanel({ session, onClose }) {
     clients,
     rescheduleSessionById,
     contactClientViaZalo,
+    subscribeDataSync,
   } = useAppContext();
   const [isSubmittingSlot, setIsSubmittingSlot] = useState(false);
   const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
+  const slotsRequestRef = useRef(0);
+  const slotsInFlightRef = useRef(false);
 
   // Ngày đang chọn trong panel (mặc định theo ngày chuẩn của buổi tập)
   const initialSessionYmd = getSessionDateYmd(session);
@@ -136,6 +141,9 @@ function RescheduleWorkoutPanel({ session, onClose }) {
   // Mỗi lần đổi ngày -> gọi GET /sessions/availability để lấy đúng lịch làm việc
   useEffect(() => {
     let isActive = true;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
 
     async function loadSlots() {
       try {
@@ -143,16 +151,21 @@ function RescheduleWorkoutPanel({ session, onClose }) {
         setRescheduleError("");
         setSlots([]);
         const data = await fetchSlotAvailability(selectedDay);
-        if (isActive) setSlots(Array.isArray(data) ? data : []);
+        if (isActive && slotsRequestRef.current === requestId) {
+          setSlots(Array.isArray(data) ? data : []);
+        }
       } catch (error) {
-        if (isActive) {
+        if (isActive && slotsRequestRef.current === requestId) {
           setSlots([]);
           setRescheduleError(
             error.message || "Không tải được lịch trống của PT."
           );
         }
       } finally {
-        if (isActive) setIsLoadingSlots(false);
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+          if (isActive) setIsLoadingSlots(false);
+        }
       }
     }
 
@@ -161,6 +174,31 @@ function RescheduleWorkoutPanel({ session, onClose }) {
       isActive = false;
     };
   }, [selectedDay, slotsRefreshKey]);
+
+  // Refresh âm thầm khung giờ khi chu kỳ đồng bộ chạy
+  useDataSyncSubscription(subscribeDataSync, () => {
+    if (isSubmittingSlot || slotsInFlightRef.current) return;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
+    const day = selectedDay;
+    fetchSlotAvailability(day)
+      .then((data) => {
+        if (slotsRequestRef.current !== requestId) return;
+        const nextSlots = Array.isArray(data) ? data : [];
+        setSlots((previous) =>
+          isEqualData(previous, nextSlots) ? previous : nextSlots
+        );
+      })
+      .catch(() => {
+        // Giữ nguyên dữ liệu cũ khi lỗi mạng
+      })
+      .finally(() => {
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+        }
+      });
+  });
 
   // Tìm học viên thật trong Context để lấy đúng ID và số điện thoại mới nhất
   const targetClient =
@@ -587,6 +625,7 @@ export function WorkoutAddView() {
     addSession,
     prefillWorkoutSlot,
     setPrefillWorkoutSlot,
+    subscribeDataSync,
   } = useAppContext();
 
   // Scroll ref riêng biệt cho màn hình này
@@ -673,14 +712,11 @@ export function WorkoutAddView() {
     "Full Body tổng hợp",
   ];
 
-  // Giữ lựa chọn là học viên đủ điều kiện; nếu không còn thì chọn người đầu tiên đủ điều kiện
+  // Giữ lựa chọn là học viên đủ điều kiện; nếu chưa chọn ai thì chọn người
+  // đầu tiên đủ điều kiện. Không tự đổi lựa chọn người dùng đang nhập khi
+  // dữ liệu được đồng bộ nền.
   useEffect(() => {
-    const currentStillEligible = clients.some(
-      (client) =>
-        String(client.id) === String(selectedClientId) &&
-        getClientBookingState(client).eligible
-    );
-    if (currentStillEligible) return;
+    if (selectedClientId) return;
     const firstEligible = clients.find(
       (client) => getClientBookingState(client).eligible
     );
@@ -699,18 +735,23 @@ export function WorkoutAddView() {
   const [slots, setSlots] = useState([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotError, setSlotError] = useState("");
+  const slotsRequestRef = useRef(0);
+  const slotsInFlightRef = useRef(false);
 
   // Đổi ngày -> tải đúng ca trống, đồng thời tự chọn ca trống đầu tiên nếu ca cũ đã kín
   useEffect(() => {
     let isActive = true;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
 
     async function loadSlots() {
       try {
         setIsLoadingSlots(true);
         setSlotError("");
         const data = await fetchSlotAvailability(dateLabel);
+        if (!isActive || slotsRequestRef.current !== requestId) return;
         const nextSlots = Array.isArray(data) ? data : [];
-        if (!isActive) return;
 
         setSlots(nextSlots);
         setTimeSlot((currentTime) => {
@@ -722,12 +763,15 @@ export function WorkoutAddView() {
           return firstFreeSlot ? firstFreeSlot.time : currentTime;
         });
       } catch (error) {
-        if (isActive) {
+        if (isActive && slotsRequestRef.current === requestId) {
           setSlots([]);
           setSlotError(error.message || "Không tải được lịch trống của PT.");
         }
       } finally {
-        if (isActive) setIsLoadingSlots(false);
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+          if (isActive) setIsLoadingSlots(false);
+        }
       }
     }
 
@@ -736,6 +780,31 @@ export function WorkoutAddView() {
       isActive = false;
     };
   }, [dateLabel]);
+
+  // Refresh âm thầm khung giờ: giữ nguyên ngày/giờ người dùng đang chọn
+  useDataSyncSubscription(subscribeDataSync, () => {
+    if (isSubmitting || slotsInFlightRef.current) return;
+    const requestId = slotsRequestRef.current + 1;
+    slotsRequestRef.current = requestId;
+    slotsInFlightRef.current = true;
+    const day = dateLabel;
+    fetchSlotAvailability(day)
+      .then((data) => {
+        if (slotsRequestRef.current !== requestId) return;
+        const nextSlots = Array.isArray(data) ? data : [];
+        setSlots((previous) =>
+          isEqualData(previous, nextSlots) ? previous : nextSlots
+        );
+      })
+      .catch(() => {
+        // Lỗi mạng khi refresh nền: giữ nguyên dữ liệu cũ, không đổi form
+      })
+      .finally(() => {
+        if (slotsRequestRef.current === requestId) {
+          slotsInFlightRef.current = false;
+        }
+      });
+  });
 
   // Đổi ngày từ ô lịch thật -> đổi luôn nhãn ngày gửi backend
   const handlePickDate = (event) => {
@@ -1336,6 +1405,7 @@ export default function WorkoutsPage() {
     removeBlockedSlot,
     prefillWorkoutSlot,
     setPrefillWorkoutSlot,
+    subscribeDataSync,
   } = useAppContext();
 
   // Scroll ref riêng biệt cho danh sách buổi tập
@@ -1378,6 +1448,8 @@ export default function WorkoutsPage() {
   const [matrixError, setMatrixError] = useState("");
   const [matrixNotice, setMatrixNotice] = useState("");
   const [blockingSlotTime, setBlockingSlotTime] = useState("");
+  const matrixRequestRef = useRef(0);
+  const matrixInFlightRef = useRef(false);
 
   // Form chặn ngày / giờ ở đầu tab Lịch tập
   const [showBlockForm, setShowBlockForm] = useState(false);
@@ -1404,34 +1476,51 @@ export default function WorkoutsPage() {
 
   // Tải 7 ca trống thật của một ngày (dùng lại sau khi chặn / mở lại)
   const loadMatrixSlots = async (dateLabel) => {
+    const requestId = matrixRequestRef.current + 1;
+    matrixRequestRef.current = requestId;
+    matrixInFlightRef.current = true;
     try {
       setIsLoadingMatrix(true);
       setMatrixError("");
       const data = await fetchSlotAvailability(dateLabel);
+      if (matrixRequestRef.current !== requestId) return;
       setSlotBoard(Array.isArray(data) ? data : []);
     } catch (error) {
-      setMatrixError(error.message || "Không tải được lịch trống của PT.");
+      if (matrixRequestRef.current === requestId) {
+        setMatrixError(error.message || "Không tải được lịch trống của PT.");
+      }
     } finally {
-      setIsLoadingMatrix(false);
+      if (matrixRequestRef.current === requestId) {
+        matrixInFlightRef.current = false;
+        setIsLoadingMatrix(false);
+      }
     }
   };
 
   // Mỗi lần đổi ngày -> gọi GET /sessions/availability
   useEffect(() => {
     let isActive = true;
+    const requestId = matrixRequestRef.current + 1;
+    matrixRequestRef.current = requestId;
+    matrixInFlightRef.current = true;
 
     async function loadSlots() {
       try {
         setIsLoadingMatrix(true);
         setMatrixError("");
         const data = await fetchSlotAvailability(selectedMatrixDay);
-        if (isActive) setSlotBoard(Array.isArray(data) ? data : []);
+        if (isActive && matrixRequestRef.current === requestId) {
+          setSlotBoard(Array.isArray(data) ? data : []);
+        }
       } catch (error) {
-        if (isActive) {
+        if (isActive && matrixRequestRef.current === requestId) {
           setMatrixError(error.message || "Không tải được lịch trống của PT.");
         }
       } finally {
-        if (isActive) setIsLoadingMatrix(false);
+        if (matrixRequestRef.current === requestId) {
+          matrixInFlightRef.current = false;
+          if (isActive) setIsLoadingMatrix(false);
+        }
       }
     }
 
@@ -1440,6 +1529,32 @@ export default function WorkoutsPage() {
       isActive = false;
     };
   }, [selectedMatrixDay]);
+
+  // Refresh âm thầm bảng ca trống khi chu kỳ đồng bộ chạy (chỉ khi tab đang xem)
+  useDataSyncSubscription(subscribeDataSync, () => {
+    if (activeTab !== "schedule" || !showSlotBoard) return;
+    if (matrixInFlightRef.current || blockingSlotTime) return;
+    const requestId = matrixRequestRef.current + 1;
+    matrixRequestRef.current = requestId;
+    matrixInFlightRef.current = true;
+    const day = selectedMatrixDay;
+    fetchSlotAvailability(day)
+      .then((data) => {
+        if (matrixRequestRef.current !== requestId) return;
+        const nextBoard = Array.isArray(data) ? data : [];
+        setSlotBoard((previous) =>
+          isEqualData(previous, nextBoard) ? previous : nextBoard
+        );
+      })
+      .catch(() => {
+        // Giữ nguyên bảng ca cũ nếu lỗi mạng
+      })
+      .finally(() => {
+        if (matrixRequestRef.current === requestId) {
+          matrixInFlightRef.current = false;
+        }
+      });
+  });
 
   // ----- Dữ liệu tính toán từ state -----
 

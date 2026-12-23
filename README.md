@@ -184,7 +184,7 @@ Chạy test tự động (backend phải build trước để test dùng đúng 
 
 ```bash
 cd src/backend && npm run build && cd ../..
-node --test --test-reporter=tap "tests/**/*.test.cjs"
+node --test --test-concurrency=1 --test-reporter=tap "tests/**/*.test.cjs"
 ```
 
 Cài phụ thuộc Python nếu thiếu:
@@ -202,7 +202,7 @@ cd src/backend && npm run build
 cd src/my-app && npm run build
 ```
 
-> Bộ test tự động nằm trong `tests/unit` và `tests/integration` (28 tệp, 316 ca `node:test`, chạy trên `src/backend/dist`). Lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt **316/316 (100%)**; 234/234 ca integration đạt. Log tại `evidence/week-13/logs/test-run.log`; `tests/e2e` vẫn là kịch bản thủ công theo [docs/test-plan.md](docs/test-plan.md).
+> Bộ test tự động nằm trong `tests/unit` và `tests/integration` (30 tệp, 333 ca `node:test`, chạy trên `src/backend/dist`). Final audit ngày 23/12/2026 trên working tree sau nâng cấp Polling + InBody đạt **333/333 (100%)** (99 ca unit + 234 ca integration) trên PostgreSQL 19 local cô lập; log tại `evidence/final-audit/logs/test-run.log`. Log lịch sử tuần 13 (316/316 trên HEAD `1cf04b0`) vẫn được giữ nguyên tại `evidence/week-13/logs/test-run.log`. `tests/e2e` vẫn là kịch bản thủ công theo [docs/test-plan.md](docs/test-plan.md).
 
 ## 5. API tóm tắt
 
@@ -259,15 +259,15 @@ Chi tiết nghiệp vụ: [docs/requirements.md](docs/requirements.md) và [docs
 
 - Zalo OA chỉ **mô phỏng một chiều**; chưa có OA production, webhook thật hay chat 2 chiều.
 - `docs/api-specification.md` mới là khung tiêu đề; đặc tả API hiện nằm ở mục 5 của README và `docs/architecture.md`.
-- Test tự động hiện phủ **backend** và kiểm tra tĩnh frontend (28 tệp, 316 ca, đạt 316/316 sau khi đồng bộ 2 kiểm tra tĩnh theo refactor UI `1cf04b0`); frontend chưa có test component thực.
-- Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (manifest tuần 13 E-W13-041, `type: demo_video`; 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); bản local `defense/demo_video.mp4` tiếp tục được ignore. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò; **chưa có PT/học viên thực tế tham gia đánh giá độc lập**; checklist 8 Use Case chờ sinh viên xác nhận kết quả.
+- Test tự động phủ **backend**, kiểm tra tĩnh frontend và test hành vi frontend cho scheduler/lifecycle/cleanup (`auto-sync.test.cjs`) và phân tích InBody (`inbody-analytics.test.cjs`): **30 tệp, 333 ca, đạt 333/333** trên DB test cô lập ngày 23/12/2026; frontend vẫn chưa có test component render thực.
+- Video demo đã nén và commit tại `evidence/week-12/demo/demo_video.mp4` (manifest tuần 13 E-W13-041, `type: demo_video`; 65.825.543 bytes ~62,8 MiB; 2:36; 1244×680; H.264; không có luồng audio); bản local `defense/demo_video.mp4` tiếp tục được ignore. Đã có kiểm thử nghiệm thu nội bộ do sinh viên tự thực hiện thủ công trên 2 vai trò; **chưa có PT/học viên thực tế tham gia đánh giá độc lập**; checklist 8 Use Case chờ sinh viên xác nhận kết quả. Ảnh InBody mới trong `evidence/inbody-ui/` chỉ là ảnh minh họa giao diện bằng Chrome headless, không phải UAT/kiểm thử thiết bị thật.
 - JWT lưu trong `localStorage`; production nên dùng `nativeStorage` của Zalo.
-- Chưa kiểm thử trên điện thoại thật; mới kiểm tra bằng Zalo Dev Simulator và iframe 390px.
-- Không có WebSocket/SSE/push và **chưa triển khai Polling**; dữ liệu đồng bộ theo request và lần tải/thao tác.
-- Bundle frontend còn cảnh báo >500 kB (538,31 kB tuần 13).
+- Chưa kiểm thử trên điện thoại Zalo thật; mới kiểm tra bằng Zalo Dev Simulator, iframe 390px và Chrome headless mobile emulation cho ảnh InBody.
+- Không có WebSocket/SSE/push. Đã triển khai **Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume** theo vai trò + màn hình đang hoạt động, tạm dừng khi app nền, chống trùng request/response cũ và backoff khi lỗi; dữ liệu đồng bộ tự cập nhật mà không cần F5 nhưng không phải push tức thời.
+- Bundle frontend còn cảnh báo >500 kB (final audit 23/12/2026: JS 559,55 kB, CSS 157,79 kB, 548 module).
 - Hệ thống thiết kế cho **một PT**; `WorkSchedule`/`BlockedSlot` chưa có `ptId`.
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
-- `src/backend/.env.test` hiện trỏ một database Neon riêng chưa được xác nhận cô lập; tuần 13 dùng PostgreSQL 19 local cluster tạm `127.0.0.1:55432` cho test.
+- `src/backend/.env.test` hiện trỏ một database Neon riêng chưa được xác nhận cô lập; tuần 13 dùng PostgreSQL 19 local cluster tạm `127.0.0.1:55432`, final audit 23/12/2026 dùng cluster local `127.0.0.1:55433` cho test.
 
 ## 9. Xử lý sự cố nhanh
 

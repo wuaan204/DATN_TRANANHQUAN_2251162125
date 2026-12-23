@@ -127,13 +127,13 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 
 ## 8. Ràng buộc và giới hạn đã biết
 
-- Test tự động có 28 tệp/316 ca `node:test` (11 unit + 17 integration) chạy trên `src/backend/dist`; lần tái lập tuần 13 trên HEAD `1cf04b0` (sau khi đồng bộ 2 kiểm tra tĩnh frontend theo refactor UI được duyệt) đạt 316/316, 234/234 integration đạt; frontend chưa có test component thực, `tests/e2e` vẫn là kịch bản thủ công. Log: `evidence/week-13/logs/test-run.log`.
+- Test tự động có 30 tệp/333 ca `node:test` (13 unit/99 ca + 17 integration/234 ca) chạy trên `src/backend/dist`; final audit 23/12/2026 trên working tree sau nâng cấp Polling + InBody đạt **333/333**, 234/234 integration đạt trên PostgreSQL 19 local cô lập `127.0.0.1:55433`; log `evidence/final-audit/logs/test-run.log`. Lịch sử tuần 13 (28 tệp/316 ca trên HEAD `1cf04b0`) giữ tại `evidence/week-13/logs/test-run.log`. Frontend chưa có test component render thực; đã có test hành vi thuần cho scheduler/cleanup (`auto-sync.test.cjs`) và phân tích InBody (`inbody-analytics.test.cjs`), `tests/e2e` vẫn là kịch bản thủ công.
 - JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage`.
-- Chưa kiểm thử trên điện thoại thật; mới dùng Zalo Dev Simulator và iframe 390px.
+- Chưa kiểm thử trên điện thoại Zalo thật; mới dùng Zalo Dev Simulator, iframe 390px và Chrome headless mobile emulation cho ảnh minh họa InBody; chưa có UAT độc lập.
 - Zalo OA chỉ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật vì chưa có OA doanh nghiệp được xác thực.
 - Đánh giá người dùng với PT và khách hàng mẫu được thực hiện trong tuần 12 (cửa G2), không phải đợt thử nghiệm dài sau khi khóa tính năng.
-- Bundle frontend còn cảnh báo >500 kB, chưa code-split.
-- Không có WebSocket/SSE/push và chưa triển khai Polling; dữ liệu đồng bộ theo request/lần tải (không còn nợ `sessionDate` khi duyệt đổi lịch — đã cập nhật cả `sessionDate`/`sessionDateCanonical`).
+- Bundle frontend còn cảnh báo >500 kB (final audit 23/12/2026: JS 559,55 kB, CSS 157,79 kB, 548 module), chưa code-split.
+- Không có WebSocket/SSE/push; **đã triển khai Polling 2.000 ms + Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff, chống race/response cũ. Đây không phải push tức thời tuyệt đối; độ trễ xấp xỉ một chu kỳ polling + thời gian phản hồi API. Không còn nợ `sessionDate` khi duyệt đổi lịch (`sessionDate`/`sessionDateCanonical` đã cập nhật).
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
 
 ## 9. Truy vết
