@@ -3,6 +3,8 @@
 > Kế hoạch kiểm thử được dựng lại từ các lần kiểm chứng thật ghi trong
 > `src/my-app/feature_list.json` và `src/my-app/progress.md`.
 > Các test case dưới đây là **kiểm thử thủ công có kịch bản**; từ tuần 11 repo có thêm bộ test tự động backend (`tests/`, `node:test`) cho ngày giờ, availability, RBAC, transaction và hợp đồng schema/API.
+>
+> Kế hoạch/checklist kiểm thử chấp nhận nội bộ theo 8 Use Case chính được quản lý riêng tại mục 5.13 và `evidence/week-13/results/internal-acceptance-checklist.md` (hiện toàn bộ `NOT RUN`); các ca `TC-*` dưới đây là kịch bản kiểm thử thủ công theo giai đoạn phát triển, không thay thế checklist chấp nhận nội bộ.
 
 ## 1. Mục tiêu
 
@@ -41,7 +43,7 @@
 | Schema báo cáo, manifest, ai-log | `python scripts/validate_submission.py --reports` | Có trong CI |
 | Build backend | `cd src/backend && npm run build` | Đã chạy, 0 lỗi (theo feature_list) |
 | Build frontend | `cd src/my-app && npm run build` (`vite build .`) | Final audit 23/12/2026: thành công, 548 module, JS 559,55 kB, CSS 157,79 kB (`evidence/final-audit/logs/frontend-build.log`); tuần 13 lịch sử: 543 module, JS 538,31 kB |
-| Unit/integration test | `node --test --test-concurrency=1 --test-reporter=tap <30 tệp>` | Có 30 tệp/333 ca; final audit 23/12/2026: 333/333 đạt (99 unit + 234 integration), 0 lỗi, 0 bỏ qua trên PostgreSQL 19 local cô lập (`evidence/final-audit/logs/test-run.log`); tuần 13 lịch sử: 28 tệp/316 ca (`evidence/week-13/logs/test-run.log`); `tests/e2e` vẫn thủ công |
+| Unit/integration test | `node --test --test-concurrency=1 --test-reporter=tap <31 tệp>` | P1-02 ngày 26/12/2026: **31 tệp/346 ca đạt 346/346** (14 unit/110 ca + 17 integration/236 ca), 0 lỗi, 0 bỏ qua trên PostgreSQL 19 local cô lập (`evidence/p1-02-uc04-completion-time/logs/test-run.log`); lịch sử final audit 23/12/2026: 30 tệp/333 ca (`evidence/final-audit/logs/test-run.log`); tuần 13: 28 tệp/316 ca (`evidence/week-13/logs/test-run.log`); `tests/e2e` vẫn thủ công |
 
 ## 5. Test case thủ công
 
@@ -82,7 +84,9 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-S01 | PT | Xem lịch trống một ngày | Đủ 7 khung giờ, đúng trạng thái trống/bận |
 | TC-S02 | Khung giờ đã có buổi | Tạo buổi trùng | 409 `Khung giờ này đã có học viên đặt` |
 | TC-S03 | PT | Tạo buổi cho học viên mới | `progressText = Buổi 0/Y` |
-| TC-S04 | PT | Hoàn thành buổi | `packageUsed + 1`, buổi `Đã hoàn thành`, `progressText` đổi |
+| TC-S04 | PT | Hoàn thành buổi sau thời điểm kết thúc (đủ điều kiện) | `packageUsed + 1`, buổi `Đã hoàn thành`, `progressText` đổi |
+| TC-S04a | PT | Trước giờ bắt đầu / trong buổi / trước kết thúc 1 giây, bấm nút hoặc gọi API trực tiếp | Nút Hoàn thành bị khóa; API trả 400; buổi vẫn `Sắp tới`, không trừ gói, không ghi log/không đổi yêu cầu chờ |
+| TC-S04b | PT | Hoàn thành đúng thời điểm kết thúc (UTC+7) | Nút khả dụng; API thành công; `packageUsed + 1` |
 | TC-S05 | Vừa hoàn thành | Hoàn thành lại | 400, không trừ thêm |
 | TC-S06 | Học viên có 2 buổi | Hoàn thành 1 buổi | Buổi còn lại cũng cập nhật `progressText` |
 | TC-S07 | Gói đã dùng hết | Hoàn thành | Giao diện cảnh báo, không trừ vượt gói |
@@ -90,7 +94,7 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-S09 | Buổi đã hoàn thành | Hủy hoặc đổi lịch | 400, không cho thao tác |
 | TC-S10 | PT | Đổi lịch sang khung trống | Buổi chuyển ngày/giờ, trả tin nhắn xác nhận |
 | TC-S11 | PT | Đổi lịch sang khung đã có người | 409, buổi giữ nguyên |
-| TC-S12 | PT | Nhắc lịch buổi `Cần nhắc lịch` | Chuyển `Sắp tới`, `lastInteractionAt` cập nhật |
+| TC-S12 | PT | Ghi nhận nhắc lịch buổi `Sắp tới`, `Chưa nhắc` | `reminderStatus` chuyển `Đã nhắc`, trạng thái buổi giữ `Sắp tới`, ghi `InteractionLog` `SYSTEM_EVENT/REMINDER_CONFIRMED` và cập nhật `lastInteractionAt`; không gửi thông báo ngoài hệ thống |
 | TC-S13 | PT | Sắp xếp danh sách buổi | `Cần nhắc lịch` → `Sắp tới` → `Đã hoàn thành`, cùng trạng thái theo giờ |
 
 ### 5.4 InBody
@@ -107,8 +111,12 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-I08 | PT/Học viên | Chọn thẻ Tỷ lệ mỡ và bộ lọc 1 tháng không có dữ liệu | Đơn vị `%` cho giá trị, `điểm %` cho chênh lệch; empty state rõ ràng và vẫn chọn được khoảng khác |
 | TC-I09 | Học viên | Có 1 lần đo hoặc thiếu chỉ số | Chỉ 1 điểm/không vẽ đường nếu 1 lần đo; hiển thị “Chưa đủ dữ liệu”/`--`, không tạo 0/NaN/điểm giả |
 | TC-I10 | PT/Học viên | Bấm/chạm vào điểm đo | Tooltip hiển thị ngày đo, giá trị + đơn vị, chênh lệch so với điểm trước |
-| TC-SYNC01 | PT + Học viên ở 2 phiên | Học viên gửi yêu cầu liên hệ, chuyển sang tab PT | PT tự thấy cảnh báo/danh sách chờ/nội dung mới trong ~1 chu kỳ polling 2s hoặc ngay khi focus, không F5 |
-| TC-SYNC02 | PT thêm/xóa bản ghi InBody khi học viên đang mở tab InBody | Học viên tự cập nhật giá trị mới trong ~1 chu kỳ polling, không reset chỉ số/bộ lọc đang chọn |
+| TC-SYNC01 | PT + Học viên ở 2 phiên | Học viên gửi yêu cầu liên hệ, chuyển sang tab PT | Khi ứng dụng đang hoạt động, PT tự thấy cảnh báo/danh sách chờ/nội dung mới sau chu kỳ Polling 2.000 ms và thời gian phản hồi API (hoặc khi quay lại tab/focus), không cần F5; không kiểm tra giới hạn cứng 2 giây |
+| TC-SYNC02 | PT thêm/xóa bản ghi InBody khi học viên đang mở tab InBody | Học viên tự cập nhật giá trị mới sau chu kỳ Polling khi ứng dụng đang hoạt động; không reset chỉ số/bộ lọc đang chọn; thời gian cập nhật phụ thuộc phản hồi API |
+| TC-SYNC03 | PT mở màn hình Lịch/Buổi tập trước thời điểm kết thúc | Nút Hoàn thành bị khóa; khi đồng hồ đến thời điểm kết thúc, nút tự khả dụng nếu đủ điều kiện, không cần tải lại trang |
+| TC-SYNC04 | PT đang mở ứng dụng, chuyển tab ẩn hoặc Zalo `AppPaused` | Polling tạm dừng, không phát sinh chu kỳ định kỳ; quay lại visible/focus/`AppResumed` thì làm mới ngay khi có thể, không cần F5 |
+| TC-SYNC05 | Tắt backend hoặc mất mạng trong lúc Polling | Giữ dữ liệu cũ; không chạy chồng chu kỳ; chu kỳ lỗi tăng 4 → 8 → 16 → 30 giây; khi API hoạt động lại, lần thành công đưa chu kỳ về 2 giây |
+| TC-SYNC06 | Đăng xuất hoặc rời màn hình | Timer và listener focus/visibility/pageshow/online/Zalo được dọn; không phát sinh request Polling sau đó |
 
 ### 5.5 Ghi chú tương tác
 
@@ -119,14 +127,17 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-T03 | Có ghi chú | Xóa | Danh sách cập nhật, có xác nhận |
 | TC-T04 | Học viên | Gọi `/api/interactions` | 403 |
 
-### 5.6 Dashboard và cảnh báo vắng
+### 5.6 Dashboard và cảnh báo học viên lâu ngày chưa tập
 
 | ID | P | S | E |
 |---|---|---|---|
 | TC-D01 | Seed chuẩn | Mở Dashboard | Số liệu khớp CSDL (5 học viên, 3 đang tập, 17 InBody…) |
-| TC-D02 | Khách vắng đúng 7 ngày | Mở Dashboard | Xuất hiện trong cảnh báo |
-| TC-D03 | Khách vắng 6 ngày | Mở Dashboard | Không xuất hiện |
-| TC-D04 | Nhiều khách vắng | Xem danh sách cảnh báo | Sắp xếp số ngày giảm dần |
+| TC-D02 | Học viên `Đang tập`, chưa lưu trữ, hoàn thành buổi tập cách đây đúng 7 ngày | Mở Dashboard | Xuất hiện trong danh sách cảnh báo học viên lâu ngày chưa tập |
+| TC-D03 | Học viên hoàn thành buổi tập cách đây 6 ngày | Mở Dashboard | Không xuất hiện |
+| TC-D04 | Nhiều học viên lâu ngày chưa tập | Xem danh sách cảnh báo | Sắp xếp số ngày giảm dần |
+| TC-D04a | Học viên chưa từng hoàn thành buổi tập, hồ sơ tạo cách đây 7 ngày / 6 ngày | Mở Dashboard | Hồ sơ tạo 7 ngày xuất hiện; hồ sơ tạo 6 ngày không xuất hiện |
+| TC-D04b | Học viên không tập 10 ngày nhưng vừa gửi yêu cầu liên hệ hoặc PT vừa thêm ghi chú | Mở Dashboard | Vẫn xuất hiện; `inactiveDays` vẫn tính từ buổi tập hoàn thành gần nhất (không đặt lại theo `lastInteractionAt`) |
+| TC-D04c | Học viên đã lưu trữ hoặc trạng thái `Tạm nghỉ` / `Hết hạn` dù lâu không tập | Mở Dashboard | Không xuất hiện |
 | TC-D05 | Có buổi hôm nay | Xem thẻ `Lịch tập hôm nay` | Hiện tên, SĐT, giờ, trạng thái |
 | TC-D06 | Có yêu cầu chờ | Mở Dashboard | Banner `Có X yêu cầu đổi lịch mới` |
 
@@ -154,7 +165,9 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-P05 | Màn hình 390px | Kiểm tra thanh dưới | 5 ô: 4 tab + nút giữa nổi; không che nội dung |
 | TC-P06 | Học viên | Đăng xuất từ Cổng | Về màn hình đăng nhập, state sạch |
 
-### 5.9 Zalo OA mô phỏng
+### 5.9 Liên hệ/Zalo OA mô phỏng (nội bộ CRM)
+
+Các ca dưới đây kiểm tra luồng liên hệ mô phỏng trong CRM; hệ thống không gửi tin qua Zalo OA/ZNS và không gửi thông báo nhắc lịch tự động.
 
 | ID | P | S | E |
 |---|---|---|---|
@@ -198,6 +211,16 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | TC-V03 | Sửa sai một trường bắt buộc | Chạy lại `--reports` | In lỗi và mã thoát 1 |
 | TC-V04 | — | Mở `.github/workflows/validate-report.yml` | Lệnh khớp TC-V01 |
 
+### 5.13 Kiểm thử chấp nhận nội bộ theo 8 Use Case chính
+
+- Checklist: [`evidence/week-13/results/internal-acceptance-checklist.md`](../evidence/week-13/results/internal-acceptance-checklist.md) — 18 ca, hiện toàn bộ ở trạng thái **`NOT RUN`**.
+- Hướng dẫn thực hiện và thu thập minh chứng: [`evidence/final-verification/README.md`](../evidence/final-verification/README.md).
+- Phân loại:
+  - **Kiểm thử tự động:** `tests/` và log tương ứng; không tính ảnh chụp hay thao tác thủ công vào số ca tự động.
+  - **Kiểm thử chấp nhận nội bộ:** do sinh viên thực hiện thủ công qua giao diện trên hai vai trò PT/Học viên theo checklist 8 UC; kết quả chỉ được ghi khi thực hiện thực tế.
+  - **Đánh giá với người dùng thực tế:** chưa có đủ minh chứng xác nhận đã thực hiện; không đánh đồng với kiểm thử nội bộ.
+- 26 ảnh chụp ngày 19/12/2026 và 10 ảnh InBody ngày 23/12/2026 là hình minh họa kết quả triển khai, không phải UAT và không phải minh chứng kiểm thử tự động; chỉ được xem là minh chứng của một ca nếu có liên kết tường minh đến mã ca và được ghi trong checklist.
+
 ## 6. Ánh xạ feature_list → nhóm kiểm thử
 
 | Feature | Nội dung | Nhóm test |
@@ -221,7 +244,9 @@ Ký hiệu: **P** = tiền điều kiện, **S** = bước, **E** = kết quả 
 | Build backend | Final audit 23/12/2026: thành công, 15.029 ms (`evidence/final-audit/logs/backend-build.log`) | feat-013, feat-022, final audit |
 | Giao diện 375/390/440px | Đạt | feat-024, feat-025 |
 | Kiểm thử trên điện thoại/Zalo thật | **Chưa có log**; chỉ Chrome headless desktop/mobile + Zalo Dev Simulator; không phải UAT | — |
-| Polling/InBody cuối | 333/333 test đạt; 333 ca gồm 8 auto-sync + 9 InBody analytics; ảnh `evidence/inbody-ui/` | final audit 23/12/2026 |
+| Polling/InBody cuối (lịch sử) | 333/333 test đạt; 333 ca gồm 8 auto-sync + 9 InBody analytics; ảnh `evidence/inbody-ui/` | final audit 23/12/2026 |
+| UC-04 — điều kiện thời gian hoàn thành (P1-02) | **346/346 test đạt**; bổ sung 11 ca unit (backend + frontend eligibility) và 2 ca integration (B3b + HTTP-UC04); build backend/frontend thành công | `evidence/p1-02-uc04-completion-time/logs/` ngày 26/12/2026 |
+| Cảnh báo học viên lâu ngày chưa tập (P1-03) | Logic giữ nguyên; 8/8 trường hợp nghiệp vụ đã được bao phủ bởi test hiện có (không bổ sung test); chạy lại nhóm liên quan đạt **73/73** | `unit/business-rules` (dashboard), `phase5-business` B1/B4/B5, `phase5-http`, static frontend; log `evidence/p1-03-inactivity-warning/logs/related-tests.log` ngày 26/12/2026 |
 
 ## 8. Khoảng trống và việc cần làm
 

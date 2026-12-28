@@ -49,14 +49,14 @@
 
 **Tác nhân:** PT.
 **Mục tiêu:** Ghi nhận buổi đã dạy, trừ đúng 1 buổi và đồng bộ tiến độ ở mọi màn hình.
-**Tiền điều kiện:** Buổi tập tồn tại và chưa `Đã hoàn thành`; giao diện còn cho phép hoàn thành (gói chưa dùng hết).
+**Tiền điều kiện:** Buổi tập tồn tại, đang `Sắp tới`, thời điểm hiện tại đã đến hoặc qua thời điểm kết thúc dự kiến (UTC+7), học viên chưa lưu trữ và gói chưa dùng hết.
 
 **Luồng chính**
 
-1. PT mở `Lịch & Buổi tập`, chọn buổi, bấm `Hoàn thành`.
+1. PT mở `Lịch & Buổi tập`, chọn buổi, bấm `Hoàn thành` (nút chỉ khả dụng từ thời điểm kết thúc).
 2. Giao diện gọi `PATCH /api/sessions/:id/complete`.
 3. Backend mở transaction, đọc buổi tập kèm học viên.
-4. Từ chối nếu buổi đã hoàn thành.
+4. Từ chối nếu buổi đã hoàn thành, chưa đến thời điểm kết thúc, học viên đã lưu trữ hoặc gói đã hết buổi.
 5. Tính `newPackageUsed = packageUsed + 1` và `progressText = "Buổi X/Y"`.
 6. Cập nhật buổi: `status = "Đã hoàn thành"`, `progressText` mới.
 7. Cập nhật các buổi `Sắp tới`/`Cần nhắc lịch` còn lại của học viên sang cùng `progressText`.
@@ -67,6 +67,7 @@
 **Luồng lỗi**
 
 - 4a. Hoàn thành lần hai → `400 Buổi tập này đã được hoàn thành trước đó`.
+- 4b. Chưa đến thời điểm kết thúc → `400 Chưa thể hoàn thành buổi tập trước thời điểm kết thúc`; không đổi dữ liệu.
 - 2a. Gói đã dùng hết → giao diện cảnh báo và không gửi yêu cầu (feat-017).
 - 3a. Buổi không tồn tại → `404`.
 
@@ -182,7 +183,7 @@
 
 | ID | Use case | Tác nhân | Tóm tắt |
 |---|---|---|---|
-| UC-06 | Xem dashboard | PT | Một API trả số liệu tổng hợp + buổi hôm nay + cảnh báo vắng |
+| UC-06 | Xem dashboard | PT | Một API trả số liệu tổng hợp + buổi hôm nay + cảnh báo học viên lâu ngày chưa tập |
 | UC-07 | Nhập chỉ số InBody | PT | Tạo bản ghi, hiển thị chênh lệch so với lần trước |
 | UC-08 | Ghi chú tương tác | PT | Thêm ghi chú + việc tiếp theo, đánh dấu xong, xóa |
 | UC-09 | Hủy buổi / đánh dấu vắng | PT | Trả khung giờ về trạng thái trống |

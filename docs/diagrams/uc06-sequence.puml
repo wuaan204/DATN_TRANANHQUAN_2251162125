@@ -1,0 +1,69 @@
+@startuml
+title Biểu đồ trình tự - Phê duyệt/từ chối yêu cầu đổi lịch
+hide footbox
+actor PT
+participant "Zalo Mini App\n(React)" as FE
+participant "NestJS Backend" as BE
+database PostgreSQL as DB
+
+PT -> FE: Chọn yêu cầu Chờ PT duyệt
+alt Duyệt yêu cầu
+  opt Có ghi chú phản hồi
+    PT -> FE: Nhập ghi chú
+  end
+  PT -> FE: Chọn Duyệt
+  FE -> BE: PATCH /api/reschedule-requests/:id/approve\n{ptNote}
+  activate BE
+  BE -> DB: Bắt đầu giao dịch, kiểm tra yêu cầu
+  break Yêu cầu không hợp lệ\nhoặc không đủ điều kiện duyệt
+    BE -> DB: ROLLBACK
+    BE --> FE: 400/404 - Không thể duyệt
+    FE --> PT: Thông báo lỗi
+  end
+  break Yêu cầu còn Chờ duyệt\nnhưng hết hiệu lực
+    BE -> DB: Ghi nhận Không còn hiệu lực\n(thời điểm, lý do); COMMIT
+    BE --> FE: 409 - Yêu cầu không còn hiệu lực
+    FE --> PT: Thông báo lỗi
+  end
+  ref over BE, DB : Kiểm tra khung giờ mới theo UC-03\n(bỏ qua buổi gốc)
+  break Khung giờ không khả dụng
+    BE -> DB: ROLLBACK
+    BE --> FE: 409 - Khung giờ không khả dụng
+    FE --> PT: Thông báo lỗi;\nyêu cầu vẫn Chờ duyệt
+  end
+  alt Cập nhật thành công
+    BE -> DB: Dời buổi, giữ Sắp tới, Chưa nhắc;\ncập nhật Đã duyệt, ghi lịch sử; COMMIT
+    BE --> FE: 200 OK (request, session)
+    FE --> PT: Hiển thị kết quả duyệt;\ncập nhật lịch tập
+  else Lỗi cập nhật hoặc giao dịch
+    BE -> DB: ROLLBACK
+    BE --> FE: 409/500 - Không thể cập nhật
+    FE --> PT: Thông báo lỗi
+  end
+  deactivate BE
+else Từ chối yêu cầu
+  PT -> FE: Nhập lý do bắt buộc, chọn Từ chối
+  FE -> BE: PATCH /api/reschedule-requests/:id/reject\n{ptNote}
+  activate BE
+  break Yêu cầu không hợp lệ\nhoặc lý do rỗng
+    BE --> FE: 400/404 - Không thể từ chối
+    FE --> PT: Thông báo lỗi
+  end
+  BE -> DB: Bắt đầu giao dịch, kiểm tra yêu cầu
+  break Yêu cầu còn Chờ duyệt\nnhưng hết hiệu lực
+    BE -> DB: Ghi nhận Không còn hiệu lực\n(thời điểm, lý do); COMMIT
+    BE --> FE: 409 - Yêu cầu không còn hiệu lực
+    FE --> PT: Thông báo lỗi
+  end
+  alt Cập nhật thành công
+    BE -> DB: Cập nhật Từ chối kèm lý do;\ngiữ lịch cũ, ghi lịch sử; COMMIT
+    BE --> FE: 200 OK (request)
+    FE --> PT: Hiển thị kết quả từ chối;\ncập nhật danh sách yêu cầu
+  else Lỗi cập nhật hoặc giao dịch
+    BE -> DB: ROLLBACK
+    BE --> FE: 409/500 - Không thể cập nhật
+    FE --> PT: Thông báo lỗi
+  end
+  deactivate BE
+end
+@enduml

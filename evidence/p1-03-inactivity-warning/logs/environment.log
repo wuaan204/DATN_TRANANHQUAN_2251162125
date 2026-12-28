@@ -1,0 +1,23 @@
+P1-03 — Inactivity warning consistency verification
+Generated: 2026-12-26 (Asia/Ho_Chi_Minh)
+Commit HEAD: 925cba39d2c048620af9aec6e0b4ada85a23c206 (working tree includes P1-02 changes and P1-03 doc sync, not committed)
+Branch: main
+Node.js: v24.22.1
+npm: 11.19.1
+OS: Microsoft Windows 11 Pro 10.0.22621 64-bit
+Database test: PostgreSQL 19 local temporary cluster, 127.0.0.1:55434, database pt_manager_test (isolated local cluster; production/audit/.env.test databases NOT used)
+Application code for P1-03: unchanged (no backend/frontend/schema changes)
+Test files changed for P1-03: none
+Test command:
+node --test --test-concurrency=1 --test-reporter=tap tests/unit/business-rules.test.cjs tests/unit/phase5-frontend.test.cjs tests/unit/phase6b-frontend.test.cjs tests/integration/phase5-business.test.cjs tests/integration/phase5-http.test.cjs
+Test result: 73 tests, 73 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=5345.4864; wall=5.513s; exit=0
+
+Coverage mapping (existing tests, no new tests added):
+1. Completed 6 days ago -> not warned: phase5-business B4 (B4Six); unit/business-rules dashboard test.
+2. Completed 7 days ago -> warned: phase5-business B4 (B4Seven); unit/business-rules dashboard test.
+3. 10 days no workout but just sent contact request -> still warned: phase5-business B5 (sendZaloMessage + markZaloContacted; inactiveDays remains 10).
+4. 10 days no workout but PT just added a note -> still warned: phase5-business B5 (InteractionsService.create; inactiveDays remains 10); unit/business-rules dashboard test uses recent lastInteractionAt.
+5. Never trained, profile created 6 days ago -> not warned: phase5-business B4 (B4NeverNew).
+6. Never trained, profile created 7 days ago -> warned: phase5-business B4 (B4Never); inactiveDays = 7.
+7. Archived student -> not warned: phase5-business B1 (B1Archived) and B4 (B4Archived); unit/business-rules dashboard test filters isArchived=false.
+8. Status not 'Đang tập' -> not warned: phase5-business B4 (Tạm nghỉ, Hết hạn); unit/business-rules dashboard test filters status='Đang tập'.

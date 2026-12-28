@@ -27,7 +27,7 @@
 | FR-PT-02 | Đăng xuất | B | Xóa token và toàn bộ state trong bộ nhớ; quay về màn hình đăng nhập |
 | FR-PT-03 | Xem dashboard | B | Một lần gọi trả đủ: tổng học viên, đang tập, buổi trong tuần, số bản ghi InBody, khách chờ Zalo, buổi hôm nay, số yêu cầu chờ |
 | FR-PT-04 | Danh sách học viên | B | Chỉ trả học viên chưa lưu trữ; sắp xếp khách chờ Zalo trước, sau đó `updatedAt` giảm dần; mỗi dòng có `inactiveDays` |
-| FR-PT-05 | Lọc CRM trên giao diện | N | Lọc `Tất cả`, `Chờ phản hồi Zalo`, `Vắng >= 7 ngày`, `Sắp hết gói`, `Đang tập`; pill lọc cuộn ngang trên iPhone |
+| FR-PT-05 | Lọc CRM trên giao diện | N | Lọc `Tất cả`, `Chờ phản hồi Zalo`, `Vắng >= 7 ngày` (nhãn giao diện hiện tại của cảnh báo học viên lâu ngày chưa tập), `Sắp hết gói`, `Đang tập`; pill lọc cuộn ngang trên iPhone |
 | FR-PT-06 | Thêm học viên | B | Tạo hồ sơ + tài khoản CLIENT trong cùng transaction; mật khẩu khởi tạo sinh ngẫu nhiên hiển thị một lần cho PT; SĐT trùng trả 409 |
 | FR-PT-07 | Xem chi tiết học viên | B | Trả hồ sơ kèm buổi tập, InBody, ghi chú; 404 nếu đã lưu trữ |
 | FR-PT-08 | Sửa hồ sơ | B | Sửa tên/mục tiêu/gói/trạng thái/ghi chú; đổi SĐT thì đồng bộ `User.phone` và `User.name`; SĐT trùng trả 409 |
@@ -38,9 +38,9 @@
 | FR-PT-13 | Xem 7 khung giờ trống/bận của một ngày | B | Trả đủ 7 khung giờ kèm `isAvailable`, `unavailableReason`, `bookedBy`, `sessionId` |
 | FR-PT-14 | Tạo buổi tập | B | Chỉ tạo khi khung giờ trống; `progressText = "Buổi packageUsed/packageTotal"` tại thời điểm tạo |
 | FR-PT-15 | Đổi lịch buổi tập | B | Kiểm tra khung giờ mới (bỏ qua chính buổi đang đổi); trả `confirmationMessage` để PT gửi Zalo |
-| FR-PT-16 | Hoàn thành buổi tập | B | Transaction: buổi `Đã hoàn thành`, `packageUsed + 1`, đồng bộ `progressText` các buổi còn lại, cập nhật `lastWorkoutDate` |
+| FR-PT-16 | Hoàn thành buổi tập | B | Chỉ khi thời điểm hiện tại đã đến hoặc qua thời điểm kết thúc dự kiến (UTC+7), buổi còn `Sắp tới`, học viên chưa lưu trữ và gói còn buổi; Transaction: buổi `Đã hoàn thành`, `packageUsed + 1`, đồng bộ `progressText` các buổi còn lại, cập nhật `lastWorkoutDate`; trước giờ kết thúc trả 400 và không đổi dữ liệu |
 | FR-PT-17 | Hủy / vắng mặt | B | Buổi `Đã hủy`/`Vắng mặt`; khung giờ được trả tự do ngay; không hủy được buổi đã hoàn thành |
-| FR-PT-18 | Nhắc lịch | N | Chuyển `Cần nhắc lịch` → `Sắp tới`; cập nhật `lastInteractionAt` |
+| FR-PT-18 | Ghi nhận nhắc lịch tập | N | Cập nhật `reminderStatus` từ `Chưa nhắc` sang `Đã nhắc` (không đổi trạng thái buổi tập), ghi `InteractionLog` `SYSTEM_EVENT/REMINDER_CONFIRMED` và cập nhật `lastInteractionAt`; gọi lặp không tạo thêm lịch sử; chỉ ghi nhận trong CRM, không gửi thông báo tự động qua Zalo OA/ZNS |
 | FR-PT-19 | Nhập / sửa / xóa InBody | B | Lưu cân nặng, mỡ, cơ, BMI; sửa/xóa bản ghi; cân nặng/cơ/BMI phải > 0, tỷ lệ mỡ trong 1–100 (mỡ 150% trả 400) |
 | FR-PT-20 | Ghi chú tương tác | B | Thêm nội dung + việc tiếp theo; đánh dấu xong/bỏ đánh dấu; xóa ghi chú |
 | FR-PT-21 | Duyệt / từ chối yêu cầu đổi lịch | B | Duyệt đổi buổi thật trong transaction; từ chối giữ nguyên lịch và lưu `ptNote` |
@@ -85,7 +85,7 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 | BR-03 | Thứ tự xét khung giờ: PT nghỉ → ngoài giờ làm → PT chặn → đã có buổi → trống | `buildSlotAvailability` |
 | BR-04 | PT nghỉ / ngoài giờ / bị chặn trả 409 kèm đúng lý do; trùng buổi trả `Khung giờ này đã có học viên đặt` | `assertSlotBookable` |
 | BR-05 | Buổi mới hiển thị tiến độ theo số buổi **đã hoàn thành** (`Buổi 0/24` với khách mới) | `sessions.service.ts` `create()` |
-| BR-06 | Hoàn thành buổi trừ đúng **1** buổi; không hoàn thành hai lần | `complete()` |
+| BR-06 | Chỉ hoàn thành khi buổi `Sắp tới`, học viên chưa lưu trữ, gói còn buổi và thời điểm hiện tại >= thời điểm kết thúc dự kiến (UTC+7); trừ đúng **1** buổi; không hoàn thành hai lần; từ chối trước giờ kết thúc không làm đổi dữ liệu | `complete()` |
 | BR-07 | Hoàn thành buổi cập nhật `progressText` cho mọi buổi `Sắp tới`/`Cần nhắc lịch` còn lại của cùng học viên | `tx.session.updateMany` |
 | BR-08 | Khi `packageUsed >= packageTotal`, trạng thái khách tự chuyển `Hết hạn` | `complete()` |
 | BR-09 | Không hủy/đổi lịch buổi `Đã hoàn thành`; không xin đổi lịch buổi `Đã hoàn thành` hoặc `Đã hủy` | `sessions.service.ts`, `reschedule-requests.service.ts` |
@@ -94,7 +94,7 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 | BR-12 | Duyệt đổi lịch cập nhật ngày/giờ buổi, reset nhắc lịch và tạo `InteractionLog`; **không xóa** cờ chưa đọc/liên hệ Zalo của học viên | `approve()` |
 | BR-13 | SĐT là duy nhất trong `Client` và `User`; đổi SĐT phải đồng bộ cả hai | `clients.service.ts` |
 | BR-14 | Xóa học viên là **xóa mềm**; học viên đã lưu trữ không đăng nhập được | `remove()`, `auth.service.ts` |
-| BR-15 | Cảnh báo vắng chỉ tính khách `Đang tập`, ngưỡng **≥ 7 ngày** theo `lastWorkoutDate` (nếu chưa từng hoàn thành thì tính từ `createdAt`), không theo `lastInteractionAt` | `dashboard.service.ts`, `inactive-days.ts` |
+| BR-15 | **Cảnh báo học viên lâu ngày chưa tập** chỉ tính học viên chưa lưu trữ, trạng thái `Đang tập`, ngưỡng **≥ 7 ngày** theo `lastWorkoutDate` (nếu chưa từng hoàn thành thì tính từ `createdAt`); **không dùng `lastInteractionAt`**; hoạt động liên hệ, nhắn tin và thêm ghi chú không làm đặt lại mốc. Ngưỡng 7 ngày là quy tắc nghiệp vụ của MVP, không phải chuẩn chung của ngành; phân biệt với `Vắng mặt` (không tham gia một buổi đã lên lịch) | `dashboard.service.ts`, `inactive-days.ts` |
 | BR-16 | Lịch làm việc có đúng 7 thứ; `activeSlots` chỉ chứa khung giờ chuẩn | `work-schedule.service.ts` |
 | BR-17 | Chặn trùng cùng `normalizedDate` + `time` bị từ chối (409), kể cả khi hai request đồng thời | `@@unique` + bắt `P2002` |
 | BR-18 | Ngày nghiệp vụ dùng `DD/MM/YYYY`; `Hôm nay`/`Ngày mai` được quy đổi tại thời điểm gọi theo UTC+7 | `date-utils.ts` |
@@ -124,16 +124,17 @@ Khai báo tại `src/backend/src/sessions/sessions.constants.ts`, khớp hằng 
 | NFR-15 | Có thể chạy lại toàn bộ môi trường từ README | Làm theo [README](../README.md) |
 | NFR-16 | Kiểm chứng luồng hai chiều Học viên → PT → Học viên: gửi yêu cầu, PT duyệt/từ chối, học viên thấy trạng thái mới | Kiểm thử E2E feat-019, feat-023; [test-plan.md](test-plan.md) |
 | NFR-17 | Không có đăng ký công khai: tài khoản học viên do PT cấp khi tạo hồ sơ và bị khóa khi lưu trữ | feat-018; `auth.service.ts`, `clients.service.ts` |
+| NFR-18 | Cập nhật dữ liệu tự động bằng Polling 2.000 ms cho các nguồn được hỗ trợ theo vai trò + màn hình; tạm dừng khi tab ẩn/Zalo `AppPaused`; làm mới khi visible/focus/pageshow/online/Zalo `AppResumed`; không dùng WebSocket/SSE/push; không đảm bảo cập nhật tức thời hoặc giới hạn cứng 2 giây | `syncScheduler.mjs`, `AppContext.jsx`, `auto-sync.test.cjs` |
 
 ## 8. Ràng buộc và giới hạn đã biết
 
-- Test tự động có 30 tệp/333 ca `node:test` (13 unit/99 ca + 17 integration/234 ca) chạy trên `src/backend/dist`; final audit 23/12/2026 trên working tree sau nâng cấp Polling + InBody đạt **333/333**, 234/234 integration đạt trên PostgreSQL 19 local cô lập `127.0.0.1:55433`; log `evidence/final-audit/logs/test-run.log`. Lịch sử tuần 13 (28 tệp/316 ca trên HEAD `1cf04b0`) giữ tại `evidence/week-13/logs/test-run.log`. Frontend chưa có test component render thực; đã có test hành vi thuần cho scheduler/cleanup (`auto-sync.test.cjs`) và phân tích InBody (`inbody-analytics.test.cjs`), `tests/e2e` vẫn là kịch bản thủ công.
+- Test tự động hiện có 31 tệp/346 ca `node:test` (14 unit/110 ca + 17 integration/236 ca) chạy trên `src/backend/dist`; lần chạy P1-02 ngày 26/12/2026 đạt **346/346**, toàn bộ integration đạt trên PostgreSQL 19 local cô lập `127.0.0.1:55434`; log `evidence/p1-02-uc04-completion-time/logs/test-run.log`. Lịch sử final audit 23/12/2026 (30 tệp/333 ca) giữ tại `evidence/final-audit/logs/test-run.log`; tuần 13 (28 tệp/316 ca trên HEAD `1cf04b0`) giữ tại `evidence/week-13/logs/test-run.log`. Frontend chưa có test component render thực; đã có test hành vi thuần cho scheduler/cleanup (`auto-sync.test.cjs`), phân tích InBody (`inbody-analytics.test.cjs`) và điều kiện thời gian hoàn thành UC-04 (`session-completion-eligibility.test.cjs`), `tests/e2e` vẫn là kịch bản thủ công.
 - JWT lưu trong `localStorage` (phạm vi đồ án), chưa dùng `nativeStorage`.
 - Chưa kiểm thử trên điện thoại Zalo thật; mới dùng Zalo Dev Simulator, iframe 390px và Chrome headless mobile emulation cho ảnh minh họa InBody; chưa có UAT độc lập.
-- Zalo OA chỉ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật vì chưa có OA doanh nghiệp được xác thực.
-- Đánh giá người dùng với PT và khách hàng mẫu được thực hiện trong tuần 12 (cửa G2), không phải đợt thử nghiệm dài sau khi khóa tính năng.
+- Zalo OA/ZNS chưa được tích hợp chính thức; hệ thống là Zalo Mini App. Luồng liên hệ chỉ **mô phỏng 1 chiều** trong CRM (tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật vì chưa có OA doanh nghiệp được xác thực). Nhắc lịch chỉ ghi nhận `reminderStatus` và lịch sử tương tác nội bộ, không gửi thông báo tự động.
+- Chưa có đủ minh chứng xác nhận đã thực hiện đánh giá độc lập với PT/khách hàng thực tế. Repository chỉ ghi nhận kiểm thử nội bộ do sinh viên tự thực hiện thủ công trên hai vai trò (chưa có kết quả từng ca/ngày kiểm thử được xác nhận); checklist 8 Use Case chính đang ở trạng thái `NOT RUN`. 26 ảnh giao diện ngày 19/12/2026 và 10 ảnh InBody ngày 23/12/2026 là hình minh họa giao diện, không phải UAT hay minh chứng kiểm thử tự động.
 - Bundle frontend còn cảnh báo >500 kB (final audit 23/12/2026: JS 559,55 kB, CSS 157,79 kB, 548 module), chưa code-split.
-- Không có WebSocket/SSE/push; **đã triển khai Polling 2.000 ms + Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff, chống race/response cũ. Đây không phải push tức thời tuyệt đối; độ trễ xấp xỉ một chu kỳ polling + thời gian phản hồi API. Không còn nợ `sessionDate` khi duyệt đổi lịch (`sessionDate`/`sessionDateCanonical` đã cập nhật).
+- Không có WebSocket/SSE/push; **đã triển khai Polling 2.000 ms + Refresh on Focus/Visibility/pageshow/online/Zalo resume** theo vai trò/màn hình, tạm dừng khi tab ẩn/Zalo `AppPaused`, backoff khi lỗi API và chống race/response cũ. Dữ liệu thuộc các nguồn được hỗ trợ tự cập nhật khi ứng dụng đang hoạt động; đây không phải cập nhật tức thời, độ trễ phụ thuộc chu kỳ Polling, thời gian phản hồi API, trạng thái ứng dụng và backoff, không có bảo đảm cập nhật trong tối đa 2 giây. Polling phù hợp với phạm vi MVP nhưng cần đánh giá hiệu năng khi mở rộng quy mô. Không còn nợ `sessionDate` khi duyệt đổi lịch (`sessionDate`/`sessionDateCanonical` đã cập nhật).
 - Font Quicksand tải từ Google Fonts, có fallback nhưng phụ thuộc mạng.
 
 ## 9. Truy vết

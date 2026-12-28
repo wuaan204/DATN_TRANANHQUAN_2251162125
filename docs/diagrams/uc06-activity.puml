@@ -1,0 +1,64 @@
+@startuml
+title Biểu đồ hoạt động - Phê duyệt/từ chối yêu cầu đổi lịch
+|PT|
+start
+:Chọn yêu cầu Chờ duyệt;
+:Chọn Duyệt hoặc Từ chối;
+:Nhập phản hồi tương ứng:\nghi chú (nếu duyệt)\nhoặc lý do (bắt buộc);
+|Hệ thống|
+:Kiểm tra yêu cầu và điều kiện chung;
+if (Yêu cầu không hợp lệ\nhoặc đã xử lý?) then (Có)
+  |PT|
+  :Nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|Hệ thống|
+if (Yêu cầu hết hiệu lực?) then (Có)
+  :Ghi nhận Không còn hiệu lực;
+  |PT|
+  :Nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|Hệ thống|
+if (Duyệt?) then (Có)
+  :Kiểm tra điều kiện học viên;
+  if (Học viên không đủ điều kiện?) then (Có)
+    |PT|
+    :Nhận thông báo lỗi;
+    stop
+  else (Không)
+  endif
+  |Hệ thống|
+  :Kiểm tra khung mới (UC-03);
+  if (Khung giờ không khả dụng?) then (Có)
+    :Giữ lịch cũ;
+    |PT|
+    :Nhận thông báo lỗi;
+    stop
+  else (Không)
+  endif
+  |Hệ thống|
+  :Dời lịch, giữ Sắp tới, reset nhắc;
+  :Cập nhật Đã duyệt, ghi lịch sử;
+  |PT|
+  :Xem kết quả;
+  stop
+else (Không)
+endif
+|Hệ thống|
+:Kiểm tra lý do từ chối;
+if (Lý do không hợp lệ?) then (Có)
+  |PT|
+  :Nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|Hệ thống|
+:Cập nhật Từ chối, giữ lịch cũ;
+:Ghi lịch sử từ chối;
+|PT|
+:Xem kết quả;
+stop
+@enduml

@@ -282,10 +282,16 @@ export class SessionsService {
         );
       }
 
-      const sessionYmd = this.getSessionYmd(session);
-
       if (session.client.packageUsed >= session.client.packageTotal) {
         throw new BadRequestException('Gói tập đã hết buổi');
+      }
+
+      const sessionYmd = this.getSessionYmd(session);
+      const timeRange = getSlotDateRange(sessionYmd, session.time);
+      if (now.getTime() < timeRange.end.getTime()) {
+        throw new BadRequestException(
+          'Chưa thể hoàn thành buổi tập trước thời điểm kết thúc',
+        );
       }
 
       const newPackageUsed = session.client.packageUsed + 1;

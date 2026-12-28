@@ -18,7 +18,7 @@
 ### 1.2 Các điểm đau chính
 
 1. **Hồ sơ phân tán**: tên, số điện thoại, mục tiêu, gói tập nằm ở nhiều nơi; không có một hồ sơ duy nhất.
-2. **Quên học viên vắng**: không có cơ chế đếm số ngày kể từ lần tương tác gần nhất, nên học viên "nguội" mà PT không biết.
+2. **Không theo dõi học viên lâu ngày chưa tập**: không có cơ chế đếm số ngày kể từ buổi tập hoàn thành gần nhất (hoặc từ ngày tạo hồ sơ nếu chưa từng tập), nên học viên gián đoạn tập luyện mà PT không biết.
 3. **Trùng khung giờ**: PT dạy theo 7 khung giờ cố định trong ngày; khi đặt lịch thủ công dễ hẹn hai học viên cùng giờ.
 4. **Không rõ số buổi còn lại**: gói tập (ví dụ 24 buổi) bị trừ bằng tay, dễ lệch giữa sổ và thực tế.
 5. **Chỉ số InBody rời rạc**: mỗi lần đo ghi ở một nơi, không so sánh được với lần trước.
@@ -30,7 +30,7 @@
 
 - Cần **một hồ sơ học viên duy nhất** làm trung tâm (`Client`).
 - Cần **trạng thái buổi tập** và **một khung giờ chỉ một buổi** để chống trùng.
-- Cần **trường thời điểm tương tác gần nhất** để tính cảnh báo vắng.
+- Cần **`lastWorkoutDate`** (hoặc `createdAt` nếu chưa từng hoàn thành buổi tập) để tính cảnh báo học viên lâu ngày chưa tập; không dùng `lastInteractionAt` cho nghiệp vụ này.
 - Cần **lịch sử** cho InBody và ghi chú, không chỉ giá trị mới nhất.
 - Cần **luồng đổi lịch có kiểm tra lịch trống** thay vì trao đổi tự do qua chat.
 

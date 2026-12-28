@@ -18,11 +18,11 @@ Xây dựng **Zalo Mini App** giúp một Personal Trainer (PT) quản lý học
 | ID | Chức năng | Mô tả | Tiêu chí đạt (đo được) | Mã tham chiếu |
 |---|---|---|---|---|
 | F1 | **Client CRUD** | Thêm, xem, sửa, lưu trữ (xóa mềm) học viên; hồ sơ gồm tên, SĐT, mục tiêu, gói tập, trạng thái, ghi chú | Tạo mới thành công; SĐT trùng trả 409; sửa đồng bộ tài khoản đăng nhập; lưu trữ ẩn khỏi danh sách nhưng giữ lịch sử | `src/backend/src/clients/`, `src/my-app/src/pages/clients.jsx` |
-| F2 | **Workouts / Sessions** | Xếp buổi tập theo 7 khung giờ chuẩn; đổi lịch; hủy/vắng; hoàn thành buổi và trừ gói | Không cho trùng khung giờ (409); hoàn thành trong transaction; `progressText` đúng `Buổi X/Y` | `src/backend/src/sessions/`, `src/my-app/src/pages/workouts.jsx` |
+| F2 | **Workouts / Sessions** | Xếp buổi tập theo 7 khung giờ chuẩn; đổi lịch; hủy/vắng; hoàn thành buổi và trừ gói | Không cho trùng khung giờ (409); chỉ hoàn thành khi đã đến/quá thời điểm kết thúc (UTC+7); hoàn thành trong transaction; `progressText` đúng `Buổi X/Y` | `src/backend/src/sessions/`, `src/my-app/src/pages/workouts.jsx` |
 | F3 | **InBody** | Nhập và xem lịch sử cân nặng, mỡ cơ thể, khối cơ, BMI; 4 thẻ chỉ số + biểu đồ đường tương tác, lọc 1/3/6 tháng/tất cả, tooltip và lịch sử dưới biểu đồ (dùng chung PT/học viên) | Tạo/sửa/xóa bản ghi; validate chỉ số; học viên chỉ đọc dữ liệu của mình; dữ liệu thiếu hiển thị `--`, không tạo 0/NaN/điểm giả | `src/backend/src/inbody/`, `src/my-app/src/pages/progress.jsx`, `src/my-app/src/pages/client/inbody.jsx`, `src/my-app/src/components/inbody/InBodyAnalytics.jsx`, `src/my-app/src/utils/inbodyAnalytics.mjs` |
 | F4 | **Interactions** | Ghi chú tương tác, việc cần làm tiếp theo, đánh dấu đã xử lý; lịch sử theo học viên | Thêm/sửa trạng thái/xóa ghi chú; ghi chú mới nhất lên đầu | `src/backend/src/interactions/`, `src/my-app/src/pages/clients.jsx` |
 | F5 | **Dashboard** | Một lần gọi trả về: tổng học viên, đang tập, buổi trong tuần, số bản ghi InBody, khách chờ Zalo, buổi hôm nay, yêu cầu đổi lịch chờ duyệt | Số liệu khớp CSDL; buổi hôm nay có tên/SĐT; có banner yêu cầu chờ | `src/backend/src/dashboard/`, `src/my-app/src/pages/dashboard.jsx` |
-| F6 | **Cảnh báo vắng ≥ 7 ngày** | Tính `inactiveDays` động từ `lastInteractionAt`; đưa khách vắng ≥ 7 ngày lên dashboard, sắp xếp lâu nhất trước | Khách 7 ngày xuất hiện; khách 6 ngày không xuất hiện; danh sách giảm dần theo số ngày | `src/backend/src/common/inactive-days.ts`, `dashboard.service.ts` |
+| F6 | **Cảnh báo học viên lâu ngày chưa tập** | Tính `inactiveDays` động từ `lastWorkoutDate` (nếu chưa từng hoàn thành thì từ `createdAt`); chỉ lấy học viên chưa lưu trữ, `Đang tập`, từ 7 ngày trở lên; đưa lên dashboard, sắp xếp lâu nhất trước; không dùng `lastInteractionAt` | Học viên 7 ngày xuất hiện; 6 ngày không xuất hiện; chưa từng tập tính từ `createdAt`; đã lưu trữ hoặc không `Đang tập` không xuất hiện; danh sách giảm dần theo số ngày | `src/backend/src/common/inactive-days.ts`, `dashboard.service.ts` |
 
 ## 3. Hai vai trò và phân quyền
 
@@ -51,7 +51,7 @@ Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT du
 - Luồng học viên xin đổi lịch → PT duyệt/từ chối (`RescheduleRequest`).
 - Lịch làm việc thực tế của PT theo 7 thứ + chặn ngày/khung giờ + Availability Engine dùng chung.
 - Mô phỏng Zalo OA một chiều (gửi tin vào CRM, đánh dấu đã tiếp nhận).
-- Tự động đồng bộ dữ liệu giữa các phiên PT/học viên bằng Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume theo vai trò/màn hình (không dùng WebSocket/SSE/push; tạm dừng khi app nền).
+- Tự động đồng bộ dữ liệu giữa các phiên PT/học viên bằng Polling 2.000 ms kết hợp refresh khi focus/visible/pageshow/online hoặc Zalo resume theo vai trò/màn hình; tạm dừng khi tab ẩn/Zalo `AppPaused`, backoff khi lỗi API (không dùng WebSocket/SSE/push). Đây là cập nhật gần thời gian thực, không phải tức thời; độ trễ phụ thuộc chu kỳ, thời gian phản hồi API, trạng thái ứng dụng và backoff; cần đánh giá hiệu năng khi mở rộng quy mô.
 - Dữ liệu demo: 5 học viên gốc, seed 500 học viên để kiểm tra tải.
 
 ## 5. Ngoài phạm vi (không làm trong 10 tuần triển khai, tuần 3–12)
@@ -60,8 +60,8 @@ Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT du
 |---|---|
 | **Thanh toán / billing / hóa đơn** | Cần tích hợp cổng thanh toán và đối soát; không cần để chứng minh bài toán quản lý |
 | **Chat 2 chiều thời gian thực** | Cần socket, lưu hội thoại, chính sách OA thật; đồ án chỉ mô phỏng 1 chiều |
-| **Thông báo đẩy Zalo OA/ZNS chính thức** | Cần tài khoản doanh nghiệp và xác thực OA; đồ án dùng luồng Zalo OA mô phỏng (ghi thẳng vào CRM) |
-| **Gợi ý bằng AI/ML** | Ngoài phạm vi MVP; cảnh báo chỉ dùng quy tắc ≥ 7 ngày, không huấn luyện mô hình |
+| **Thông báo đẩy/nhắc lịch tự động qua Zalo OA/ZNS chính thức** | Cần tài khoản doanh nghiệp và xác thực OA; đồ án chỉ mô phỏng liên hệ Zalo OA một chiều trong CRM, còn nhắc lịch chỉ ghi nhận trạng thái và lịch sử nội bộ |
+| **Gợi ý bằng AI/ML** | Ngoài phạm vi MVP; cảnh báo học viên lâu ngày chưa tập chỉ dùng quy tắc ≥ 7 ngày theo `lastWorkoutDate`/`createdAt`, không huấn luyện mô hình |
 | **Ảnh tiến độ, video, tệp đính kèm** | Không có nhu cầu bắt buộc và tốn hạ tầng lưu trữ; MVP chỉ lưu chỉ số InBody dạng số |
 | **Tích hợp IoT / wearable** | Cần thiết bị và giao thức riêng; không cần để chứng minh luồng quản lý |
 | Nhiều PT / nhiều chi nhánh | `WorkSchedule` và `BlockedSlot` đang là global; cần thêm `ptId` mới mở rộng được |
@@ -76,17 +76,17 @@ Tương tác lịch hai chiều: Học viên gửi `RescheduleRequest` → PT du
 
 - Một PT, tối đa vài trăm học viên; hiệu năng seed 500 học viên được kiểm tra dưới 2 giây (`feature_list.json` feat-018).
 - Học viên có điện thoại dùng Zalo; không yêu cầu cài ứng dụng khác.
-- Zalo OA ở chế độ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật (do chưa có OA doanh nghiệp được xác thực).
+- Zalo OA ở chế độ **mô phỏng 1 chiều**: tin nhắn học viên ghi trực tiếp vào bảng CRM, không gửi qua hạ tầng Zalo thật (do chưa có OA doanh nghiệp được xác thực); nhắc lịch chỉ ghi nhận trạng thái/lịch sử nội bộ, không gửi thông báo tự động.
 - Múi giờ cố định **UTC+7**, không có DST.
 - Ngày nghiệp vụ dùng chuỗi `DD/MM/YYYY` (hoặc nhãn `Hôm nay` / `Ngày mai`) để khớp giao diện.
 - Ảnh, video, tệp đính kèm không được lưu trong MVP.
-- Đánh giá người dùng diễn ra trong tuần 12 (cửa G2) với PT và một số khách hàng mẫu, không phải một đợt thử nghiệm dài sau khi đã khóa tính năng.
+- Kế hoạch ban đầu dự kiến đánh giá người dùng trong tuần 12 (cửa G2) với PT và một số khách hàng mẫu. Kết quả thực tế: chưa có đủ minh chứng xác nhận đã có PT/khách hàng thực tế tham gia đánh giá độc lập; repository chỉ ghi nhận kiểm thử nội bộ do sinh viên tự thực hiện thủ công trên hai vai trò, chưa có kết quả từng ca/ngày kiểm thử được xác nhận.
 
 ## 7. Tiêu chí cửa
 
 - **G0 — chốt phạm vi**: 6 chức năng + 2 vai trò được mô tả, mỗi chức năng có tiêu chí đạt và màn hình tương ứng (tài liệu này).
 - **G1 — luồng chính chạy end-to-end**: PT đăng nhập, tạo học viên, xếp buổi, hoàn thành buổi, nhập InBody, ghi chú, đổi lịch; dữ liệu còn sau khi tải lại. Trạng thái: đã chạy với API thật, nhưng **chưa có log kiểm thử trên điện thoại thật** (xem [test-plan.md](test-plan.md)).
-- **G2 — đóng gói MVP và đánh giá người dùng**: kiểm thử với PT và một số khách hàng mẫu (tuần 12), gồm kiểm thử RBAC/cách ly dữ liệu và luồng hai chiều Học viên → PT → Học viên.
+- **G2 — đóng gói MVP và đánh giá người dùng (kế hoạch ban đầu)**: dự kiến kiểm thử với PT và một số khách hàng mẫu trong tuần 12, gồm kiểm thử RBAC/cách ly dữ liệu và luồng hai chiều Học viên → PT → Học viên. Trạng thái thực tế: đã đóng gói MVP và có kiểm thử nội bộ do sinh viên thực hiện; chưa có UAT độc lập với PT/khách hàng thực tế; checklist nội bộ 8 Use Case chính đang ở trạng thái `NOT RUN`.
 
 ## 8. Truy vết
 

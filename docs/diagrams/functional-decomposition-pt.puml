@@ -1,0 +1,43 @@
+@startwbs
+
+* Phân hệ Huấn luyện viên Cá nhân (PT)
+** 0. Đăng nhập và phiên làm việc
+*** Đăng nhập bằng SĐT và mật khẩu
+*** Đăng xuất khỏi hệ thống
+** 1. Quản lý Vận hành & Đào tạo
+*** 1.1. Quản lý hồ sơ và tài khoản học viên
+**** Thêm mới hồ sơ học viên
+**** Cập nhật thông tin hồ sơ
+**** Cấp tài khoản truy cập cho học viên
+**** Khóa / lưu trữ hồ sơ ngừng theo dõi
+**** Tìm kiếm và lọc danh sách học viên
+**** Cập nhật trạng thái đã liên hệ chăm sóc
+*** 1.2. Thiết lập lịch làm việc và khung giờ bận
+**** Cấu hình lịch làm việc theo thứ trong tuần
+**** Chặn / mở lại ngày và khung giờ bận
+*** 1.3. Quản lý lịch buổi tập
+**** Tạo lịch buổi tập mới
+**** Điều chỉnh thời gian buổi tập
+**** Hủy lịch buổi tập
+**** Đánh dấu học viên vắng mặt
+**** Ghi nhận nhắc lịch tập
+*** 1.4. Xác nhận hoàn thành buổi tập và trừ gói tập
+**** Xác nhận hoàn thành buổi tập
+**** Tự động trừ số buổi còn lại trong gói
+*** 1.5. Phê duyệt / từ chối yêu cầu đổi lịch
+**** Xem danh sách yêu cầu đổi lịch chờ duyệt
+**** Phê duyệt yêu cầu và cập nhật lịch tập
+**** Từ chối yêu cầu kèm lý do phản hồi
+** 2. Theo dõi, Chăm sóc & Phản hồi
+*** 2.1. Xem thống kê tổng quan và cảnh báo chăm sóc
+**** Xem số liệu thống kê tổng hợp
+**** Xem danh sách buổi tập trong ngày
+**** Xem cảnh báo học viên vắng từ 7 ngày
+*** 2.2. Quản lý chỉ số hình thể (InBody)
+**** Thêm bản ghi chỉ số InBody
+**** Chỉnh sửa / xóa bản ghi InBody
+**** Xem lịch sử và so sánh chênh lệch chỉ số
+*** 2.3. Quản lý ghi chú lịch sử tương tác
+**** Tạo ghi chú tương tác và kế hoạch tiếp theo
+**** Đánh dấu hoàn thành / xóa ghi chú
+@endwbs

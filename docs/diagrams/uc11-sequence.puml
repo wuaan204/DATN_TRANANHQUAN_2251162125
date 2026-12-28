@@ -1,0 +1,61 @@
+@startuml
+title Biểu đồ trình tự - Quản lý lịch buổi tập
+hide footbox
+actor "PT" as PT
+participant "Zalo Mini App\n(React)" as FE
+participant "NestJS Backend" as BE
+database PostgreSQL as DB
+
+alt Xem lịch tập
+  PT -> FE: Mở danh sách và lọc buổi tập
+  FE -> BE: GET /api/sessions
+  BE -> DB: Truy vấn buổi tập
+  DB --> BE: Danh sách buổi tập
+  BE --> FE: Dữ liệu lịch tập
+  FE --> PT: Hiển thị danh sách và chi tiết
+else Tạo / Đổi lịch trực tiếp
+  PT -> FE: Chọn Tạo mới hoặc Đổi lịch trực tiếp
+  FE -> BE: POST /api/sessions hoặc\nPATCH /api/sessions/:id/reschedule
+  ref over BE, DB : Kiểm tra điều kiện học viên/buổi tập\nvà khung giờ theo UC-03 (bỏ qua buổi đang đổi nếu có)
+  alt Hợp lệ
+    alt Tạo buổi tập
+      BE -> DB: Tạo buổi Sắp tới, Chưa nhắc,\nghi nhận tiến độ gói
+    else Đổi lịch trực tiếp
+      BE -> DB: Dời buổi, giữ Sắp tới, Chưa nhắc;\nvô hiệu hóa yêu cầu đổi lịch;\ncập nhật tương tác
+    end
+    BE --> FE: 200/201 - Kết quả
+    FE --> PT: Hiển thị kết quả\n(đổi lịch kèm thông tin xác nhận)
+  else Không hợp lệ
+    BE --> FE: 400/409 - Lý do (hoàn tác)
+    FE --> PT: Thông báo lỗi; giữ nguyên
+  end
+else Hủy / Đánh dấu vắng
+  PT -> FE: Chọn Hủy hoặc Đánh dấu vắng
+  FE -> BE: PATCH /api/sessions/:id/cancel\n{Đã hủy | Vắng mặt}
+  BE -> DB: Kiểm tra điều kiện thời gian\n(Hủy trước bắt đầu / Vắng sau kết thúc)
+  alt Hợp lệ
+    BE -> DB: Cập nhật Đã hủy/Vắng mặt; giải phóng khung;\nkhông trừ gói; vô hiệu hóa yêu cầu chờ
+    BE --> FE: 200 OK
+    FE --> PT: Hiển thị kết quả
+  else Không hợp lệ
+    BE --> FE: 400 - Lỗi điều kiện (hoàn tác)
+    FE --> PT: Thông báo lỗi
+  end
+else Ghi nhận nhắc lịch
+  PT -> FE: Bấm Đã nhắc lịch
+  FE -> BE: PATCH /api/sessions/:id/remind
+  BE -> DB: Kiểm tra Sắp tới chưa bắt đầu,\nhọc viên chưa lưu trữ
+  alt Hợp lệ
+    BE -> DB: Cập nhật Đã nhắc; ghi REMINDER_CONFIRMED\n(bỏ qua nếu trùng); chỉ ghi nhận nội bộ,\nkhông gửi Zalo OA/ZNS
+    BE --> FE: 200 OK
+    FE --> PT: Hiển thị kết quả
+  else Không hợp lệ
+    BE --> FE: 400 - Không thể ghi nhận (hoàn tác)
+    FE --> PT: Thông báo lỗi
+  end
+else Hoàn thành buổi tập
+  PT -> FE: Chọn Hoàn thành buổi tập
+  ref over PT, FE, BE, DB : Thực hiện theo UC-04\n(chỉ khi đã đến/qua thời điểm kết thúc)
+  FE --> PT: Hiển thị kết quả
+end
+@enduml

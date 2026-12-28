@@ -659,4 +659,45 @@ if (!config) {
       assert.equal(res.status, 403);
     }
   });
+
+  test('HTTP-UC04 — Hoàn thành trước thời điểm kết thúc bị từ chối qua HTTP, không đổi dữ liệu', async () => {
+    const linked = await createLinkedClient('UC04_FUTURE', {
+      packageTotal: 5,
+      packageUsed: 0,
+    });
+    const futureYmd = dateUtils.addDaysYmd(dateUtils.getVietnamTodayYmd(), 3);
+    const futureSession = await createDirectSession(
+      linked.client.id,
+      futureYmd,
+      STANDARD_TIME_SLOTS[3]
+    );
+
+    const completeRes = await api(
+      'PATCH',
+      `/sessions/${futureSession.id}/complete`,
+      { token: ptToken }
+    );
+    assert.equal(completeRes.status, 400);
+    assert.match(
+      completeRes.data.message || '',
+      /Chưa thể hoàn thành buổi tập trước thời điểm kết thúc/
+    );
+
+    const dbSession = await prisma.session.findUnique({
+      where: { id: futureSession.id },
+    });
+    const dbClient = await prisma.client.findUnique({
+      where: { id: linked.client.id },
+    });
+    const completionLogs = await prisma.interactionLog.count({
+      where: {
+        clientId: linked.client.id,
+        kind: 'SESSION_EVENT',
+        eventType: 'SESSION_COMPLETED',
+      },
+    });
+    assert.equal(dbSession.status, 'Sắp tới');
+    assert.equal(dbClient.packageUsed, 0);
+    assert.equal(completionLogs, 0);
+  });
 }

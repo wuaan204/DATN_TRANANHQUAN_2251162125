@@ -1,0 +1,71 @@
+@startuml
+title Biểu đồ hoạt động - Quản lý lịch buổi tập
+|PT|
+start
+:Mở Lịch và Buổi tập;
+:Chọn thao tác;
+if (Xem lịch tập?) then (Có)
+  |PT|
+  :Xem danh sách\nvà chi tiết buổi;
+  stop
+else (Không)
+endif
+|PT|
+if (Tạo mới hoặc đổi lịch trực tiếp?) then (Có)
+  |Hệ thống|
+  :Tạo: kiểm tra học viên, tài khoản, số buổi;\nĐổi: kiểm tra buổi Sắp tới, học viên chưa lưu trữ;\nKhung giờ theo UC-03 (bỏ qua buổi đang đổi);
+  if (Hợp lệ?) then (Có)
+    |Hệ thống|
+    :Tạo: Sắp tới, Chưa nhắc, ghi tiến độ;\nĐổi: dời lịch, reset nhắc,\nvô hiệu hóa yêu cầu chờ, cập nhật tương tác;
+  else (Không)
+    |Hệ thống|
+    :Không thay đổi;
+  endif
+  |PT|
+  :Xem kết quả hoặc nhận thông báo lỗi\n(và thông tin xác nhận nếu đổi lịch);
+  stop
+else (Không)
+endif
+|PT|
+if (Hủy hoặc đánh dấu vắng?) then (Có)
+  |Hệ thống|
+  :Kiểm tra Sắp tới:\nHủy trước bắt đầu;\nVắng sau thời điểm kết thúc;
+  if (Hợp lệ?) then (Có)
+    |Hệ thống|
+    :Đã hủy/Vắng mặt; giải phóng khung;\nkhông trừ gói; vô hiệu hóa yêu cầu chờ;
+  else (Không)
+    |Hệ thống|
+    :Không thay đổi;
+  endif
+  |PT|
+  :Xem kết quả hoặc nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|PT|
+if (Ghi nhận nhắc lịch?) then (Có)
+  |Hệ thống|
+  :Kiểm tra Sắp tới, chưa bắt đầu,\nhọc viên chưa lưu trữ;
+  if (Hợp lệ?) then (Có)
+    |Hệ thống|
+    :Đã nhắc (bỏ qua nếu trùng);\nkhông đổi trạng thái buổi, chỉ ghi nhận nội bộ;\nnghi lịch sử, cập nhật tương tác;
+  else (Không)
+    |Hệ thống|
+    :Không thay đổi;
+  endif
+  |PT|
+  :Xem kết quả hoặc nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|PT|
+if (Hoàn thành buổi tập?) then (Có)
+  |Hệ thống|
+  :Thực hiện theo UC-04;\nchỉ khi đã đến/qua kết thúc;
+  |PT|
+  :Xem kết quả;
+  stop
+else (Không)
+endif
+stop
+@enduml

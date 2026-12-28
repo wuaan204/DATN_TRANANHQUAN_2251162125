@@ -26,7 +26,7 @@
 | --- | --- |
 | Nguyễn Văn An | Học viên chính xuyên suốt video, có tài khoản học viên liên kết |
 | Trần Minh Đức | Học viên mẫu được tạo mới để demo thêm, sửa, lưu trữ, khôi phục |
-| Lê Văn Cường | Học viên có cảnh báo lâu chưa tương tác (nếu dữ liệu phù hợp) |
+| Lê Văn Cường | Học viên thuộc danh sách cảnh báo học viên lâu ngày chưa tập (nếu dữ liệu phù hợp) |
 | Một buổi tập đã kết thúc của An, chưa hoàn thành | Demo đánh dấu hoàn thành |
 | Một buổi tập sắp tới của An | Demo đổi lịch; ưu tiên dùng buổi vừa tạo ở cảnh 4 |
 | Một khung giờ đã đặt | Demo kiểm soát trùng lịch |
@@ -44,7 +44,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 - Cảnh học viên: hiển thị màn hình điện thoại ở giữa, đủ lớn để đọc chữ.
 - Cảnh tương tác: laptop khoảng 75% chiều ngang, điện thoại khoảng 25%; phóng to khi nội dung khó đọc.
 - Tắt thông báo cá nhân, kiểm tra âm thanh, không cần webcam hay hiệu ứng chuyển cảnh phức tạp.
-- Khi chuyển giữa hai thiết bị, hiển thị thao tác làm mới dữ liệu nếu cần; không tuyên bố đồng bộ real-time nếu hệ thống chưa hỗ trợ.
+- Khi chuyển giữa hai thiết bị, dữ liệu thuộc phạm vi hỗ trợ tự cập nhật bằng Polling 2.000 ms khi ứng dụng đang hoạt động hoặc khi quay lại ứng dụng; không cần F5 và không tuyên bố đồng bộ tức thời.
 
 ## 1. Giới thiệu hệ thống
 
@@ -128,7 +128,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 **Thao tác**
 
-1. Mở cổng học viên Nguyễn Văn An, cập nhật dữ liệu nếu cần.
+1. Mở cổng học viên Nguyễn Văn An; chờ đồng bộ tự động hoặc quay lại ứng dụng để làm mới nếu cần.
 2. Hiển thị tiến độ gói tập.
 3. Truy cập lịch tập cá nhân.
 4. Chỉ vào buổi tập vừa được PT tạo ở cảnh 4.
@@ -171,12 +171,12 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 
 **Thao tác**
 
-1. Quay lại giao diện PT, cập nhật dữ liệu nếu cần.
+1. Quay lại giao diện PT; chờ đồng bộ tự động hoặc focus lại ứng dụng.
 2. Hiển thị cảnh báo yêu cầu đổi lịch mới và mở chi tiết.
 3. Chỉ lịch cũ, lịch đề xuất và lý do đổi lịch.
 4. Nhập ghi chú phản hồi và duyệt yêu cầu.
 5. Kiểm tra buổi tập chuyển sang khung giờ mới, khung giờ cũ được giải phóng.
-6. Chuyển sang điện thoại, cập nhật dữ liệu và kiểm tra lịch tập mới cùng kết quả yêu cầu.
+6. Chuyển sang điện thoại, chờ đồng bộ tự động rồi kiểm tra lịch tập mới cùng kết quả yêu cầu.
 7. Xem lịch sử xử lý yêu cầu.
 
 **Lời thuyết minh**
@@ -200,7 +200,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 1. PT mở một buổi tập đã kết thúc nhưng chưa hoàn thành.
 2. Chọn Hoàn thành buổi tập và xác nhận nếu có hộp thoại.
 3. Kiểm tra trạng thái buổi tập và tiến độ gói tập trong hồ sơ.
-4. Kiểm tra thông tin tương ứng trên điện thoại sau khi cập nhật dữ liệu.
+4. Kiểm tra thông tin tương ứng trên điện thoại sau khi đồng bộ tự động.
 
 **Lời thuyết minh**
 
@@ -292,8 +292,8 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 - Tài khoản demo: PT `0900000000` / `123456`; Học viên `0901 234 567` / `123456` (tài khoản seed/demo; học viên mới do PT tạo có mật khẩu ngẫu nhiên hiển thị một lần).
 - Lịch làm việc: đủ 7 ngày **T2–CN** trên 7 khung giờ chuẩn; mặc định T2–T7 làm việc, CN nghỉ; PT có thể chặn ngày/khung giờ.
 - Xung đột khung giờ trả mã **409** (ví dụ tạo/duyệt lịch khi khung đã có người đặt); backend kiểm tra lại bằng Availability Engine.
-- Hoàn thành buổi tập và duyệt yêu cầu đổi lịch chạy trong **transaction** để trừ gói/đổi lịch nhất quán; hoàn thành bất kỳ lúc nào khi buổi còn “Sắp tới”.
-- Đồng bộ dữ liệu: **Polling 2.000 ms kết hợp Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff và chống race/response cũ; không có WebSocket/SSE/push nên không phải push tức thời. Khi demo, thao tác trên thiết bị này sẽ tự hiện trên thiết bị kia trong khoảng một chu kỳ + thời gian phản hồi API, không cần F5.
+- Hoàn thành buổi tập và duyệt yêu cầu đổi lịch chạy trong **transaction** để trừ gói/đổi lịch nhất quán; chỉ hoàn thành khi buổi còn “Sắp tới” và thời điểm hiện tại đã đến/quá thời điểm kết thúc (UTC+7); trước giờ kết thúc nút bị khóa và backend từ chối.
+- Đồng bộ dữ liệu: **Polling 2.000 ms kết hợp refresh khi focus/visible/pageshow/online hoặc Zalo resume** theo vai trò/màn hình, tạm dừng khi tab ẩn/Zalo chạy nền, một chu kỳ tại một thời điểm, backoff khi lỗi API và chống race/response cũ; không có WebSocket/SSE/push nên không phải cập nhật tức thời. Khi demo, nếu ứng dụng đang hoạt động, thao tác trên thiết bị này sẽ tự hiện trên thiết bị kia sau chu kỳ Polling 2.000 ms và thời gian phản hồi API (có thể lâu hơn khi lỗi/backoff hoặc ứng dụng chạy nền), không cần F5.
 - InBody: dùng chung `InBodyAnalytics` cho PT/học viên với 4 thẻ chỉ số tương tác, biểu đồ đường SVG, lọc 1/3/6 tháng/tất cả (mặc định cân nặng, 3 tháng), tooltip, đơn vị kg/%/điểm %/kg/m²; PT vẫn có thể thêm/sửa/xóa bản ghi.
 
 ## 13. Ma trận đối chiếu Use Case
@@ -323,7 +323,7 @@ Chọn ngày và khung giờ theo thời điểm quay thực tế, bảo đảm 
 - [ ] Hai vai trò đăng nhập thành công và dùng chung backend.
 - [ ] Dữ liệu giả lập, khung giờ và bản ghi InBody được chuẩn bị.
 - [ ] Có một buổi đã kết thúc chưa hoàn thành và một buổi sắp tới có thể đổi lịch.
-- [ ] Kiểm tra luồng đổi lịch, tiếp nhận liên hệ và đồng bộ dữ liệu sau khi làm mới.
+- [ ] Kiểm tra luồng đổi lịch, tiếp nhận liên hệ và đồng bộ dữ liệu tự động khi ứng dụng đang hoạt động hoặc sau khi quay lại ứng dụng.
 - [ ] Kiểm tra log test thực tế, cập nhật số liệu thuyết minh nếu thay đổi.
 - [ ] Tắt thông báo cá nhân, kiểm tra âm thanh và độ phân giải.
 - [ ] Chạy thử kịch bản từ đầu đến cuối.

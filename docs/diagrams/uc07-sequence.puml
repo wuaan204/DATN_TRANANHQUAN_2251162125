@@ -1,0 +1,50 @@
+@startuml
+title Biểu đồ trình tự - Gửi và tiếp nhận yêu cầu liên hệ
+hide footbox
+actor "Học viên" as HV
+actor "PT" as PT
+participant "Zalo Mini App\n(React)" as FE
+participant "NestJS Backend" as BE
+database PostgreSQL as DB
+
+group Giai đoạn 1 - Học viên gửi yêu cầu liên hệ
+  HV -> FE: Nhập nội dung và chọn Gửi
+  FE -> BE: POST /api/client-portal/zalo-message\n{messageText}
+  activate BE
+  break Nội dung hoặc hồ sơ không hợp lệ
+    BE --> FE: 400/403 - Không thể gửi
+    FE --> HV: Thông báo lỗi
+  end
+  BE -> DB: Lưu lịch sử, nội dung gần nhất, cờ chờ;\ntăng phiên bản yêu cầu;\ncập nhật thời điểm tương tác
+  DB --> BE: Thành công
+  BE --> FE: 201 Created - Đã gửi
+  FE --> HV: Hiển thị Đang chờ PT tiếp nhận
+  deactivate BE
+end
+
+group Giai đoạn 2 - PT xác nhận tiếp nhận (có thể diễn ra sau)
+  PT -> FE: Mở yêu cầu đang chờ
+  PT -> FE: Xác nhận đã tiếp nhận\ntheo phiên bản đang xem
+  FE -> BE: POST /api/clients/:id/zalo-contact\n{zaloRevision}
+  activate BE
+  break Hồ sơ không hợp lệ hoặc đã lưu trữ
+    BE --> FE: 400/403 - Không thể xác nhận
+    FE --> PT: Thông báo lỗi
+  end
+  BE -> DB: Kiểm tra trạng thái chờ\nvà zaloRevision
+  alt Đã xác nhận cùng phiên bản
+    BE --> FE: 200 OK - Đã xác nhận trước đó
+    FE --> PT: Hiển thị trạng thái đã tiếp nhận
+  else Phiên bản khớp và chưa xác nhận
+    BE -> DB: Tắt cờ chờ, cập nhật tương tác;\nnghi lịch sử xác nhận
+    DB --> BE: Thành công
+    BE --> FE: 200 OK - Đã tiếp nhận
+    FE --> PT: Hiển thị kết quả
+    note over HV, FE: Học viên thấy trạng thái mới qua Polling/refresh\n(khi ứng dụng hoạt động; không phải push tức thời)
+  else Phiên bản không khớp hoặc không còn yêu cầu chờ
+    BE --> FE: 409 ZALO_REVISION_CONFLICT\n(kèm phiên bản hiện tại)
+    FE --> PT: Yêu cầu tải lại nội dung;\ngiữ nguyên nội dung mới và cờ chờ
+  end
+  deactivate BE
+end
+@enduml

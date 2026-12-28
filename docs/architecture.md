@@ -68,10 +68,17 @@
 
 ### 2.3 Đồng bộ dữ liệu tự động và InBody
 
-- Frontend dùng một scheduler tập trung (`src/my-app/src/utils/syncScheduler.mjs`) với chu kỳ mặc định **2.000 ms**; chỉ chọn các nguồn dữ liệu cần thiết theo vai trò (PT/CLIENT) và route đang hoạt động (ví dụ PT `/`: `clients + dashboard + sessions`; CLIENT `/client/inbody`: `portalProfile + portalInbody`).
-- Scheduler chỉ có một timer và một request đồng bộ tại một thời điểm; gộp trigger trùng, chạy lại sau request cũ nếu có refresh on focus đến muộn, tạm dừng khi tab ẩn/Zalo `AppPaused`, refresh ngay khi visible/focus/Zalo `AppResumed`, backoff khi lỗi (2s → 4s → 8s → 16s → 30s) và reset khi thành công.
-- Chống race condition bằng sequence guard (`createLatestRequestGuard`), `authVersionRef` và theo dõi mutation đang chạy; polling/focus không bật `isLoading` toàn cục và chỉ setState khi dữ liệu thực sự thay đổi (`dataEqual.mjs`).
-- Không dùng WebSocket/SSE/push; không thay đổi API contract, backend hay schema. Trạng thái polling không phải push tức thời, độ trễ xấp xỉ một chu kỳ + phản hồi API.
+- Frontend dùng một scheduler tập trung (`src/my-app/src/utils/syncScheduler.mjs`) với `SYNC_CONFIG.pollingIntervalMs = 2000`. Sau mỗi chu kỳ kết thúc, scheduler mới đặt timer cho chu kỳ kế tiếp (không chạy song song); vì vậy khoảng cách thực tế giữa hai lần bắt đầu đồng bộ bao gồm thời gian phản hồi API và trạng thái hệ thống, không phải bảo đảm chu kỳ tường cố định 2 giây.
+- Nguồn dữ liệu theo vai trò + route (`getSyncSources`):
+  - **PT:** mọi route có `clients`; `/` thêm `dashboard + sessions`; `/clients` và `/client-detail` thêm `sessions` (riêng `/client-detail` thêm `selectedClientDetail`); `/workouts` thêm `sessions + rescheduleRequests + workSchedule`; `/workout-detail` và `/workout-add` thêm `sessions`; `/progress` thêm `inbody`; các route PT khác chỉ có `clients`.
+  - **CLIENT:** mọi tab có `portalProfile`; `/client/home` thêm `portalSessions`; `/client/sessions` thêm `portalSessions + rescheduleRequests`; `/client/inbody` thêm `portalInbody`; `/client/profile` chỉ có `portalProfile`.
+  - Sau mỗi chu kỳ thành công, `notifySyncSubscribers` phát tín hiệu để các panel khung giờ đang mở tự tải lại availability (ví dụ panel đổi lịch nhanh, bảng ca trống, panel xin đổi lịch của học viên); các panel bỏ qua nếu đang submit hoặc đang có request và giữ dữ liệu cũ nếu lỗi.
+- Scheduler chỉ có một timer và tại một thời điểm chỉ có một chu kỳ đồng bộ đang chạy (trong chu kỳ có thể gọi song song các nguồn của màn hình). Trigger trùng trong cùng đợt lifecycle (trong cửa sổ 300 ms) được gộp; trigger khác đến khi đang có chu kỳ sẽ được xếp lại và chạy ngay sau khi chu kỳ hiện tại kết thúc.
+- Vòng đời: `visibilitychange` khi tab hidden hoặc Zalo `AppPaused` → `pause()` hủy timer và bỏ trigger đang chờ; tab visible, `focus`, `pageshow`, `online` hoặc Zalo `AppResumed` → `resume()` và kích hoạt làm mới ngay (khi request cũ kết thúc nếu đang có). Ẩn tab/Zalo pause không hủy request đang bay nhưng request đó không lên lịch chu kỳ kế tiếp.
+- Lỗi API: `refreshSyncSources` giữ dữ liệu cũ cho nguồn lỗi, trả `false`; scheduler tăng bộ đếm lỗi và giãn chu kỳ 4 → 8 → 16 → 30 giây (tối đa 30 giây), thành công reset về 2 giây. Lỗi 401 do lớp API xử lý đăng xuất; scheduler dừng khi `currentUser` về null.
+- Khi có mutation hoặc full refresh đang chạy (`shouldRun()` trả `false`), scheduler tạm nhường và thử lại sau 250 ms, không tính là lỗi. Chống race bằng sequence guard (`createLatestRequestGuard`), `authVersionRef`, vô hiệu hóa response cũ khi bắt đầu mutation và chỉ `setState` khi dữ liệu thực sự thay đổi (`dataEqual.mjs`); polling/focus không bật `isLoading` toàn cục.
+- Cleanup: khi đổi/đăng xuất tài khoản hoặc unmount, scheduler dừng timer và `bindSyncLifecycle` gỡ listener `visibilitychange`, `focus`, `pageshow`, `online`, `AppPaused`, `AppResumed`.
+- Không dùng WebSocket/SSE/push; không thay đổi API contract, backend hay schema. Đây là cập nhật **gần thời gian thực**, không phải tức thời: độ trễ phụ thuộc chu kỳ Polling, thời gian phản hồi API, trạng thái hoạt động của ứng dụng và backoff; không có cam kết cập nhật tối đa 2 giây. Theo dõi Polling chỉ áp dụng cho các nguồn được map ở trên; chưa đánh giá hiệu năng khi mở rộng số người dùng và chưa kiểm thử trên thiết bị Zalo thật.
 - InBody dùng chung component `InBodyAnalytics` cho PT và học viên: 4 thẻ chỉ số tương tác, biểu đồ đường SVG theo ngày đo thực tế, bộ lọc 1/3/6 tháng/tất cả, tooltip; dữ liệu thiếu không bị chuyển thành 0.
 
 ## 3. Thành phần backend
@@ -80,7 +87,7 @@
 |---|---|---|
 | `app` | Health check | `GET /api/health` |
 | `auth` | Đăng nhập, hồ sơ người dùng, JWT, guard | `POST /api/auth/login`, `GET /api/auth/me` |
-| `clients` | Hồ sơ học viên, Zalo CRM, seed demo | `/api/clients` |
+| `clients` | Hồ sơ học viên, liên hệ/Zalo CRM mô phỏng nội bộ, seed demo | `/api/clients` |
 | `sessions` | Buổi tập, khung giờ, điểm danh | `/api/sessions` |
 | `inbody` | Chỉ số InBody | `/api/inbody` |
 | `interactions` | Ghi chú tương tác | `/api/interactions` |
@@ -163,21 +170,23 @@ Hàm `assertSlotBookable()` được gọi ở: PT tạo buổi, PT đổi lịc
 | Hai tầng Controller → Service | Đủ rõ cho đồ án, không thêm Repository làm phức tạp |
 | `clientId` chỉ lấy từ JWT | Chống học viên đọc/ghi dữ liệu người khác |
 | Refresh dữ liệu theo vai trò | Học viên không gọi `/clients` hay `/dashboard`; cách ly dữ liệu ở tầng gọi |
-| Transaction cho điểm danh, duyệt đổi lịch, Zalo | Không để trạng thái nửa vời giữa hai bảng |
+| Transaction cho điểm danh, duyệt đổi lịch, liên hệ nội bộ | Không để trạng thái nửa vời giữa hai bảng |
 | Xóa mềm học viên | Giữ lịch sử tập/InBody/ghi chú |
 | Lịch làm việc global | MVP có đúng một PT; thêm `ptId` khi mở rộng |
-| Chuỗi `DD/MM/YYYY` làm nguồn ngày | Khớp hợp đồng frontend/backend; đổi sang `DateTime` sẽ phải migrate |
-| Mô phỏng Zalo OA 1 chiều | Không cần tài khoản doanh nghiệp, vẫn chứng minh được luồng CRM |
+| Ngày chuẩn lưu `DATE`; nhãn `DD/MM/YYYY` chỉ để tương thích | `sessionDateCanonical`, `blockedDate`, `requestedDate`, `originalSessionDate` là nguồn nghiệp vụ; `dateLabel`/`sessionDate`/`requestedDateLabel`/`normalizedDate` được giữ để tương thích hiển thị và dữ liệu cũ |
+| Mô phỏng liên hệ một chiều trong CRM | Không cần tài khoản doanh nghiệp, vẫn chứng minh được luồng CRM; không gửi tin qua Zalo OA/ZNS |
+| Ghi nhận nhắc lịch trong CRM | Chỉ cập nhật `Session.reminderStatus` và ghi `InteractionLog` nội bộ; không gửi thông báo tự động qua Zalo OA/ZNS |
 | Cập nhật lạc quan ở frontend | Số buổi và trạng thái đúng ngay, sau đó mới đồng bộ lại |
 
 ## 6. Giới hạn và rủi ro kiến trúc
 
-- **Test tự động** có 30 tệp/333 ca `node:test` (99 unit + 234 integration) chạy trên mã đã build; final audit ngày 23/12/2026 trên working tree sau nâng cấp Polling + InBody đạt **333/333**, 234/234 integration trên PostgreSQL 19 local cluster cô lập (`127.0.0.1:55433`, đủ 3 migration); log `evidence/final-audit/logs/test-run.log`. Log lịch sử tuần 13 (28 tệp/316 ca) vẫn giữ tại `evidence/week-13/logs/test-run.log`; frontend chưa có test component render thực.
+- **Test tự động** hiện có 31 tệp/346 ca `node:test` (110 unit + 236 integration) chạy trên mã đã build; lần chạy P1-02 ngày 26/12/2026 đạt **346/346**, toàn bộ integration đạt trên PostgreSQL 19 local cô lập (`127.0.0.1:55434`, đủ 3 migration); log `evidence/p1-02-uc04-completion-time/logs/test-run.log`. Lịch sử final audit ngày 23/12/2026 (30 tệp/333 ca) giữ tại `evidence/final-audit/logs/test-run.log`; tuần 13 (28 tệp/316 ca) giữ tại `evidence/week-13/logs/test-run.log`; frontend chưa có test component render thực.
 - **JWT trong `localStorage`** có thể bị đọc nếu XSS; production nên dùng `nativeStorage` và CSP chặt hơn. `JwtAuthGuard` kiểm tra lại tài khoản/hồ sơ mỗi request nên hồ sơ lưu trữ bị chặn ngay cả khi token cũ còn hạn.
 - **`sessionDate`/`sessionDateCanonical` đã được cập nhật** khi duyệt đổi lịch (nợ cũ đã sửa).
-- **Không có WebSocket/SSE/push; đã có Polling 2.000 ms + Refresh on Focus/Visibility/Zalo resume** theo vai trò/màn hình, tạm dừng khi app nền, backoff và chống race/response cũ. Đồng bộ tự cập nhật không cần F5 nhưng không phải push tức thời.
+- **Không có WebSocket/SSE/push; đã có Polling 2.000 ms + refresh khi focus/visible/pageshow/online hoặc Zalo resume** theo vai trò/màn hình, tạm dừng khi tab ẩn/Zalo `AppPaused`, backoff khi lỗi API và chống race/response cũ. Dữ liệu thuộc các nguồn được hỗ trợ tự cập nhật không cần F5 khi ứng dụng đang hoạt động, nhưng đây không phải cập nhật tức thời: độ trễ phụ thuộc chu kỳ, thời gian phản hồi API, trạng thái ứng dụng và backoff, không có cam kết tối đa 2 giây. Polling phù hợp phạm vi MVP nhưng chưa được đánh giá hiệu năng khi mở rộng số người dùng.
 - **Bundle >500 kB** (final audit 23/12/2026: JS 559,55 kB, CSS 157,79 kB, 548 module), chưa code-split.
 - **Một PT toàn hệ thống**: `WorkSchedule` và `BlockedSlot` không có khóa ngoại tới PT.
+- **Chưa tích hợp Zalo OA/ZNS chính thức**: Zalo Mini App chỉ là nền tảng chạy ứng dụng; luồng liên hệ mô phỏng một chiều trong CRM, còn nhắc lịch chỉ ghi nhận trạng thái và lịch sử nội bộ, không gửi thông báo tự động.
 - **Không có HTTPS nội bộ** khi chạy local; production cần reverse proxy và biến môi trường thật.
 - **Phụ thuộc Google Fonts** cho Quicksand; có fallback nhưng vẫn cần mạng.
 

@@ -1,0 +1,146 @@
+@startuml
+title Mô hình ERD - Hệ thống PT Manager CRM
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam linetype spline
+skinparam nodesep 28
+skinparam ranksep 38
+skinparam padding 2
+
+' Quy ước: dấu * ở đầu trường = NOT NULL tại CSDL; không có * = cho phép NULL.
+' Riêng exercises/activeSlots không có * vì migration baseline không đặt NOT NULL.
+
+entity "Client" as Client {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT
+  * phone : TEXT <<UK>>
+  * goal : TEXT
+  * packageTotal : INTEGER
+  * packageUsed : INTEGER
+  * status : TEXT
+  lastWorkoutDate : TIMESTAMP
+  * lastInteractionAt : TIMESTAMP
+  * note : TEXT
+  * hasUnreadZalo : BOOLEAN
+  * lastZaloMessage : TEXT
+  * lastZaloTime : TEXT
+  * zaloRevision : INTEGER
+  * isArchived : BOOLEAN
+  * createdAt : TIMESTAMP
+  * updatedAt : TIMESTAMP
+}
+
+entity "User" as User {
+  * id : INTEGER <<PK>>
+  --
+  * phone : TEXT <<UK>>
+  * passwordHash : TEXT
+  * name : TEXT
+  * role : TEXT
+  clientId : INTEGER <<FK, UK>>
+  * createdAt : TIMESTAMP
+  * updatedAt : TIMESTAMP
+}
+
+entity "Session" as Session {
+  * id : INTEGER <<PK>>
+  --
+  * clientId : INTEGER <<FK>>
+  * dateLabel : TEXT
+  sessionDate : TIMESTAMP
+  * sessionDateCanonical : DATE
+  * time : TEXT
+  * workoutType : TEXT
+  exercises : TEXT[]
+  * progressText : TEXT
+  * status : TEXT
+  * reminderStatus : TEXT
+  * note : TEXT
+  * createdAt : TIMESTAMP
+  * updatedAt : TIMESTAMP
+  --
+  UK (sessionDateCanonical, time) WHERE status = 'Sắp tới'
+}
+
+entity "InBodyRecord" as InBodyRecord {
+  * id : INTEGER <<PK>>
+  --
+  * clientId : INTEGER <<FK>>
+  * measuredAt : TIMESTAMP
+  * weight : DOUBLE PRECISION
+  * bodyFat : DOUBLE PRECISION
+  * muscleMass : DOUBLE PRECISION
+  * bmi : DOUBLE PRECISION
+  * note : TEXT
+  * createdAt : TIMESTAMP
+}
+
+entity "InteractionLog" as InteractionLog {
+  * id : INTEGER <<PK>>
+  --
+  * clientId : INTEGER <<FK>>
+  * content : TEXT
+  kind : TEXT
+  eventType : TEXT
+  * nextAction : TEXT
+  * isActionDone : BOOLEAN
+  * createdAt : TIMESTAMP
+}
+
+entity "RescheduleRequest" as RescheduleRequest {
+  * id : INTEGER <<PK>>
+  --
+  * sessionId : INTEGER <<FK>>
+  * clientId : INTEGER <<FK>>
+  * requestedDateLabel : TEXT
+  * requestedDate : DATE
+  * requestedTime : TEXT
+  * originalSessionDate : DATE
+  * originalTime : TEXT
+  * reason : TEXT
+  * status : TEXT
+  * ptNote : TEXT
+  invalidatedReason : TEXT
+  invalidatedAt : TIMESTAMP
+  * createdAt : TIMESTAMP
+  * updatedAt : TIMESTAMP
+  --
+  UK (sessionId) WHERE status = 'PENDING'
+}
+
+entity "WorkSchedule" as WorkSchedule {
+  * id : INTEGER <<PK>>
+  --
+  * dayOfWeek : INTEGER <<UK>>
+  * dayLabel : TEXT
+  * isWorking : BOOLEAN
+  activeSlots : TEXT[]
+  * updatedAt : TIMESTAMP
+}
+
+entity "BlockedSlot" as BlockedSlot {
+  * id : INTEGER <<PK>>
+  --
+  * normalizedDate : TEXT
+  * blockedDate : DATE
+  * time : TEXT
+  * reason : TEXT
+  * createdAt : TIMESTAMP
+  --
+  UK (normalizedDate, time)
+  UK (blockedDate, time)
+}
+
+Client ||--o{ Session : has
+Client ||--o{ InBodyRecord : has
+Client ||--o{ InteractionLog : has
+Client ||--o{ RescheduleRequest : submits
+Session ||--o{ RescheduleRequest : receives
+User |o-right-o| Client : links
+WorkSchedule -[hidden]right- BlockedSlot
+Session -[hidden]down- WorkSchedule
+@enduml

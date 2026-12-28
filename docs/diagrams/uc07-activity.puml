@@ -1,0 +1,60 @@
+@startuml
+title Biểu đồ hoạt động - Gửi và tiếp nhận yêu cầu liên hệ
+|Học viên|
+start
+:Giai đoạn 1 - Gửi yêu cầu:\nNhập nội dung hoặc chọn mẫu;
+:Chọn Gửi yêu cầu;
+|Hệ thống|
+:Kiểm tra phiên, hồ sơ\nvà nội dung;
+if (Không hợp lệ?) then (Có)
+  |Học viên|
+  :Nhận thông báo lỗi;
+  stop
+else (Không)
+endif
+|Hệ thống|
+:Lưu lịch sử, nội dung, cờ chờ;\ntăng phiên bản yêu cầu;\ncập nhật tương tác;
+|Học viên|
+:Xem trạng thái\nĐang chờ PT tiếp nhận;
+|PT|
+:Xem cảnh báo và\nyêu cầu trong danh sách chờ;
+stop
+
+|PT|
+start
+:Giai đoạn 2 - PT tiếp nhận\n(có thể diễn ra sau):\nMở yêu cầu đang chờ;
+:Xác nhận theo phiên bản\nđang xem;
+|Hệ thống|
+if (Hồ sơ không hợp lệ\nhoặc đã lưu trữ?) then (Có)
+  |PT|
+  :Nhận thông báo lỗi\n(hồ sơ không hợp lệ/đã lưu trữ);
+  stop
+else (Không)
+endif
+|Hệ thống|
+:Kiểm tra trạng thái\nvà phiên bản yêu cầu;
+if (Đã xác nhận cùng phiên bản?) then (Có)
+  |Hệ thống|
+  :Không thay đổi dữ liệu/lịch sử;
+  |PT|
+  :Xem kết quả;
+  stop
+else (Không)
+endif
+|Hệ thống|
+if (Không còn chờ hoặc\nphiên bản không khớp?) then (Có)
+  |Hệ thống|
+  :Giữ nội dung mới và cờ chờ;\nkhông ghi lịch sử xác nhận;
+  |PT|
+  :Nhận thông báo xung đột;\ntải lại nội dung mới;
+  stop
+else (Không)
+endif
+|Hệ thống|
+:Cập nhật đã tiếp nhận, tắt cờ chờ;\nnghi lịch sử, cập nhật tương tác;
+|PT|
+:Xem kết quả;
+|Học viên|
+:Xem trạng thái PT đã tiếp nhận;
+stop
+@enduml

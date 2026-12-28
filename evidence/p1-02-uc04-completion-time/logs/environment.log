@@ -1,0 +1,20 @@
+P1-02 — UC-04 completion time verification
+Generated: 2026-12-26 (Asia/Ho_Chi_Minh)
+Commit HEAD: 925cba39d2c048620af9aec6e0b4ada85a23c206 (working tree includes P1-02 changes, not committed)
+Branch: main
+Node.js: v24.22.1
+npm: 11.19.1
+OS: Microsoft Windows 11 Pro 10.0.22621 64-bit
+Database test: PostgreSQL 19 local temporary cluster, 127.0.0.1:55434, database pt_manager_test (isolated local cluster; production/audit/.env.test databases NOT used)
+Migrations applied on test DB: 20261217000000_baseline_schema, 20261217000100_phase1b_additive, 20261217000200_phase1d_constraints
+Build backend: npm run build (nest build) -> exit 0, 7875 ms (log backend-build.log)
+Build frontend: npm run build (vite build .) -> exit 0, 7820 ms, 549 modules, JS 561.39 kB, CSS 157.79 kB (log frontend-build.log)
+Test command: node --test --test-concurrency=1 --test-reporter=tap "tests/**/*.test.cjs"
+Test result: 346 tests, 346 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=32178.573; wall=32.363s; exit=0
+Test files: 31 files = 14 unit files (110 tests) + 17 integration files (236 tests)
+New/changed test evidence:
+- Backend unit (tests/unit/business-rules.test.cjs): before start / during session / 1s before end rejected with no data changes; exact end accepted; after end accepted; archived client rejected.
+- Backend integration (tests/integration/phase2-business.test.cjs): B2 rejects before start, during session, 1s before end and preserves session/client/pending/log; B3 exact end accepted; B3b after end accepted.
+- HTTP integration (tests/integration/phase6b-http.test.cjs): HTTP-UC04 rejects complete before end via PATCH API, no DB changes.
+- Frontend eligibility (tests/unit/session-completion-eligibility.test.cjs): UTC+7 range, before/during/1s-before false, exact/after true, non-SCHEDULED false, UI disabled state + 1s ticker contract.
+- Existing tests were updated only where the old rule allowed completing before end; no test was deleted, skipped, or weakened.

@@ -1,0 +1,24 @@
+P1-05 — Polling synchronization documentation verification
+Generated: 2026-12-26 (Asia/Ho_Chi_Minh)
+Commit HEAD: 925cba39d2c048620af9aec6e0b4ada85a23c206 (working tree includes P1-02, P1-03 and P1-05 changes, not committed)
+Branch: main
+Node.js: v24.22.1
+npm: 11.19.1
+OS: Microsoft Windows 11 Pro 10.0.22621 64-bit
+Application code for P1-05: unchanged (no backend/frontend/schema changes)
+Test files changed for P1-05: none
+Test command: node --test --test-concurrency=1 --test-reporter=tap tests/unit/auto-sync.test.cjs
+Test result: 8 tests, 8 pass, 0 fail, 0 skipped, 0 cancelled; TAP duration_ms=159.2628; wall=0.329s; exit=0
+
+Verified behavior from source + tests:
+- SYNC_CONFIG.pollingIntervalMs = 2000; one scheduler timer; next timeout scheduled after current cycle completes.
+- Covered behaviors in auto-sync.test.cjs:
+  1. default 2.000ms config and minimal source selection by role/screen;
+  2. latest-request guard prevents stale response overwrite;
+  3. one sync cycle at a time, triggers coalesced, timer rescheduled after cycle;
+  4. focus trigger arriving during in-flight request runs immediately after request finishes;
+  5. lifecycle burst (visibilitychange + focus + pageshow) coalesced to one request;
+  6. API error backoff 4s -> 8s -> 16s -> 30s, reset to 2s on success;
+  7. scheduler yields to mutation/full refresh (retry 250ms) without counting as error;
+  8. tab hidden / Zalo AppPaused pauses timer, visible/Zalo AppResumed refreshes, focus triggers without duplicate timers, cleanup removes visibilitychange/focus/pageshow/online/Zalo listeners and timers.
+- No WebSocket/SSE/push. Background/hidden app pauses polling. Latency depends on scheduled wait, API response, app state and backoff; no max-2s guarantee.

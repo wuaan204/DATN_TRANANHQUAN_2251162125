@@ -221,17 +221,112 @@ test("Dùng hết gói thì trạng thái học viên tự chuyển 'Hết hạn
   );
 });
 
-test('Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới', async () => {
-  const { prisma, state, getSession } = makeLifecyclePrisma();
+test('Không hoàn thành trước giờ bắt đầu, trong buổi hoặc trước kết thúc 1 giây; không đổi dữ liệu', async () => {
+  // Buổi 14:00-15:00 giờ Việt Nam ngày 10/06/2099 = 07:00-08:00 UTC.
+  const sessionDate = new Date(Date.UTC(2099, 5, 10));
+  const slot = '14:00 - 15:00';
+  const start = new Date('2099-06-10T07:00:00.000Z');
+  const end = new Date('2099-06-10T08:00:00.000Z');
+  const { prisma, state, getSession } = makeLifecyclePrisma(
+    sessionFixture({
+      sessionDateCanonical: sessionDate,
+      time: slot,
+    })
+  );
   const service = new SessionsService(prisma);
-  const beforeEnd = new Date('2099-06-10T00:00:00.000Z');
 
-  const result = await service.complete(10, beforeEnd);
+  const rejectedTimes = [
+    new Date(start.getTime() - 1000), // trước giờ bắt đầu
+    new Date(start.getTime() + 30 * 60 * 1000), // trong thời gian diễn ra
+    new Date(end.getTime() - 1000), // trước kết thúc 1 giây
+  ];
+
+  for (const at of rejectedTimes) {
+    await assert.rejects(
+      service.complete(10, at),
+      (error) =>
+        statusOf(error) === 400 &&
+        /Chưa thể hoàn thành buổi tập trước thời điểm kết thúc/.test(
+          error.message
+        )
+    );
+    assert.equal(getSession().status, 'Sắp tới');
+    assert.equal(getSession().client.packageUsed, 2);
+    assert.equal(state.sessionUpdates.length, 0);
+    assert.equal(state.clientUpdates.length, 0);
+    assert.equal(state.progressSync, null);
+    assert.equal(state.invalidations.length, 0);
+    assert.equal(state.logs.length, 0);
+  }
+});
+
+test('Hoàn thành đúng thời điểm kết thúc theo UTC+7 được phép', async () => {
+  const sessionDate = new Date(Date.UTC(2099, 5, 10));
+  const { prisma, state, getSession } = makeLifecyclePrisma(
+    sessionFixture({
+      sessionDateCanonical: sessionDate,
+      time: '14:00 - 15:00',
+    })
+  );
+  const service = new SessionsService(prisma);
+
+  // 15:00 giờ Việt Nam = 08:00 UTC.
+  const result = await service.complete(
+    10,
+    new Date('2099-06-10T08:00:00.000Z')
+  );
 
   assert.equal(getSession().status, 'Đã hoàn thành');
   assert.equal(result.client.packageUsed, 3);
   assert.equal(state.sessionUpdates.length, 1);
   assert.equal(state.clientUpdate.data.packageUsed.increment, 1);
+});
+
+test('Hoàn thành sau thời điểm kết thúc được phép', async () => {
+  const sessionDate = new Date(Date.UTC(2099, 5, 10));
+  const { prisma, getSession } = makeLifecyclePrisma(
+    sessionFixture({
+      sessionDateCanonical: sessionDate,
+      time: '14:00 - 15:00',
+    })
+  );
+  const service = new SessionsService(prisma);
+
+  const result = await service.complete(
+    10,
+    new Date('2099-06-10T08:00:01.000Z')
+  );
+
+  assert.equal(getSession().status, 'Đã hoàn thành');
+  assert.equal(result.client.packageUsed, 3);
+});
+
+test('Không hoàn thành buổi của học viên đã lưu trữ dù đã quá giờ kết thúc', async () => {
+  const { prisma, state, getSession } = makeLifecyclePrisma(
+    sessionFixture({
+      client: {
+        id: 1,
+        name: 'Học viên A',
+        packageUsed: 2,
+        packageTotal: 24,
+        status: 'Đang tập',
+        isArchived: true,
+        lastWorkoutDate: null,
+      },
+    })
+  );
+  const service = new SessionsService(prisma);
+
+  await assert.rejects(
+    service.complete(10, NOW),
+    (error) =>
+      statusOf(error) === 400 &&
+      /học viên đã bị lưu trữ/.test(error.message)
+  );
+  assert.equal(getSession().status, 'Sắp tới');
+  assert.equal(state.sessionUpdates.length, 0);
+  assert.equal(state.clientUpdates.length, 0);
+  assert.equal(state.logs.length, 0);
 });
 
 test('Không hoàn thành buổi đã hủy hoặc vắng mặt', async () => {

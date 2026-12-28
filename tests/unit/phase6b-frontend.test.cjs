@@ -109,6 +109,7 @@ test('AUD-03/10: ReschedulePanel dùng API availability, không fallback/keyword
   assert.match(workouts, /getClientBookingState/);
   assert.match(workouts, /không còn buổi có thể đặt/i);
   assert.match(workouts, /disabled=\{isBusy\}/);
+  assert.match(workouts, /disabled=\{isBusy \|\| !eligibility\.canComplete\}/);
 
   const clientSessions = readApp('pages/client/sessions.jsx');
   assert.match(clientSessions, /slotsRequestRef/);

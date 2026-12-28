@@ -78,9 +78,24 @@ function getDatePillStyle() {
   return "bg-teal-50 text-teal-700 border border-teal-200";
 }
 
-function getDayGroup(session) {
-  const todayYmd = getVietnamTodayYmd();
-  const tomorrowYmd = getVietnamTomorrowYmd();
+function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    setNow(new Date());
+    const intervalId = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(intervalId);
+  }, [intervalMs]);
+  return now;
+}
+
+function getSlotEndLabel(timeSlot) {
+  const parts = String(timeSlot || "").split(" - ");
+  return parts.length === 2 ? parts[1] : "";
+}
+
+function getDayGroup(session, now = new Date()) {
+  const todayYmd = getVietnamTodayYmd(now);
+  const tomorrowYmd = getVietnamTomorrowYmd(now);
   const isoDate = getSessionDateYmd(session) || extractYmd(session.date);
   if (!isoDate) return "other";
   if (isoDate === todayYmd) return "today";
@@ -372,12 +387,14 @@ function SessionCard({
   isRescheduling,
   onToggleReschedule,
   isBusy = false,
+  now = new Date(),
 }) {
   const businessStatus = normalizeSessionStatus(session.status);
   const statusStyle = getStatusStyle(businessStatus);
   const reminderStatus = getReminderStatus(session);
   const isUpcoming = businessStatus === SESSION_STATUS.SCHEDULED;
-  const eligibility = getSessionTimeEligibility(session);
+  const eligibility = getSessionTimeEligibility(session, now);
+  const endTimeLabel = getSlotEndLabel(session.time);
 
   // Khóa thao tác với buổi đã chốt lịch sử (hoàn thành / hủy / vắng)
   const isLocked =
@@ -395,9 +412,15 @@ function SessionCard({
       ? `Buổi ${client.packageUsed}/${client.packageTotal}`
       : session.progressText || session.sessionNumber;
 
-  // Chặn hoàn thành khi gói đã hết buổi và hiện cảnh báo ngay trong thẻ
+  // Chặn hoàn thành trước giờ kết thúc / khi gói đã hết buổi và hiện cảnh báo ngay trong thẻ
   const handleCompleteClick = () => {
     if (isBusy) return;
+    if (!eligibility.canComplete) {
+      setActionWarning(
+        "Chưa đến thời điểm kết thúc buổi tập, chưa thể hoàn thành."
+      );
+      return;
+    }
     if (
       client &&
       Number(client.packageUsed) >= Number(client.packageTotal)
@@ -478,7 +501,7 @@ function SessionCard({
                 {isUpcoming && (
                   <button
                     type="button"
-                    disabled={isBusy}
+                    disabled={isBusy || !eligibility.canComplete}
                     className="app-btn app-btn--success app-btn--sm flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -532,7 +555,14 @@ function SessionCard({
                 )}
               </div>
 
-              {/* Cảnh báo gói tập đã hết buổi */}
+              {/* Hướng dẫn thời điểm có thể hoàn thành */}
+              {isUpcoming && eligibility.valid && !eligibility.canComplete && (
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Có thể hoàn thành từ {endTimeLabel}.
+                </p>
+              )}
+
+              {/* Cảnh báo gói tập đã hết buổi / chưa đến giờ hoàn thành */}
               {actionWarning && (
                 <div className="app-alert app-alert--warning mt-2 py-2">
                   {actionWarning}
@@ -1097,6 +1127,9 @@ export function WorkoutDetailView() {
   // Bản sao buổi tập đang xem
   const [localSession, setLocalSession] = useState(session);
 
+  // Đồng hồ cập nhật mỗi giây để nút Hoàn thành tự mở khi đến giờ kết thúc
+  const now = useNow();
+
   // Lỗi backend khi đổi trạng thái buổi tập
   const [detailError, setDetailError] = useState('');
   // Chặn double submit khi hoàn thành / hủy / nhắc lịch
@@ -1122,7 +1155,8 @@ export function WorkoutDetailView() {
   const businessStatus = normalizeSessionStatus(localSession.status);
   const statusStyle = getStatusStyle(businessStatus);
   const reminderStatus = getReminderStatus(localSession);
-  const eligibility = getSessionTimeEligibility(localSession);
+  const eligibility = getSessionTimeEligibility(localSession, now);
+  const endTimeLabel = getSlotEndLabel(localSession.time);
 
   // Buổi chưa hoàn thành hiển thị tiến độ thực tế của học viên
   const isUpcomingDetail = businessStatus === SESSION_STATUS.SCHEDULED;
@@ -1135,6 +1169,17 @@ export function WorkoutDetailView() {
   const handleStatusChange = async (newStatus) => {
     if (isUpdatingStatus) return;
     setDetailError('');
+
+    // Chặn hoàn thành trước thời điểm kết thúc (backend vẫn kiểm tra lại)
+    if (
+      newStatus === SESSION_STATUS.COMPLETED &&
+      !eligibility.canComplete
+    ) {
+      setDetailError(
+        'Chưa thể hoàn thành buổi tập trước thời điểm kết thúc.'
+      );
+      return;
+    }
 
     // Chặn hoàn thành khi gói đã hết buổi
     if (
@@ -1296,12 +1341,17 @@ export function WorkoutDetailView() {
           <div className="grid grid-cols-1 gap-2">
             <button
               type="button"
-              disabled={isUpdatingStatus}
+              disabled={isUpdatingStatus || !eligibility.canComplete}
               className="app-btn app-btn--success app-btn--block"
               onClick={() => handleStatusChange(SESSION_STATUS.COMPLETED)}
             >
               Hoàn thành buổi tập
             </button>
+            {eligibility.valid && !eligibility.canComplete && (
+              <p className="text-xs text-slate-500 text-center">
+                Có thể hoàn thành từ {endTimeLabel}.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {eligibility.canRemind && (
                 <button
@@ -1410,6 +1460,9 @@ export default function WorkoutsPage() {
 
   // Scroll ref riêng biệt cho danh sách buổi tập
   const scrollRef = useRef(null);
+
+  // Đồng hồ cập nhật mỗi giây để trạng thái nút Hoàn thành tự đổi khi đến giờ kết thúc
+  const now = useNow();
 
   // ----- (2) STATE -----
 
@@ -1562,7 +1615,7 @@ export default function WorkoutsPage() {
   const getClientForSession = (session) =>
     clients.find((client) => String(client.id) === String(session.clientId));
 
-  const todayYmd = getVietnamTodayYmd();
+  const todayYmd = getVietnamTodayYmd(now);
 
   // Sắp xếp buổi tập theo ngày chuẩn rồi theo giờ
   let filteredSessions = [...sessions].sort((a, b) => {
@@ -1589,7 +1642,7 @@ export default function WorkoutsPage() {
     );
   } else if (activeFilter === "remind") {
     filteredSessions = filteredSessions.filter(
-      (s) => getSessionTimeEligibility(s).canRemind
+      (s) => getSessionTimeEligibility(s, now).canRemind
     );
   } else if (activeFilter === "completed") {
     filteredSessions = filteredSessions.filter(
@@ -1609,7 +1662,7 @@ export default function WorkoutsPage() {
   // Gom các buổi tập theo nhóm ngày: today / tomorrow / past
   const groupedSessions = {};
   filteredSessions.forEach((s) => {
-    const group = getDayGroup(s);
+    const group = getDayGroup(s, now);
     if (!groupedSessions[group]) groupedSessions[group] = [];
     groupedSessions[group].push(s);
   });
@@ -1627,7 +1680,7 @@ export default function WorkoutsPage() {
     {
       key: "remind",
       label: "Chưa nhắc",
-      count: sessions.filter((s) => getSessionTimeEligibility(s).canRemind)
+      count: sessions.filter((s) => getSessionTimeEligibility(s, now).canRemind)
         .length,
     },
     {
@@ -2419,6 +2472,7 @@ export default function WorkoutsPage() {
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
                         isBusy={String(busySessionId) === String(s.id)}
+                        now={now}
                       />
                     ))}
                   </div>
@@ -2444,6 +2498,7 @@ export default function WorkoutsPage() {
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
                         isBusy={String(busySessionId) === String(s.id)}
+                        now={now}
                       />
                     ))}
                   </div>
@@ -2469,6 +2524,7 @@ export default function WorkoutsPage() {
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
                         isBusy={String(busySessionId) === String(s.id)}
+                        now={now}
                       />
                     ))}
                   </div>
@@ -2494,6 +2550,7 @@ export default function WorkoutsPage() {
                         isRescheduling={String(reschedulingSessionId) === String(s.id)}
                         onToggleReschedule={handleToggleReschedule}
                         isBusy={String(busySessionId) === String(s.id)}
+                        now={now}
                       />
                     ))}
                   </div>

@@ -398,7 +398,7 @@ if (!config) {
     assert.equal(logCount, 1);
   });
 
-  test('B2 — Hoàn thành được phép bất kỳ lúc nào khi buổi còn Sắp tới', async () => {
+  test('B2 — Trước bắt đầu, trong buổi hoặc trước kết thúc 1 giây bị từ chối; không đổi dữ liệu', async () => {
     const client = await createLinkedClient('B2', {
       packageTotal: 5,
       packageUsed: 0,
@@ -406,20 +406,56 @@ if (!config) {
     const session = await createDirectSession(
       client.id,
       '2099-05-11',
-      STANDARD_TIME_SLOTS[0]
+      STANDARD_TIME_SLOTS[3]
+    );
+    const pending = await createPendingRequest(
+      client.id,
+      session.id,
+      '2099-07-10',
+      STANDARD_TIME_SLOTS[1]
     );
     const range = dateUtils.getSlotDateRange(
       '2099-05-11',
-      STANDARD_TIME_SLOTS[0]
+      STANDARD_TIME_SLOTS[3]
     );
-    const result = await new SessionsService(prismaA).complete(
-      session.id,
-      new Date(range.start.getTime() - 1000)
-    );
-    assert.equal(result.session.status, 'Đã hoàn thành');
-    assert.equal(result.client.packageUsed, 1);
-    const db = await prismaA.session.findUnique({ where: { id: session.id } });
-    assert.equal(db.status, 'Đã hoàn thành');
+    const service = new SessionsService(prismaA);
+    const rejectedTimes = [
+      new Date(range.start.getTime() - 1000),
+      new Date(range.start.getTime() + 30 * 60 * 1000),
+      new Date(range.end.getTime() - 1000),
+    ];
+
+    for (const at of rejectedTimes) {
+      await assert.rejects(
+        () => service.complete(session.id, at),
+        (error) =>
+          statusOf(error) === 400 &&
+          /Chưa thể hoàn thành buổi tập trước thời điểm kết thúc/.test(
+            error.message
+          )
+      );
+    }
+
+    const dbSession = await prismaA.session.findUnique({
+      where: { id: session.id },
+    });
+    const dbClient = await prismaA.client.findUnique({
+      where: { id: client.id },
+    });
+    const dbPending = await prismaA.rescheduleRequest.findUnique({
+      where: { id: pending.id },
+    });
+    const logCount = await prismaA.interactionLog.count({
+      where: {
+        clientId: client.id,
+        kind: 'SESSION_EVENT',
+        eventType: 'SESSION_COMPLETED',
+      },
+    });
+    assert.equal(dbSession.status, 'Sắp tới');
+    assert.equal(dbClient.packageUsed, 0);
+    assert.equal(dbPending.status, 'PENDING');
+    assert.equal(logCount, 0);
   });
 
   test('B3 — Hoàn thành đúng thời điểm kết thúc được phép', async () => {
@@ -439,6 +475,28 @@ if (!config) {
     const result = await new SessionsService(prismaA).complete(
       session.id,
       range.end
+    );
+    assert.equal(result.session.status, 'Đã hoàn thành');
+    assert.equal(result.client.packageUsed, 1);
+  });
+
+  test('B3b — Hoàn thành sau thời điểm kết thúc được phép', async () => {
+    const client = await createLinkedClient('B3b', {
+      packageTotal: 5,
+      packageUsed: 0,
+    });
+    const session = await createDirectSession(
+      client.id,
+      '2099-05-12',
+      STANDARD_TIME_SLOTS[1]
+    );
+    const range = dateUtils.getSlotDateRange(
+      '2099-05-12',
+      STANDARD_TIME_SLOTS[1]
+    );
+    const result = await new SessionsService(prismaA).complete(
+      session.id,
+      new Date(range.end.getTime() + 1000)
     );
     assert.equal(result.session.status, 'Đã hoàn thành');
     assert.equal(result.client.packageUsed, 1);
@@ -706,10 +764,11 @@ if (!config) {
     const session = await createDirectSession(
       client.id,
       '2099-07-18',
-      STANDARD_TIME_SLOTS[2]
+      STANDARD_TIME_SLOTS[2],
+      { status: 'Đã hoàn thành' }
     );
     const service = new SessionsService(prismaA);
-    await service.complete(session.id, NOW);
+    assert.equal(session.status, 'Đã hoàn thành');
 
     const slots = await service.getSlotAvailability('18/07/2099', 'PT', NOW);
     const slot = slots.find((item) => item.time === STANDARD_TIME_SLOTS[2]);

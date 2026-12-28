@@ -5,12 +5,13 @@
 // - Không dùng getDate()/getMonth() local cho ngày DATE từ API.
 // ============================================================
 
+// Điều kiện thời gian của buổi tập dùng chung, tách sang .mjs để test trực tiếp.
+export {
+  getSlotStartEndVN,
+  getSessionTimeEligibility,
+} from "./sessionEligibility.mjs";
+
 // Việt Nam không có giờ mùa hè (DST) nên cộng cố định 7 giờ là chính xác
-import {
-  normalizeSessionStatus,
-  REMINDER_STATUS,
-  SESSION_STATUS,
-} from "./sessionStatus";
 
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DAY_NAMES = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -203,63 +204,6 @@ export function formatRequestedDateDisplay(request) {
   const ymd = extractYmd(request?.requestedDate);
   if (ymd) return formatDisplayDateLabelFromYmd(ymd);
   return request?.requestedDateLabel || "--";
-}
-
-// Thời điểm bắt đầu/kết thúc tuyệt đối (Date JS) của ngày tập + khung giờ chuẩn
-// theo múi giờ Việt Nam. Dùng để hiển thị/ẩn hành động theo thời gian ở UI;
-// Backend vẫn là nơi xác nhận cuối cùng.
-export function getSlotStartEndVN(ymd, timeSlot) {
-  const parts = parseYmdParts(ymd);
-  const match = /^(\d{2}):(\d{2}) - (\d{2}):(\d{2})$/.exec(
-    String(timeSlot || "").trim()
-  );
-  if (!parts || !match) return null;
-  const [sh, sm, eh, em] = match.slice(1).map(Number);
-  if (
-    sh < 0 || sh > 23 || sm < 0 || sm > 59 ||
-    eh < 0 || eh > 23 || em < 0 || em > 59
-  ) {
-    return null;
-  }
-  const startMs =
-    Date.UTC(parts.year, parts.month - 1, parts.day, sh, sm) -
-    VIETNAM_OFFSET_MS;
-  const endMs =
-    Date.UTC(parts.year, parts.month - 1, parts.day, eh, em) -
-    VIETNAM_OFFSET_MS;
-  if (endMs <= startMs) return null;
-  return { start: new Date(startMs), end: new Date(endMs) };
-}
-
-// Trạng thái thời gian của buổi tập để UI chỉ hiện hành động hợp lệ.
-export function getSessionTimeEligibility(session, now = new Date()) {
-  const status = normalizeSessionStatus(session?.status);
-  const reminderStatus =
-    session?.reminderStatus === REMINDER_STATUS.REMINDED
-      ? REMINDER_STATUS.REMINDED
-      : REMINDER_STATUS.NOT_REMINDED;
-  const ymd = getSessionDateYmd(session);
-  const range = ymd && session?.time ? getSlotStartEndVN(ymd, session.time) : null;
-  const nowMs = now.getTime();
-  const isStarted = range ? nowMs >= range.start.getTime() : false;
-  const isEnded = range ? nowMs >= range.end.getTime() : false;
-
-  return {
-    valid: Boolean(range),
-    isStarted,
-    isEnded,
-    isOverdue: status === SESSION_STATUS.SCHEDULED && isEnded,
-    canCancel: status === SESSION_STATUS.SCHEDULED && Boolean(range) && !isStarted,
-    canComplete: status === SESSION_STATUS.SCHEDULED,
-    canAbsent: status === SESSION_STATUS.SCHEDULED && Boolean(range) && isEnded,
-    canRemind:
-      status === SESSION_STATUS.SCHEDULED &&
-      Boolean(range) &&
-      !isStarted &&
-      reminderStatus !== REMINDER_STATUS.REMINDED,
-    canReschedule:
-      status === SESSION_STATUS.SCHEDULED && Boolean(range) && !isStarted,
-  };
 }
 
 // ----- Các hàm tương thích giao diện hiện có -----
