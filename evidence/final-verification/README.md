@@ -1,6 +1,8 @@
 # Hướng dẫn kiểm thử chấp nhận nội bộ và thu thập minh chứng — Final Verification
 
-> **Trạng thái hiện tại:** tài liệu chuẩn bị cho P1-06. **Chưa thực hiện kiểm thử lại, chưa ghi nhận kết quả mới.** Checklist 18 ca đang ở trạng thái `NOT RUN`.
+> **P1-02 — Đã xử lý.** Báo cáo Word dẫn TC06/TC06b về [log ngày 26/12/2026](../p1-02-uc04-completion-time/logs/test-run.log) và thống nhất hai mốc 316/316 (tuần 12) và 346/346 (cục bộ ngày 26/12). Bản Word rút gọn đã được kiểm tra bố cục, trở về 116 trang.
+>
+> **P1-06 — Đã chạy đợt ưu tiên ngày 28/12/2026.** Có 12 `PASS`, 0 `FAIL`, 0 `BLOCKED` và 6 `NOT RUN`. Kết quả, ảnh và giới hạn từng ca được ghi trong [tổng hợp đợt FV-20261228-83653db](runs/2026-12-28_83653db/summary.md).
 >
 > Checklist: [`evidence/week-13/results/internal-acceptance-checklist.md`](../week-13/results/internal-acceptance-checklist.md).
 
@@ -29,7 +31,7 @@ Ba loại minh chứng phải được phân biệt:
 
 ## 3. Thực hiện checklist
 
-- Thực hiện đúng thứ tự gợi ý để tái sử dụng dữ liệu: **UC-01 → UC-03 → UC-02 → UC-11 → UC-04 → UC-05 → UC-06 → UC-07**. Có thể đổi thứ tự nếu vẫn bảo đảm điều kiện tiên quyết.
+- Ưu tiên 12 ca trong bảng dưới đây để kiểm tra luồng demo và các điều kiện chặn dễ gặp. Chạy tiếp 6 ca còn lại để hoàn tất nghiệm thu nội bộ.
 - Với mỗi ca: thực hiện đủ các bước, ghi **kết quả thực tế ngay sau khi thực hiện**, cập nhật trạng thái và đường dẫn minh chứng.
 - Trạng thái:
   - `PASS`: kết quả thực tế khớp kết quả mong đợi và có minh chứng.
@@ -38,6 +40,40 @@ Ba loại minh chứng phải được phân biệt:
   - `NOT RUN`: chưa thực hiện.
 - Không chuyển `FAIL`/`BLOCKED` thành `PASS` nếu chưa chạy lại và có minh chứng mới. Không sửa kết quả lịch sử.
 - Nếu một ca không đủ dữ liệu để kiểm tra một nhánh ngoại lệ, ghi rõ phần chưa kiểm tra trong “Ghi chú”; không tự tạo kết quả.
+
+### 3.1. Thứ tự chạy và minh chứng cho từng ca
+
+Chuẩn bị hai phiên đăng nhập độc lập, một buổi tương lai để đổi lịch, một buổi sắp đến giờ kết thúc để quan sát nút Hoàn thành và một buổi đã kết thúc dự phòng. Dùng hồ sơ test riêng cho các thao tác lưu trữ, hủy và vắng mặt. Nếu buổi ở `IA-UC04-01` sắp đến mốc kết thúc, ghi minh chứng khóa nút ngay khi đã vào phiên PT, rồi quay lại đúng buổi đó ở `IA-UC04-02`. Ghi giờ quan sát theo UTC+7 và ngày/khung giờ của buổi.
+
+| Thứ tự | Ca | Minh chứng cần ghi |
+|---:|---|---|
+| 1 | `IA-UC01-01` | Ảnh trang Tổng quan của PT, màn hình đăng nhập sau khi đăng xuất và Cổng Học viên với đủ bốn tab. Ghi nhận dữ liệu của phiên trước đã biến mất. |
+| 2 | `IA-UC02-01` | Ảnh hồ sơ mới với trạng thái Đang tập và gói ban đầu, ảnh đăng nhập được bằng tài khoản vừa tạo, ảnh từ chối số điện thoại trùng và danh sách vẫn chỉ có một hồ sơ. Ghi bằng chữ việc phát mật khẩu một lần, che mật khẩu và số điện thoại trong hình. |
+| 3 | `IA-UC03-01` | Ảnh hoặc video cấu hình bảy ngày và bảy khung giờ chuẩn. Ghi ngày nghỉ, khung đã tắt và trạng thái sau tải lại. Kiểm tra lại cấu hình đã khôi phục trước khi đặt lịch demo. |
+| 4 | `IA-UC03-02` | Ảnh PT đã chặn một khung, thao tác chặn trùng bị từ chối và ngày chặn cả ngày. Ảnh Học viên thấy khung không khả dụng với lý do an toàn. Ảnh khung trở lại khả dụng sau khi PT mở lại. Dùng ngày riêng để thử chặn. |
+| 5 | `IA-UC11-01` | Ảnh khung trống trước khi đặt, buổi mới ở trạng thái Sắp tới và Chưa nhắc, tiến độ gói và số buổi có thể đặt trước/sau. Ghi giao diện chặn đặt trùng, danh sách chỉ có một buổi ở khung đó và kết quả nhánh hết số buổi có thể đặt nếu đã chuẩn bị dữ liệu. |
+| 6 | `IA-UC05-01` | Video hai phiên từ lúc Học viên chọn khung đến lúc PT nhận yêu cầu. Thấy rõ khung đã có lịch được che danh tính, lịch gốc giữ nguyên, yêu cầu Chờ PT duyệt và khung đề nghị vẫn khả dụng khi PT kiểm tra. |
+| 7 | `IA-UC05-02` | Trước khi duyệt ca 6, ghi ảnh nút bị khóa hoặc thông báo khi gửi lại, kèm danh sách vẫn chỉ có một yêu cầu chờ và lịch gốc không đổi. Ghi riêng các nhánh buổi đã đóng hoặc khung/ngày không hợp lệ đã thực hiện. |
+| 8 | `IA-UC06-01` | Video PT duyệt và Học viên thấy lịch mới cùng trạng thái Đã duyệt. Ghi khung cũ đã trống, buổi vẫn Sắp tới, nhắc lịch về Chưa nhắc, gói và ngày tập gần nhất giữ nguyên. Nếu đã tạo cờ chờ liên hệ, ghi cờ còn nguyên sau khi duyệt. |
+| 9 | `IA-UC04-01` | Ảnh giờ quan sát UTC+7, giờ kết thúc, nút Hoàn thành bị khóa và dòng hướng dẫn. Ghi đối chiếu trước/sau về trạng thái buổi, số buổi đã dùng và lịch sử; ghi trạng thái yêu cầu đổi lịch nếu có. |
+| 10 | `IA-UC04-02` | Video hoặc ảnh trước/sau có giờ quan sát, nút khả dụng, trạng thái Đã hoàn thành, số đã dùng tăng đúng 1 và lịch sử ghi một sự kiện. Ghi số còn lại trên Cổng Học viên, tiến độ các buổi còn lại và trạng thái yêu cầu chờ/Hết hạn nếu có dữ liệu cho từng nhánh. |
+| 11 | `IA-UC07-01` | Ảnh ô rỗng bị chặn. Video hai phiên ghi cùng một nội dung mẫu ở trạng thái Học viên đang chờ, cờ chờ phía PT và bản ghi lịch sử trong CRM. |
+| 12 | `IA-UC07-02` | Video hai phiên khi PT đang xem yêu cầu cũ và Học viên gửi nội dung mới. Ghi phiên bản đang xem, phản hồi khi xác nhận cũ, cờ chờ còn nguyên và kết quả sau xác nhận đúng phiên bản. Ghi việc mở Zalo không đổi trạng thái, Học viên thấy PT đã tiếp nhận và xác nhận lặp không thêm lịch sử nếu thao tác quan sát được. |
+| 13 | `IA-UC01-02` | Ảnh hai lần đăng nhập sai cho cùng thông báo, tài khoản lưu trữ bị khóa và Học viên bị chặn hoặc chuyển hướng khi mở màn hình PT. Ghi phiên PT vẫn vào được và chỉ ghi mã HTTP nếu quan sát thực tế. |
+| 14 | `IA-UC02-02` | Ảnh hồ sơ/gói trước và sau khi sửa/gia hạn, đăng nhập được bằng số mới và thông báo từ chối số trùng. Ghi cảnh báo chặn lưu trữ, kết quả sau khi xử lý buổi đang vướng, khóa tài khoản và lịch sử chỉ đọc phía PT. |
+| 15 | `IA-UC04-03` | Ảnh hoặc video các trạng thái đã chuẩn bị: đã hoàn thành, đã hủy/vắng, hết gói, lưu trữ. Cho thấy nút Hoàn thành bị ẩn hoặc vô hiệu hóa, hoặc ghi thông báo từ chối, kèm số buổi và số bản ghi lịch sử trước/sau. Ghi rõ từng nhánh chưa chạy. |
+| 16 | `IA-UC06-02` | Ảnh từ chối thiếu lý do; video hoặc ảnh hai phiên cho thấy lý do từ chối và lịch cũ giữ nguyên. Ghi riêng yêu cầu còn chờ khi khung mới vừa bị chiếm và yêu cầu Không còn hiệu lực kèm lý do, không thao tác lại được. Dùng yêu cầu độc lập cho từng nhánh. |
+| 17 | `IA-UC11-02` | Ảnh hoặc video từng thao tác đổi trực tiếp, nhắc hai lần, hủy và vắng. Ghi lịch cũ/mới, nhắc được đặt lại khi đổi, yêu cầu chờ hết hiệu lực, chỉ một bản ghi nhắc và số buổi không bị trừ khi hủy/vắng. Ghi thêm nhánh giao diện chặn thao tác sai thời điểm. |
+| 18 | `IA-UC11-03` | Ảnh PT thấy buổi quá giờ vẫn Sắp tới, số buổi giữ chỗ và thông báo chặn lưu trữ. Ảnh Cổng Học viên phân biệt buổi kế tiếp và lịch sử, cùng kết quả lần thử vào màn hình quản lý PT. Ghi kết quả lưu trữ sau khi xử lý buổi quá giờ. |
+
+### 3.2. Điểm cần làm rõ khi chạy checklist
+
+- **IA-UC02-02:** Chuẩn bị cả buổi đang diễn ra hoặc đã quá giờ chưa xử lý để kiểm tra nhánh chặn lưu trữ, và buổi tương lai để kiểm tra việc hủy, giải phóng khung khi lưu trữ hợp lệ. Kiểm tra trùng số khi sửa trên hồ sơ test trước khi lưu trữ.
+- **IA-UC03-02:** Dùng một lý do chặn mẫu dễ nhận biết phía PT để kiểm tra nó không xuất hiện trong giao diện Học viên. Ghi trạng thái hiển thị thực tế ở mỗi vai trò.
+- **IA-UC04-02:** Đối chiếu số buổi và lịch tập trên Cổng Học viên. Nếu chỉ thao tác sau giờ kết thúc, ghi là đã kiểm tra nhánh sau giờ. Dùng hồ sơ riêng nếu cần thử hoàn thành buổi cuối của gói để kiểm tra chuyển Hết hạn. Ghi yêu cầu đổi lịch trước thao tác nếu dùng nhánh vô hiệu hóa.
+- **IA-UC06-02:** Chuẩn bị riêng ba tình huống từ chối, khung đề nghị vừa bị chiếm và buổi gốc đã đổi/hủy hoặc bắt đầu. Với tình huống hết hiệu lực, ghi trạng thái và lý do trên cả hai phiên khi giao diện hiển thị được.
+- **IA-UC07-02:** Để tạo tình huống lệch phiên bản, mở yêu cầu A ở PT, gửi B từ Học viên khi A chưa được xác nhận rồi thử xác nhận A. Nếu polling đã cập nhật B trước khi có thể thao tác trên A, ghi nhánh xác nhận cũ chưa quan sát được trên giao diện.
+- **IA-UC11-02/03:** Chuẩn bị các buổi riêng cho đổi trực tiếp, nhắc/hủy, vắng mặt và kiểm tra chặn lưu trữ. Dùng một buổi có yêu cầu đổi lịch chờ để kiểm tra vô hiệu hóa khi PT đổi trực tiếp.
 
 ## 4. Thu thập minh chứng
 

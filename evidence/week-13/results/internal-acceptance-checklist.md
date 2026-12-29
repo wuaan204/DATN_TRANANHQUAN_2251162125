@@ -1,6 +1,6 @@
 # Checklist kiểm thử chấp nhận nội bộ theo 8 Use Case chính
 
-> **Trạng thái tài liệu:** bản chuẩn bị cho đợt Final Verification (P1-06). **Chưa thực hiện kiểm thử, chưa có kết quả thực tế.** Toàn bộ ca đang ở trạng thái `NOT RUN`.
+> **Trạng thái tài liệu:** Đã ghi kết quả thực tế cho đợt ưu tiên P1-06 ngày 28/12/2026. 18 ca — 12 `PASS`, 0 `FAIL`, 0 `BLOCKED`, 6 `NOT RUN`.
 >
 > **Kế thừa:** phiên bản checklist tuần 13 tại cùng đường dẫn; lịch sử xác nhận phương pháp/giới hạn được giữ tại [`internal-acceptance-note.md`](internal-acceptance-note.md) và [`uat-demo-review.md`](uat-demo-review.md). Không sửa các ghi nhận lịch sử đó.
 >
@@ -10,21 +10,21 @@
 
 | Trường | Giá trị |
 |---|---|
-| Mã đợt kiểm thử | _(để trống — điền tại Final Verification, ví dụ `FV-YYYYMMDD-<commit7>`)_ |
-| Ngày thực hiện | _(để trống — điền tại Final Verification)_ |
-| Người thực hiện | Trần Anh Quân — sinh viên thực hiện đồ án |
-| Vai trò thực hiện | Sinh viên đóng vai PT và Học viên (không phải người dùng độc lập) |
-| Phiên bản mã nguồn | _(để trống — điền tại Final Verification)_ |
-| Commit hash | _(để trống — điền đủ hoặc tối thiểu 7 ký tự tại Final Verification)_ |
-| Môi trường kiểm thử | _(để trống — điền tại Final Verification: thiết bị/trình duyệt/Zalo Dev Simulator/Chrome headless…)_ |
-| Phiên bản backend | _(để trống — điền tại Final Verification)_ |
-| Phiên bản frontend | _(để trống — điền tại Final Verification)_ |
-| Cơ sở dữ liệu kiểm thử | _(để trống — điền tại Final Verification; phải là DB test cô lập, không dùng production/audit)_ |
-| Phạm vi kiểm thử | 8 Use Case chính: `UC-01`, `UC-02`, `UC-03`, `UC-04`, `UC-05`, `UC-06`, `UC-07`, `UC-11`; 18 ca kiểm thử thủ công qua giao diện |
-| Phương pháp | Kiểm thử thủ công, trực tiếp thao tác trên giao diện ứng dụng với cả hai vai trò PT và Học viên |
-| Tính chất | Kiểm thử chấp nhận nội bộ do sinh viên tự thực hiện; **không phải UAT độc lập** |
+| Mã đợt kiểm thử | FV-20261228-83653db |
+| Ngày thực hiện | 28/12/2026 (UTC+7) |
+| Người thực hiện | Codex theo yêu cầu của sinh viên |
+| Vai trò thực hiện | Hai phiên Chrome riêng đóng vai PT và Học viên |
+| Phiên bản mã nguồn | PT Manager CRM, bản mã tại commit 83653db |
+| Commit hash | 83653db1fbeec0dde0a2c26a4242344ddb2565dd |
+| Môi trường kiểm thử | Windows, Chrome Headless 159.0.8154.113 (1000×920, UTC+7), bản Vite chạy trên localhost với đường dẫn Mini App /zapps/p1-06 |
+| Phiên bản backend | NestJS 11, Node.js v24.22.1, build TypeScript từ commit đã ghi |
+| Phiên bản frontend | Vite 5.4.21, build từ cùng commit |
+| Cơ sở dữ liệu kiểm thử | PostgreSQL 19.0, pt_fv_83653db, 127.0.0.1:55743, đủ ba migration |
+| Phạm vi kiểm thử | 12 ca ưu tiên thuộc 8 Use Case chính. Sáu ca còn lại chưa chạy. |
+| Phương pháp | Điều khiển giao diện bằng Playwright, đối chiếu các trạng thái nghiệp vụ với dữ liệu thử nghiệm khi cần |
+| Tính chất | Kiểm thử chấp nhận nội bộ qua Chrome Headless |
 | Người dùng thực tế tham gia | Chưa có — không có PT/học viên bên ngoài tham gia trong đợt này |
-| Tổng số ca / trạng thái hiện tại | 18 ca — **18 `NOT RUN`**, 0 `PASS`, 0 `FAIL`, 0 `BLOCKED` |
+| Tổng số ca / trạng thái hiện tại | 18 ca — 12 `PASS`, 0 `FAIL`, 0 `BLOCKED`, 6 `NOT RUN` |
 
 ## 2. Quy ước trạng thái và phân loại minh chứng
 
@@ -42,15 +42,15 @@
 
 | Mã UC | Tên Use Case | Số ca | Trạng thái hiện tại |
 |---|---|---:|---|
-| UC-01 | Đăng nhập hệ thống | 2 | 2 `NOT RUN` |
-| UC-02 | Quản lý hồ sơ và tài khoản học viên | 2 | 2 `NOT RUN` |
-| UC-03 | Thiết lập lịch làm việc và khung giờ bận | 2 | 2 `NOT RUN` |
-| UC-04 | Xác nhận hoàn thành buổi tập và trừ gói tập | 3 | 3 `NOT RUN` |
-| UC-05 | Gửi yêu cầu đổi lịch tập | 2 | 2 `NOT RUN` |
-| UC-06 | Phê duyệt/từ chối yêu cầu đổi lịch | 2 | 2 `NOT RUN` |
-| UC-07 | Gửi và tiếp nhận yêu cầu liên hệ | 2 | 2 `NOT RUN` |
-| UC-11 | Quản lý lịch buổi tập | 3 | 3 `NOT RUN` |
-| **Tổng** |  | **18** | **18 `NOT RUN`** |
+| UC-01 | Đăng nhập hệ thống | 2 | 1 `PASS`, 1 `NOT RUN` |
+| UC-02 | Quản lý hồ sơ và tài khoản học viên | 2 | 1 `PASS`, 1 `NOT RUN` |
+| UC-03 | Thiết lập lịch làm việc và khung giờ bận | 2 | 2 `PASS` |
+| UC-04 | Xác nhận hoàn thành buổi tập và trừ gói tập | 3 | 2 `PASS`, 1 `NOT RUN` |
+| UC-05 | Gửi yêu cầu đổi lịch tập | 2 | 2 `PASS` |
+| UC-06 | Phê duyệt/từ chối yêu cầu đổi lịch | 2 | 1 `PASS`, 1 `NOT RUN` |
+| UC-07 | Gửi và tiếp nhận yêu cầu liên hệ | 2 | 2 `PASS` |
+| UC-11 | Quản lý lịch buổi tập | 3 | 1 `PASS`, 2 `NOT RUN` |
+| **Tổng** |  | **18** | 12 `PASS`, 0 `FAIL`, 0 `BLOCKED`, 6 `NOT RUN` |
 
 ## 4. Danh sách ca kiểm thử
 
@@ -71,10 +71,10 @@
   4. Nhập SĐT và mật khẩu Học viên, chọn Đăng nhập.
   5. Quan sát màn hình sau đăng nhập và các tab Cổng Học viên.
 - **Kết quả mong đợi:** PT vào khu vực quản trị; Học viên vào Cổng Học viên gồm 4 tab Tổng quan, Lịch tập, InBody, Hồ sơ; không lộ dữ liệu của vai trò trước sau khi đăng xuất.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước tại `evidence/final-verification/README.md`)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Đăng nhập PT vào quản trị. Đăng xuất về form đăng nhập. Đăng nhập Học viên ở cùng phiên hiển thị đủ bốn tab và không còn tên người dùng PT.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC01-01_01-pt.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC01-01_01-pt.png), [IA-UC01-01_02-logged-out.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC01-01_02-logged-out.png), [IA-UC01-01_03-client.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC01-01_03-client.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:17:51 UTC+7.
 
 #### IA-UC01-02 — Từ chối đăng nhập sai, tài khoản bị lưu trữ và truy cập chéo vai trò
 
@@ -113,10 +113,10 @@
   4. Đăng xuất PT, đăng nhập bằng tài khoản Học viên vừa tạo để kiểm tra tài khoản liên kết.
   5. Đăng nhập lại PT, thử tạo một hồ sơ khác bằng SĐT đã dùng.
 - **Kết quả mong đợi:** Hồ sơ mới xuất hiện với trạng thái Đang tập, gói 0/5; mật khẩu khởi tạo chỉ hiển thị một lần và không lưu lại sau khi đóng; Học viên đăng nhập được vào Cổng Học viên; tạo trùng SĐT bị từ chối (409) với thông báo rõ ràng; không tạo hồ sơ/tài khoản dở dang.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Tạo hồ sơ Đang tập, gói 0/5. Mật khẩu xuất hiện sau tạo, biến mất khi rời màn hình và đăng nhập được. Tạo trùng bị từ chối, CSDL còn đúng một hồ sơ và một tài khoản cùng số.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC02-01_01-created.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC02-01_01-created.png), [IA-UC02-01_02-first-login.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC02-01_02-first-login.png), [IA-UC02-01_03-duplicate.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC02-01_03-duplicate.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:17:55 UTC+7.
 
 #### IA-UC02-02 — Xem, sửa, gia hạn và lưu trữ hồ sơ; đồng bộ tài khoản và bảo toàn lịch sử
 
@@ -156,10 +156,10 @@
   4. Quan sát thông báo và trạng thái sau khi tải lại màn hình.
   5. Khôi phục cấu hình ban đầu (hoặc cấu hình dùng cho các ca sau).
 - **Kết quả mong đợi:** Cấu hình được lưu đúng; ngày nghỉ không có khung khả dụng; khung bị tắt hiển thị ngoài giờ làm việc; không xảy ra lỗi dữ liệu; trạng thái còn nguyên sau khi tải lại.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Tắt khung T2 và ngày T6; kiểm tra giao diện sau tải lại. Đã khôi phục bảy ngày, mỗi ngày bảy khung trong CSDL thử nghiệm.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC03-01_01-slot-off.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-01_01-slot-off.png), [IA-UC03-01_02-off-after-reload.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-01_02-off-after-reload.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:21:14 UTC+7.
 
 #### IA-UC03-02 — Chặn/mở lại ngày hoặc khung giờ; hiển thị an toàn cho Học viên
 
@@ -176,10 +176,10 @@
   4. Đăng nhập Học viên, mở luồng chọn khung giờ của ngày bị chặn và quan sát trạng thái hiển thị.
   5. PT mở lại khung/ngày đã chặn; kiểm tra khung trở lại khả dụng.
 - **Kết quả mong đợi:** Chặn thành công và khung không thể đặt; chặn trùng bị từ chối (409); chặn cả ngày làm toàn bộ khung không khả dụng; Học viên chỉ thấy trạng thái/lý do an toàn, không thấy dữ liệu nội bộ hay tên học viên khác; mở lại làm khung khả dụng trở lại.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** PT chặn một khung và cả ngày khác, chặn trùng trả 409. Học viên thấy khung không khả dụng, không thấy lý do nội bộ. PT mở lại, Học viên chọn được khung.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC03-02_01-blocked-slot.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_01-blocked-slot.png), [IA-UC03-02_02-duplicate-block.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_02-duplicate-block.png), [IA-UC03-02_03-blocked-full-day.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_03-blocked-full-day.png), [IA-UC03-02_04-client-blocked.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_04-client-blocked.png), [IA-UC03-02_05-client-full-day.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_05-client-full-day.png), [IA-UC03-02_06-client-reopened.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC03-02_06-client-reopened.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:19:37 UTC+7.
 
 ### UC-04 — Xác nhận hoàn thành buổi tập và trừ gói tập
 
@@ -197,10 +197,10 @@
   3. Cố gắng thực hiện thao tác hoàn thành qua giao diện (nếu nút không phản hồi thì ghi nhận đúng trạng thái khóa).
   4. Quan sát lại trạng thái buổi tập, số buổi đã dùng và lịch sử tương tác sau khi trở lại/refresh dữ liệu.
 - **Kết quả mong đợi:** Nút Hoàn thành bị khóa trước thời điểm kết thúc; không có thay đổi trạng thái buổi, số buổi còn lại, lịch sử tương tác hoặc yêu cầu đổi lịch; giao diện hiển thị hướng dẫn thời điểm có thể hoàn thành.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước; nên chụp màn hình nút bị khóa và trạng thái trước/sau)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Lúc 28/12/2026, 09:18:27 UTC+7, buổi 14:00–15:00 còn Sắp tới. Nút khóa, hiển thị Có thể hoàn thành từ 15:00; số đã dùng và lịch sử giữ nguyên.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC04-01_01-disabled-before-end.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC04-01_01-disabled-before-end.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Buổi kiểm tra không có yêu cầu đổi lịch đang chờ. Ghi nhận lúc 28/12/2026, 09:18:27 UTC+7.
 
 #### IA-UC04-02 — Hoàn thành đúng/sau thời điểm kết thúc, trừ đúng một buổi và đồng bộ dữ liệu
 
@@ -217,10 +217,10 @@
   4. Đăng nhập Học viên để kiểm tra số buổi/lịch sử InBody hoặc trạng thái liên quan được cập nhật.
   5. Quay lại PT, kiểm tra buổi tập đã hoàn thành không còn thao tác thay đổi trạng thái và khung giờ vẫn bị chiếm (nếu có thể quan sát trên lịch).
 - **Kết quả mong đợi:** Buổi tập chuyển `Đã hoàn thành`; `packageUsed` tăng đúng 1; tiến độ các buổi `Sắp tới` còn lại được đồng bộ `Buổi X/Y`; nếu đủ gói học viên chuyển `Hết hạn`; yêu cầu đổi lịch đang chờ của buổi chuyển `Không còn hiệu lực`; lịch sử ghi nhận sự kiện hoàn thành; không trừ hai lần.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước; nên quay video hoặc chụp trước/sau)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Hoàn thành buổi 07:45–08:45 sau thời điểm kết thúc tại 28/12/2026, 09:18:30 UTC+7. Số đã dùng 0 → 1, một sự kiện, tiến độ buổi còn lại đồng bộ.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC04-02_01-eligible.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC04-02_01-eligible.png), [IA-UC04-02_02-completed.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC04-02_02-completed.png), [IA-UC04-02_03-client-package.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC04-02_03-client-package.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Đã thử sau giờ kết thúc. Chưa quan sát đúng giây kết thúc, chuyển gói sang Hết hạn hoặc vô hiệu hóa yêu cầu đang chờ trong ca UI này. Ghi nhận lúc 28/12/2026, 09:18:30 UTC+7.
 
 #### IA-UC04-03 — Từ chối hoàn thành lần hai, buổi đã hủy/vắng, gói hết buổi hoặc hồ sơ đã lưu trữ
 
@@ -259,10 +259,10 @@
   4. Quan sát trạng thái yêu cầu và lịch gốc phía Học viên.
   5. Đăng nhập PT, mở danh sách yêu cầu đổi lịch và quan sát yêu cầu mới.
 - **Kết quả mong đợi:** Yêu cầu được tạo ở trạng thái `Chờ PT duyệt` kèm ngày/giờ mong muốn và lý do (nếu có); lịch gốc không đổi; khung mới không bị giữ chỗ; PT thấy yêu cầu trong danh sách; Học viên thấy trạng thái chờ.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước; nên quay video thao tác hai vai trò)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Học viên thấy Đã có lịch mà không có danh tính học viên khác. Hai vai trò thấy yêu cầu chờ duyệt, lịch gốc còn nguyên và lịch đề nghị chưa có buổi giữ chỗ.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC05-01_01-masked-occupied-slot.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC05-01_01-masked-occupied-slot.png), [IA-UC05-01_02-client-pending.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC05-01_02-client-pending.png), [IA-UC05-01_03-pt-pending.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC05-01_03-pt-pending.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:19:39 UTC+7.
 
 #### IA-UC05-02 — Chặn yêu cầu đổi lịch không hợp lệ hoặc trùng yêu cầu chờ
 
@@ -278,10 +278,10 @@
   3. Với buổi đang có yêu cầu `Chờ PT duyệt`, thử gửi yêu cầu thứ hai cho cùng buổi.
   4. Quan sát thông báo và danh sách yêu cầu sau mỗi lần thử.
 - **Kết quả mong đợi:** Các yêu cầu không hợp lệ bị từ chối với thông báo phù hợp; không tạo yêu cầu trùng; lịch gốc và dữ liệu hiện có giữ nguyên; Học viên không thấy thông tin học viên khác.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Buổi có một yêu cầu chờ, nút gửi lại không xuất hiện và lịch gốc giữ nguyên. Trên buổi khác, ô đã có lịch không chọn được và không hiển thị tên người đặt.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC05-02_01-duplicate-unavailable.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC05-02_01-duplicate-unavailable.png), [IA-UC05-02_02-occupied-unavailable.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC05-02_02-occupied-unavailable.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Đã kiểm tra gửi trùng và khung đã đặt. Chưa chạy nhánh chọn ngày đã qua hoặc buổi đã đóng trong ca này. Ghi nhận lúc 28/12/2026, 09:19:41 UTC+7.
 
 ### UC-06 — Phê duyệt/từ chối yêu cầu đổi lịch
 
@@ -300,10 +300,10 @@
   4. Quan sát buổi tập, khung giờ cũ/mới, trạng thái nhắc lịch và yêu cầu.
   5. Đăng nhập Học viên để kiểm tra lịch tập và kết quả yêu cầu; kiểm tra trạng thái Zalo/cờ liên hệ không bị xóa oan.
 - **Kết quả mong đợi:** Buổi tập được dời sang ngày/giờ mới, giữ trạng thái `Sắp tới`, nhắc lịch về `Chưa nhắc`; khung cũ được giải phóng; yêu cầu chuyển `Đã duyệt`; học viên thấy lịch mới và kết quả; không thay đổi gói/ngày tập gần nhất.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước; nên quay video hai vai trò)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** PT duyệt yêu cầu, Học viên thấy lịch mới và trạng thái Đã duyệt khi mở lịch sử. Buổi giữ Sắp tới, Chưa nhắc, khung gốc được giải phóng. Gói, ngày tập gần nhất và cờ liên hệ đang chờ giữ nguyên.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC06-01_11-before-approve.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC06-01_11-before-approve.png), [IA-UC06-01_12-client-new-slot.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC06-01_12-client-new-slot.png), [IA-UC06-01_13-client-approved.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC06-01_13-client-approved.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:21:22 UTC+7.
 
 #### IA-UC06-02 — PT từ chối và trường hợp khung mới không còn khả dụng/yêu cầu hết hiệu lực
 
@@ -341,10 +341,10 @@
   4. PT đăng nhập/mở Dashboard hoặc danh sách học viên để quan sát cờ chờ liên hệ và nội dung mới.
   5. Mở lịch sử tương tác của học viên để kiểm tra bản ghi.
 - **Kết quả mong đợi:** Nội dung rỗng bị chặn; gửi hợp lệ tạo lịch sử tương tác, bật trạng thái chờ liên hệ, lưu nội dung gần nhất; Học viên thấy trạng thái đang chờ; PT thấy cảnh báo và nội dung trong CRM; không phải chat hai chiều/OA thật.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Ô rỗng bị khóa gửi. Nội dung A hiện đang chờ ở cả hai phiên; CRM bật cờ và ghi thêm đúng một bản ghi tương tác. Đã đối chiếu nội dung A ở mục lịch sử tương tác trong giao diện PT.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC07-01_01-empty-disabled.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-01_01-empty-disabled.png), [IA-UC07-01_02-client-pending.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-01_02-client-pending.png), [IA-UC07-01_03-pt-inbox.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-01_03-pt-inbox.png), [IA-UC07-01_04-pt-history.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-01_04-pt-history.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Ghi nhận lúc 28/12/2026, 09:22:18 UTC+7.
 
 #### IA-UC07-02 — PT mở Zalo/xác nhận theo phiên bản và xử lý nội dung mới trước khi xác nhận
 
@@ -361,10 +361,10 @@
   4. Học viên gửi thêm một nội dung mới; PT thử xác nhận theo phiên bản cũ (nếu giao diện còn giữ phiên bản cũ), sau đó tải lại/ làm mới để xác nhận theo phiên bản mới.
   5. Học viên quan sát trạng thái tiếp nhận sau khi PT xác nhận đúng phiên bản.
 - **Kết quả mong đợi:** Mở Zalo không làm thay đổi dữ liệu/cờ chờ; xác nhận đúng phiên bản tắt cờ chờ và ghi lịch sử, Học viên thấy `PT đã tiếp nhận`; xác nhận phiên bản cũ khi đã có nội dung mới không được chấp nhận, không làm mất nội dung mới; xác nhận lặp cùng phiên bản không tạo thêm lịch sử.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Bấm Mở Zalo, yêu cầu vẫn chờ; truy cập địa chỉ ngoài loopback bị chặn trong trình duyệt kiểm thử. Xác nhận phiên bản cũ trả HTTP 409; nội dung mới và cờ chờ vẫn còn. Nội dung mới còn nguyên, xác nhận phiên bản hiện tại tắt cờ và ghi đúng một bản ghi xác nhận. Học viên thấy PT đã tiếp nhận. Sau xác nhận, giao diện không còn nút xác nhận lặp.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC07-02_21-pt-old.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-02_21-pt-old.png), [IA-UC07-02_22-stale-409.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-02_22-stale-409.png), [IA-UC07-02_23-client-confirmed.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC07-02_23-client-confirmed.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Trình duyệt test chặn mở Zalo bên ngoài. Đã kiểm tra hành vi cục bộ khi bấm liên kết và xác nhận cũ trả 409. Lặp xác nhận không khả dụng trên UI sau khi cờ tắt. Ghi nhận lúc 28/12/2026, 09:22:31 UTC+7.
 
 ### UC-11 — Quản lý lịch buổi tập
 
@@ -383,10 +383,10 @@
   4. Thử tạo buổi thứ hai trùng đúng ngày + khung; quan sát thông báo.
   5. Thử tạo thêm khi số buổi có thể đặt đã hết (nếu có dữ liệu) hoặc nếu không đủ dữ liệu thì ghi nhận điều kiện không thực hiện được.
 - **Kết quả mong đợi:** Buổi tập mới có trạng thái `Sắp tới`, nhắc lịch `Chưa nhắc`, tiến độ `Buổi X/Y` theo số đã hoàn thành; số buổi có thể đặt giảm tương ứng; tạo trùng khung bị từ chối (409) với thông báo `Khung giờ này đã có học viên đặt`; không tạo buổi vượt quá số buổi còn lại.
-- **Kết quả thực tế:** _(để trống — ghi khi thực hiện)_
-- **Trạng thái:** `NOT RUN`
-- **Đường dẫn minh chứng:** _(để trống — điền theo quy ước)_
-- **Ghi chú:** _(để trống)_
+- **Kết quả thực tế:** Tạo buổi Sắp tới, Chưa nhắc, tiến độ Buổi 0/8. Khung đã đặt bị vô hiệu hóa ở lượt tạo sau, chỉ có một bản ghi. Học viên gói 1 buổi bị khóa chọn sau khi đặt đủ 1 buổi.
+- **Trạng thái:** `PASS`
+- **Đường dẫn minh chứng:** [IA-UC11-01_01-slot-before.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC11-01_01-slot-before.png), [IA-UC11-01_02-created.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC11-01_02-created.png), [IA-UC11-01_03-duplicate-disabled.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC11-01_03-duplicate-disabled.png), [IA-UC11-01_04-limit-slot-before.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC11-01_04-limit-slot-before.png), [IA-UC11-01_05-package-limit.png](../../final-verification/runs/2026-12-28_83653db/screenshots/IA-UC11-01_05-package-limit.png), [case-results.jsonl](../../final-verification/runs/2026-12-28_83653db/logs/case-results.jsonl)
+- **Ghi chú:** Kiểm tra trùng bằng ô đã đặt bị vô hiệu hóa trên UI. Không quan sát mã HTTP 409 ở nhánh này. Ghi nhận lúc 28/12/2026, 09:18:13 UTC+7.
 
 #### IA-UC11-02 — Đổi lịch trực tiếp, hủy, vắng mặt và nhắc lịch
 
@@ -429,15 +429,15 @@
 
 ## 5. Tổng hợp kết quả sau khi thực hiện
 
-_(Chỉ điền sau khi đã thực hiện đủ checklist. Không điền trước.)_
+Kết quả tại thời điểm kết thúc lượt chạy 12 ca ưu tiên.
 
 | Chỉ tiêu | Giá trị |
 |---|---:|
 | Tổng số ca | 18 |
-| PASS | _(để trống)_ |
-| FAIL | _(để trống)_ |
-| BLOCKED | _(để trống)_ |
-| NOT RUN | _(để trống)_ |
+| PASS | 12 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 6 |
 
 ## 6. Xác nhận của sinh viên
 

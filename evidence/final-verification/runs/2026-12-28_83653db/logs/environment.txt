@@ -1,0 +1,12 @@
+Đợt FV-20261228-83653db
+Commit: 83653db1fbeec0dde0a2c26a4242344ddb2565dd
+Node.js: v24.22.1
+npm: 11.19.1
+Chrome Headless: 159.0.8154.113
+Frontend: Vite 5.4.21; localhost:5178; Mini App path /zapps/p1-06; 1000x920; UTC+7
+Backend: NestJS 11; TypeScript build từ commit trên; 127.0.0.1:4406
+CSDL: PostgreSQL 19.0; pt_fv_83653db; 127.0.0.1:55743; cụm tạm độc lập
+Migrations đã áp dụng: 20261217000000_baseline_schema, 20261217000100_phase1b_additive, 20261217000200_phase1d_constraints
+Phiên web cục bộ khai báo APP_ID thử nghiệm và phân giải đường dẫn tài nguyên dưới /zapps để mô phỏng cấu trúc host của Mini App.
+Playwright thao tác trên UI, đối chiếu một số trạng thái bằng truy vấn đọc CSDL. Dữ liệu tổng hợp. Mạng ngoài loopback bị chặn ở trình duyệt.
+Kết quả là kiểm thử nội bộ qua web; kiểm tra mở ứng dụng Zalo thật hoặc OA không thuộc đợt dựng này.
